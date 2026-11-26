@@ -301,7 +301,9 @@ namespace Tests.Editor.FBXImporter
                 Invoke(controller, "SetGroundResponseEnabled", true);
                 object grounding = Field(controller, "_footGrounding");
                 PropertyInfo suppression = grounding.GetType().GetProperty("SuppressReleaseCorrection", Flags);
-                float[] frames = Enumerable.Range(4547 * 4, 29).Select(tick => tick / 4f).ToArray();
+                // 몸 높이 보정(879dd446) 뒤 f4547 착지 후보는 골반·무릎 가속을 키워 보존 판정에서 거부되므로,
+                // 보정 뒤에도 착지 창이 생기는 착지 구간(f4854)으로 같은 기준을 검증함.
+                float[] frames = Enumerable.Range(4854 * 4, 29).Select(tick => tick / 4f).ToArray();
 
                 (float height, bool[] contacts) Measure(float frame)
                 {
