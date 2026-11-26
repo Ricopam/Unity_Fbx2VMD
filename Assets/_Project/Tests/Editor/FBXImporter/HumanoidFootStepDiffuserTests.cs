@@ -87,6 +87,37 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_SameTimeReevaluationDuringFastMotion_When_Advancing_Then_PreservesMotion()
+        {
+            Animator animator = LoadTargetAnimator();
+            if (animator == null) Assert.Ignore("로컬 검증 모델이 없는 환경에서는 생략함");
+            try
+            {
+                Transform foot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                var diffuser = new HumanoidFootStepDiffuser();
+                diffuser.Initialize(animator);
+                Vector3 origin = foot.position;
+                Assert.That(diffuser.TryApply(0f, FrameRate), Is.False);
+
+                // 접지 전 자세 계측처럼 매 프레임 같은 시각을 한 번 더 평가해도
+                // 연속 고속 이동(매 프레임 90mm)은 정지 발 순간이동으로 오판하지 않아야 함.
+                for (int f = 1; f <= 4; f++)
+                {
+                    Vector3 raw = origin + new Vector3(0f, 0f, 0.09f * f);
+                    foot.position = raw;
+                    Assert.That(diffuser.TryApply(f / FrameRate, FrameRate), Is.False,
+                        $"f{f} 연속 고속 이동은 확산하지 않아야 함");
+                    foot.position = raw;
+                    Assert.That(diffuser.TryApply(f / FrameRate, FrameRate), Is.False,
+                        $"f{f} 같은 시각 재평가는 확산하지 않아야 함");
+                }
+                Assert.That(Vector3.Distance(foot.position, origin + new Vector3(0f, 0f, 0.36f)),
+                    Is.LessThan(0.001f), "같은 시각 재평가가 이동 이력을 지우면 안 됨");
+            }
+            finally { Object.DestroyImmediate(animator.transform.root.gameObject); }
+        }
+
+        [Test]
         public void Given_SeekJump_When_Applying_Then_ResetsTrackWithoutDiffusion()
         {
             Animator animator = LoadTargetAnimator();

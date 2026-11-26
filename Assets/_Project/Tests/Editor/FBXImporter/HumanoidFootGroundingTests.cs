@@ -357,6 +357,74 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_PreStabilizationCapture_When_SeekingSequentially_Then_KeepsFollowingFrames()
+        {
+            const string clipPath = "Assets/Resources/Import_FBX/satisfaction_2.fbx";
+            const string modelPath = "Assets/_Project/Model/YYB Hatsune Miku_default/YYB Hatsune Miku_default_1.0ver.fbx";
+            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(clipPath);
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+            if (source == null || asset == null) Assert.Ignore("로컬 순차 계측 회귀 입력이 없는 환경에서는 생략함");
+            AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(clipPath).OfType<AnimationClip>()
+                .Single(c => c.humanMotion && !c.name.StartsWith("__", StringComparison.Ordinal));
+            Type type = typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidMotionPlaybackController", true);
+            object controller = Activator.CreateInstance(type, true);
+            var floor = new GameObject("순차 계측 회귀 지면") { hideFlags = HideFlags.HideAndDontSave };
+            GameObject model = null;
+            try
+            {
+                floor.AddComponent<BoxCollider>().size = new Vector3(40f, 0.1f, 40f);
+                floor.transform.position = new Vector3(0f, 2.95f, 0f);
+                model = UnityEngine.Object.Instantiate(asset);
+                model.hideFlags = HideFlags.HideAndDontSave;
+                model.transform.position = new Vector3(0f, 3f, 0f);
+                foreach (MonoBehaviour script in model.GetComponentsInChildren<MonoBehaviour>(true)) script.enabled = false;
+                Animator animator = model.GetComponentInChildren<Animator>(true);
+                Invoke(controller, "PrepareWithArmDirectionReference", animator, clip, source);
+                Invoke(controller, "SetGroundResponseEnabled", true);
+                Invoke(controller, "SetIkGoalFootDrive", true, 1f);
+                Invoke(controller, "SetFootStepDiffusion", true);
+                Transform[] feet = { animator.GetBoneTransform(HumanBodyBones.LeftFoot),
+                    animator.GetBoneTransform(HumanBodyBones.RightFoot) };
+                Action noCapture = () => { };
+
+                // 지지 커브 준비처럼 Seek 사이에 접지 전 자세 계측을 끼워도 계측 직후 복원 자세와
+                // 다음 프레임 결과가 Seek만 한 경우와 같아야 함. 위치와 발 회전을 모두 비교함.
+                (Vector3[] positions, Quaternion[] rotations) Run(bool capture)
+                {
+                    Assert.That((bool)Invoke(controller, "SeekFrame", 1000), Is.True);
+                    var positions = new List<Vector3>();
+                    var rotations = new List<Quaternion>();
+                    // f2185 부근은 다리가 들리던 재현 구간, f4840~ 구간은 착지 램프 구간임.
+                    foreach (int frame in Enumerable.Range(2150, 51).Concat(Enumerable.Range(4840, 31)))
+                    {
+                        Assert.That((bool)Invoke(controller, "SeekFrame", frame), Is.True, $"f{frame}");
+                        if (capture)
+                            Assert.That((bool)Invoke(controller, "TryCapturePoseBeforeFootStabilization", noCapture),
+                                Is.True, $"f{frame}");
+                        positions.AddRange(feet.Select(foot => foot.position));
+                        rotations.AddRange(feet.Select(foot => foot.rotation));
+                    }
+                    return (positions.ToArray(), rotations.ToArray());
+                }
+
+                var seekOnly = Run(false);
+                var interleaved = Run(true);
+                float maximumError = seekOnly.positions.Zip(interleaved.positions, Vector3.Distance).Max();
+                float maximumAngle = seekOnly.rotations.Zip(interleaved.rotations, Quaternion.Angle).Max();
+                Assert.That(maximumError, Is.LessThan(0.0001f),
+                    "같은 시각 재평가가 상태를 가진 접지 구성 요소를 흐트러뜨리면 안 됩니다.");
+                Assert.That(maximumAngle, Is.LessThan(0.01f),
+                    "같은 시각 재평가가 착지 램프 발 회전 제한을 풀면 안 됩니다.");
+            }
+            finally
+            {
+                ((IDisposable)controller).Dispose();
+                if (model != null) UnityEngine.Object.DestroyImmediate(model);
+                UnityEngine.Object.DestroyImmediate(floor);
+            }
+        }
+
+        [Test]
         public void Given_TwoHumanoids_When_PlaybackGroundChanges_Then_UsesSoleAndRestoresDeterministically()
         {
             Type controllerType = typeof(FBXVmdPipeline).Assembly.GetType(

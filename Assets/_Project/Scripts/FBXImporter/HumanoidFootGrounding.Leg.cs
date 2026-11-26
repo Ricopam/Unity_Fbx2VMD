@@ -277,8 +277,7 @@ namespace Fbx2Vmd.FBXImporter
                 }
                 finally
                 {
-                    _hasPrevTargetRot = false;
-                    _prevSupport = 0f;
+                    _touchdownRotationLimit = default;
                     Diagnostic.Reset(); } }
 
             private static int GetSingleSupportChannel(Vector2 weights)

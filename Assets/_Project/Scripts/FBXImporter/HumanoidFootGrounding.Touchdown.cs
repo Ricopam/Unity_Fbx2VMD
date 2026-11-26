@@ -249,8 +249,7 @@ namespace Fbx2Vmd.FBXImporter
 
             internal void ResetPreparationHistory()
             {
-                _hasPrevTargetRot = false;
-                _prevSupport = 0f;
+                _touchdownRotationLimit = default;
                 Diagnostic.Reset();
             }
 

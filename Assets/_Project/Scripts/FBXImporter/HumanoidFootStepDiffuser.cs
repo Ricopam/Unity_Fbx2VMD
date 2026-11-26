@@ -115,10 +115,12 @@ namespace Fbx2Vmd.FBXImporter
             {
                 track.Debt += track.PrevOut - raw;
             }
+            // 같은 시각 재평가는 직전 이동량을 유지(0으로 덮으면 다음 프레임 고속 발을 순간이동으로 오판).
+            // 리셋 직후 첫 전이는 정지로 시딩하지 않아 탐색 직후 고속 발의 오판 확산을 막음.
+            bool isSameFrameReevaluation = dt <= 0f && track.HasState;
+            if (!isSameFrameReevaluation)
+                track.PrevRawDelta = track.HasState ? rawDelta : float.MaxValue;
             track.PrevRaw = raw;
-            // 리셋 직후 첫 전이는 직전 이동 이력이 없으므로 "정지"로 시딩하지 않음 —
-            // 탐색 직후 실제 고속 이동 중인 발을 순간이동으로 오판해 확산하는 것을 막음.
-            track.PrevRawDelta = track.HasState ? rawDelta : float.MaxValue;
             track.HasState = true;
             if (track.Debt.sqrMagnitude < 0.000000001f)
             {
