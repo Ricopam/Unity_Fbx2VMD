@@ -23,7 +23,7 @@ namespace Fbx2Vmd.FBXImporter
 
         internal string GetNativePoseCacheIdentity()
         {
-            string curveIdentity = GetSupportCurveCacheIdentity();
+            string curveIdentity = GetSupportCurveCacheIdentity() + GetPelvisLoweringEnvelopeCacheIdentity();
             HumanoidFootContactIntentLabelSet labels = _footContactStabilizer.IntentLabels;
             if (labels.RowCount == 0) return curveIdentity;
 
@@ -95,6 +95,13 @@ namespace Fbx2Vmd.FBXImporter
                 _isPreparingSupportCurves = false;
                 Seek(savedTime);
             }
+        }
+
+        private void ClearSupportCurves()
+        {
+            _supportCurvePose?.Restore();
+            _supportCurvePose = null;
+            _supportCurves.Clear();
         }
 
         // 페이드 이후 확장 한계가 유지되는 마지막 프레임을 찾는다.
@@ -233,12 +240,18 @@ namespace Fbx2Vmd.FBXImporter
         private bool TryApplySupportCurve(double3 shiftMm)
         {
             if (math.lengthsq(shiftMm) <= 1e-10) return true;
+            var shift = new Vector3((float)shiftMm.x, (float)shiftMm.y, (float)shiftMm.z) * .001f;
+            return TryShiftPelvisPreservingSupport(_supportCurvePose, shift);
+        }
+
+        // 골반만 옮기고 발목 위치·발 회전·밑창 접촉이 그대로인지 확인함. 실패하면 자세를 되돌림.
+        private bool TryShiftPelvisPreservingSupport(HumanoidSupportCurvePose pose, Vector3 shift)
+        {
             if (LastGroundingStatus != HumanoidFootGroundingStatus.Applied ||
                 !TryCaptureCurrentFootSurface(out var left, out var right)) return false;
 
-            var shift = new Vector3((float)shiftMm.x, (float)shiftMm.y, (float)shiftMm.z) * .001f;
             float contactLimit = _footGrounding.SupportCurveContactLimitMm;
-            return _supportCurvePose.TryApply(shift, () =>
+            return pose.TryApply(shift, () =>
                 TryCaptureCurrentFootSurface(out var afterLeft, out var afterRight) &&
                 PreservesSupportSurface(left, afterLeft, contactLimit) && PreservesSupportSurface(right, afterRight, contactLimit));
         }

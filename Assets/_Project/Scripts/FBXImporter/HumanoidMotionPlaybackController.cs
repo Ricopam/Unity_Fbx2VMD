@@ -307,7 +307,7 @@ namespace Fbx2Vmd.FBXImporter
                 return false;
             }
 
-            _supportCurvePose?.Restore();
+            RestorePelvisCorrectionPoses();
             _footGrounding?.RestoreAppliedPose();
             RestoreFootRotationBindings();
             _player.EvaluateAt(CurrentTimeSeconds);
@@ -348,9 +348,8 @@ namespace Fbx2Vmd.FBXImporter
 
         public void Dispose()
         {
-            _supportCurvePose?.Restore();
-            _supportCurvePose = null;
-            _supportCurves.Clear();
+            ClearPelvisLoweringEnvelope();
+            ClearSupportCurves();
             _isGroundResponseEnabled = false;
             _useIkGoalFootDrive = false;
             _footGoalAlpha = 0f;

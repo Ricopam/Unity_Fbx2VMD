@@ -10,7 +10,7 @@ namespace Fbx2Vmd.FBXImporter
         private bool EvaluateCurrentPoseWithCorrection(bool applyFootStabilization = true)
         {
             // 원본 자세와 상체 보정 뒤에 발 접촉을 마지막으로 고정함.
-            _supportCurvePose?.Restore();
+            RestorePelvisCorrectionPoses();
             _footGrounding?.RestoreAppliedPose();
             RestoreFootRotationBindings();
             if (!TrySamplePoseAndBendNormals( out Vector3 leftBendNormal, out Vector3 rightBendNormal))
@@ -104,6 +104,8 @@ namespace Fbx2Vmd.FBXImporter
                     _isGroundResponseEnabled ? _groundResponse : null, _footGrounding);
             if (isApplied && CanUseSupportCurves)
                 ApplyPreparedSupportCurve(CurrentTimeSeconds * ClipFrameRate);
+            if (isApplied)
+                ApplyPelvisLoweringEnvelope(CurrentTimeSeconds * ClipFrameRate);
             return isApplied;
         }
 
