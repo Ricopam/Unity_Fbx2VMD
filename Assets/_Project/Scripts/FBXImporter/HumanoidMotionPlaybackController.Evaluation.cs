@@ -100,12 +100,16 @@ namespace Fbx2Vmd.FBXImporter
                 leftBendNormal, rightBendNormal);
             // 발 계층 최종 출력의 단발 순간이동을 확산 — 모든 경로 반환부를 감쌈.
             if (_useFootStepDiffusion)
-                _footStepDiffuser.TryApply(CurrentTimeSeconds, ClipFrameRate,
-                    _isGroundResponseEnabled ? _groundResponse : null, _footGrounding);
-            if (isApplied && CanUseSupportCurves)
-                ApplyPreparedSupportCurve(CurrentTimeSeconds * ClipFrameRate);
-            if (isApplied)
-                ApplyPelvisLoweringEnvelope(CurrentTimeSeconds * ClipFrameRate);
+                using (PerfScope.Measure("PlaybackController.FootStabilization.StepDiffusion"))
+                    _footStepDiffuser.TryApply(CurrentTimeSeconds, ClipFrameRate,
+                        _isGroundResponseEnabled ? _groundResponse : null, _footGrounding);
+            using (PerfScope.Measure("PlaybackController.FootStabilization.PelvisShift"))
+            {
+                if (isApplied && CanUseSupportCurves)
+                    ApplyPreparedSupportCurve(CurrentTimeSeconds * ClipFrameRate);
+                if (isApplied)
+                    ApplyPelvisLoweringEnvelope(CurrentTimeSeconds * ClipFrameRate);
+            }
             return isApplied;
         }
 

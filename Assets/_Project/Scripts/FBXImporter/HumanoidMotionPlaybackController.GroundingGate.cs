@@ -1,3 +1,4 @@
+using Fbx2Vmd.Profiling;
 using UnityEngine;
 
 namespace Fbx2Vmd.FBXImporter
@@ -17,7 +18,8 @@ namespace Fbx2Vmd.FBXImporter
                 return gateApplied;
             }
 
-            gateApplied = _footGrounding.TryApply(CurrentTimeSeconds, _groundResponse);
+            using (PerfScope.Measure("PlaybackController.FootStabilization.Gate"))
+                gateApplied = _footGrounding.TryApply(CurrentTimeSeconds, _groundResponse);
             CaptureGateDiagnostics(gateApplied);
             if (!gateApplied)
             {
@@ -46,6 +48,7 @@ namespace Fbx2Vmd.FBXImporter
             if (driverClaims) return gateApplied;
             if (goalDriverActive)
             {
+                using var perf = PerfScope.Measure("PlaybackController.FootStabilization.GoalDriver");
                 // gate 적용 프레임도 드라이버 시간·weight는 매 프레임 갱신해
                 // 다음 pin 진입의 램프와 점프 판정이 끊기지 않게 함.
                 _footGoalDriver.TryApply(CurrentTimeSeconds, _footGoalAlpha, leftBendNormal, rightBendNormal, _isGroundResponseEnabled ? _groundResponse : null);
@@ -83,6 +86,7 @@ namespace Fbx2Vmd.FBXImporter
         {
             if (goalDriverActive)
             {
+                using var perf = PerfScope.Measure("PlaybackController.FootStabilization.GoalDriver");
                 ApplyGoalDriverPin(driverClaims, gateApplied, isApplied, leftBendNormal, rightBendNormal);
             }
             else if (isApplied && _isGroundResponseEnabled)
