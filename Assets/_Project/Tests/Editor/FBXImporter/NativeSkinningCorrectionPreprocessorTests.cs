@@ -880,6 +880,183 @@ namespace Tests.Editor.FBXImporter
             }
         }
 
+        // LBS 허용 편차는 렌더러 스케일과 무관하게 월드 미터 기준(0.1mm)이어야 한다.
+        // 0.01: 월드 0.05mm 편차는 허용, 100: 월드 0.2mm 편차는 거부.
+        [TestCase(0.01f, 0.00005f, true)]
+        [TestCase(100f, 0.0002f, false)]
+        public void Given_ScaledRenderer_When_VotingLbs_Then_ToleranceStaysInWorldMeters(
+            float rendererScale,
+            float worldDeviationMeters,
+            bool expectsUsable)
+        {
+            GameObject target = InstantiateTarget();
+
+            try
+            {
+                Animator animator = RequireHumanoidAnimator(target);
+                SkinnedMeshRenderer renderer = ReadProperty<SkinnedMeshRenderer>(
+                    FindFixtureSelection(animator),
+                    "Renderer");
+                renderer.transform.localScale *= rendererScale;
+                object contract = BuildSurfaceContract(FindFixtureSelection(animator));
+                // 단위 행렬이면 LBS 결과가 휴식 정점과 같으므로 편차를 정확히 통제할 수 있다.
+                Matrix4x4[] skinningMatrices = Enumerable
+                    .Repeat(Matrix4x4.identity, renderer.bones.Length)
+                    .ToArray();
+                Vector3 localOffset = Vector3.right * (worldDeviationMeters / rendererScale);
+                Vector3[] bakedBaseline = renderer.sharedMesh.vertices
+                    .Select(vertex => vertex + localOffset)
+                    .ToArray();
+                const int frameCount = 8;
+                object session = CreateSession(
+                    frameCount,
+                    CreateContractArray(contract),
+                    (_, _) => bakedBaseline.ToArray());
+                IList preparedFrames = CreatePreparedFrameList(
+                    Enumerable.Range(0, frameCount)
+                        .Select(index => CreatePreparedFrame(
+                            index,
+                            renderer,
+                            bakedBaseline.ToArray(),
+                            skinningMatrices))
+                        .ToArray());
+                Invoke(session, "TryProcessPreparedFrames", preparedFrames);
+
+                Assert.That(
+                    ReadLbsField(session, "LbsVerdict"),
+                    Is.EqualTo(ReadLbsConstant(
+                        session,
+                        expectsUsable ? "LbsUsable" : "LbsRejected")));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(target);
+            }
+        }
+
+        // cm 단위 FBX(스케일 0.01)와 반대 극단(스케일 100)에서도 같은 월드 형상이면
+        // 저장되는 보정량은 월드 미터로 스케일 1과 같아야 한다.
+        [TestCase(0.01f)]
+        [TestCase(100f)]
+        public void Given_SameWorldSurfaceInScaledRenderer_When_Preprocessing_Then_MatchesUnitScaleInMeters(
+            float rendererScale)
+        {
+            GameObject target = InstantiateTarget();
+            object controller = CreateController();
+            var bakedMesh = new Mesh();
+            Mesh scaledMesh = null;
+
+            try
+            {
+                Animator animator = RequireHumanoidAnimator(target);
+                AnimationClip clip = LoadHumanoidClip();
+                SkinnedMeshRenderer renderer = ReadProperty<SkinnedMeshRenderer>(
+                    FindFixtureSelection(animator),
+                    "Renderer");
+                Assert.That(
+                    Vector3.Distance(renderer.transform.lossyScale, Vector3.one),
+                    Is.LessThan(0.000001f),
+                    "기준 모델은 스케일 1 렌더러여야 합니다.");
+                Invoke(
+                    controller,
+                    "PrepareWithArmDirectionReference",
+                    animator,
+                    clip,
+                    AssetDatabase.LoadAssetAtPath<GameObject>(ClipAssetPath));
+                Assert.That(
+                    (bool)Invoke(controller, "Seek", CounterexampleFrame / clip.frameRate),
+                    Is.True);
+                NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
+                Vector3[] referenceBaseline = bakedMesh.vertices;
+                Vector3[] referenceDeltas = PreprocessSingleFrame(
+                    animator, renderer, referenceBaseline, out int referenceEntryCount);
+                Assert.That(referenceEntryCount, Is.GreaterThan(0), "기준 프레임에 보정량이 있어야 비교가 의미 있습니다.");
+
+                // 메시 로컬 단위를 1/scale배로 늘리고 렌더러 스케일로 되돌려 월드 형상을 유지한다.
+                float localUnitsPerMeter = 1f / rendererScale;
+                scaledMesh = UnityEngine.Object.Instantiate(renderer.sharedMesh);
+                scaledMesh.vertices = renderer.sharedMesh.vertices
+                    .Select(vertex => vertex * localUnitsPerMeter)
+                    .ToArray();
+                Matrix4x4 unscale = Matrix4x4.Scale(Vector3.one * rendererScale);
+                scaledMesh.bindposes = renderer.sharedMesh.bindposes
+                    .Select(bindpose => bindpose * unscale)
+                    .ToArray();
+                renderer.sharedMesh = scaledMesh;
+                renderer.transform.localScale *= rendererScale;
+                NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
+                Vector3[] scaledBaseline = bakedMesh.vertices;
+                float bakeDeviationMeters = Enumerable.Range(0, referenceBaseline.Length)
+                    .Max(index => Vector3.Distance(
+                        scaledBaseline[index] * rendererScale,
+                        referenceBaseline[index]));
+                Assert.That(bakeDeviationMeters, Is.LessThan(0.00001f),
+                    "스케일 사본은 같은 월드 형상으로 베이크돼야 합니다.");
+
+                Vector3[] scaledDeltas = PreprocessSingleFrame(
+                    animator, renderer, scaledBaseline, out int scaledEntryCount);
+                float deltaDeviationMeters = Enumerable.Range(0, referenceDeltas.Length)
+                    .Max(index => Vector3.Distance(
+                        scaledDeltas[index] * rendererScale,
+                        referenceDeltas[index]));
+                float referenceMaximumDelta = referenceDeltas.Max(delta => delta.magnitude);
+
+                Assert.That(scaledEntryCount, Is.EqualTo(referenceEntryCount));
+                Assert.That(deltaDeviationMeters, Is.LessThan(FloatRoundingDeltaToleranceMeters),
+                    $"보정량은 렌더러 스케일과 무관하게 월드 미터 기준이어야 합니다. 최대 보정량 {referenceMaximumDelta:F6}m");
+            }
+            finally
+            {
+                DisposeController(controller);
+                UnityEngine.Object.DestroyImmediate(bakedMesh);
+                if (scaledMesh != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(scaledMesh);
+                }
+                UnityEngine.Object.DestroyImmediate(target);
+            }
+        }
+
+        // 실측: 스케일 1 입력에 1e-7m 잡음만 넣어도 이 프레임 보정량이 2.3e-5m 달라진다(솔버의 반올림 민감도).
+        // 스케일 0.01·100의 환산 반올림도 같은 수준이므로 그 두 배를 허용하고, 단위 불일치(수정 전)는
+        // 보정 정점 수 차이·보정 소실로 이 허용치와 무관하게 실패한다.
+        private const float FloatRoundingDeltaToleranceMeters = 0.00005f;
+
+        // 렌더러의 현재 자세 한 프레임을 병렬 경로로 사전 계산하고 정점별 로컬 보정량을 돌려준다.
+        private static Vector3[] PreprocessSingleFrame(
+            Animator animator,
+            SkinnedMeshRenderer renderer,
+            Vector3[] baselineVertices,
+            out int correctionEntryCount)
+        {
+            object contract = BuildSurfaceContract(FindFixtureSelection(animator));
+            object session = CreateSession(
+                1,
+                CreateContractArray(contract),
+                (_, _) => baselineVertices.ToArray());
+            IList preparedFrames = CreatePreparedFrameList(
+                CreatePreparedFrame(
+                    0,
+                    renderer,
+                    baselineVertices.ToArray(),
+                    SampleSkinningMatrices(renderer)));
+            Assert.That(
+                (bool)Invoke(session, "TryProcessPreparedFrames", preparedFrames),
+                Is.True);
+            object result = ReadProperty<object>(session, "Result");
+            Assert.That(result, Is.Not.Null);
+            correctionEntryCount = ReadProperty<int>(result, "CorrectionEntryCount");
+            Array rendererCorrections = ReadProperty<Array>(result, "RendererCorrections");
+            Assert.That(rendererCorrections.Length, Is.GreaterThan(0), "보정 결과가 비어 있습니다.");
+            object cache = ReadProperty<object>(rendererCorrections.GetValue(0), "Cache");
+            var correctedVertices = baselineVertices.ToList();
+            object[] applyArguments = { 0, correctedVertices, 0 };
+            Invoke(cache, "TryApply", applyArguments);
+            return Enumerable.Range(0, baselineVertices.Length)
+                .Select(index => correctedVertices[index] - baselineVertices[index])
+                .ToArray();
+        }
+
         private static Matrix4x4[] SampleSkinningMatrices(
             SkinnedMeshRenderer renderer)
         {

@@ -20,7 +20,8 @@ namespace Fbx2Vmd.FBXImporter
         // 표면 솔버와 지지 해제 계산을 독립적으로 버전 관리함.
         // 36: 기준 정점을 렌더러 로컬(스케일 제외) 공간으로 통일해 스케일된 모델의 이전 캐시와 분리함.
         // 37: 미채택 headroom·wide 후보 보관 복원으로 블렌드·신장 복원·리시드 결과가 달라져 이전 캐시와 분리함.
-        internal const int AlgorithmVersion = 37;
+        // 38: 솔버를 미터 공간에서 풀어 스케일된 모델의 보정 결과가 바뀜(렌더러 스케일도 키에 포함).
+        internal const int AlgorithmVersion = 38;
         private const int GroundingReleaseVersion = 1;
         // 기존 키에는 사람 표식 적용 여부가 없어 이전 캐시와 분리함.
         private const string PoseIdentityPrefix = "pose-v2:";
@@ -31,18 +32,22 @@ namespace Fbx2Vmd.FBXImporter
                 string rendererPath,
                 string meshAssetId,
                 int vertexCount,
-                string vertexHash)
+                string vertexHash,
+                float metersPerLocalUnit)
             {
                 RendererPath = rendererPath;
                 MeshAssetId = meshAssetId;
                 VertexCount = vertexCount;
                 VertexHash = vertexHash;
+                MetersPerLocalUnit = metersPerLocalUnit;
             }
 
             internal string RendererPath { get; }
             internal string MeshAssetId { get; }
             internal int VertexCount { get; }
             internal string VertexHash { get; }
+            // 솔버는 미터 공간에서 풀므로 같은 메시라도 렌더러 스케일이 다르면 보정량이 다르다.
+            internal float MetersPerLocalUnit { get; }
         }
 
 #if UNITY_EDITOR
@@ -190,6 +195,7 @@ namespace Fbx2Vmd.FBXImporter
                 segments.Add("mesh:" + identity.MeshAssetId);
                 segments.Add("verts:" + identity.VertexCount);
                 segments.Add("vhash:" + identity.VertexHash);
+                segments.Add("mpl:" + identity.MetersPerLocalUnit.ToString("R"));
             }
         }
 
@@ -291,7 +297,9 @@ namespace Fbx2Vmd.FBXImporter
                 GetRendererPath(animator, renderer),
                 meshAssetId,
                 mesh.vertexCount,
-                ComputeVertexHash(mesh));
+                ComputeVertexHash(mesh),
+                NativeSkinningMeterSpace.ResolveMetersPerLocalUnit(
+                    renderer.transform.lossyScale, out _));
         }
 
     }

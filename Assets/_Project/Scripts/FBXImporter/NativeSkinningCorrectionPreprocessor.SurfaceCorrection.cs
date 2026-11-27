@@ -92,7 +92,7 @@ namespace Fbx2Vmd.FBXImporter
                     boneTransforms = boneTransformsProvider?.Invoke();
                     resolvedBoneTransforms = true; }
                 long retryStart = System.Diagnostics.Stopwatch.GetTimestamp();
-                if (NativeSkinningSurfaceCorrectionCalculator.TryRecoverFailedFrame( vertices, contracts[index], previous, work.RestVertices, work.BoneWeights, boneTransforms, _solverTiming, out NativeSkinningSurfaceCorrectionResult recovered))
+                if (NativeSkinningSurfaceCorrectionCalculator.TryRecoverFailedFrame( vertices, contracts[index], previous, work.SolverRestVertices, work.BoneWeights, boneTransforms, _solverTiming, out NativeSkinningSurfaceCorrectionResult recovered))
                 {
                     calculatedCorrections[index] = recovered;
                     successByContract[index] = true;
@@ -122,7 +122,8 @@ namespace Fbx2Vmd.FBXImporter
                     .Select(index => $"{index}:{contracts[index].Side}:" +
                         (calculatedCorrections[index] == null
                             ? "none" : calculatedCorrections[index] .ResidualSharpFoldCount.ToString())));
-            TryDumpFailureBaselineVertices( frameIndex, work.RendererName, vertices);
+            // 덤프는 재현 테스트가 렌더러 로컬 계약 입력으로 읽으므로 로컬 단위로 되돌려 쓴다.
+            TryDumpFailureBaselineVertices( frameIndex, work.RendererName, vertices.Select(vertex => NativeSkinningMeterSpace.ToLocal( vertex, work.MetersPerLocalUnit)).ToArray());
             if (failedCorrection == null)
             {
                 return errorMessage; }

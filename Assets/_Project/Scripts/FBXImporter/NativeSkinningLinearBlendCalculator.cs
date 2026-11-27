@@ -9,7 +9,7 @@ namespace Fbx2Vmd.FBXImporter
     /// </summary>
     internal static class NativeSkinningLinearBlendCalculator
     {
-        // 정점별 가중치 합산 후 최대 오차 — 캘리브레이션 판정용.
+        // 정점별 가중치 합산 후 최대 오차(월드 미터) — 캘리브레이션 판정 시 렌더러 로컬 길이로 환산한다.
         internal const float BaselineMaxDeviationMeters = 0.0001f;
 
         // v' = Σ w_k · (M_{b_k} · v_rest) — 렌더러 로컬 공간의 스키닝 행렬로 계산한다.

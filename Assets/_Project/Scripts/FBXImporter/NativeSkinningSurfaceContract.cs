@@ -19,7 +19,8 @@ namespace Fbx2Vmd.FBXImporter
             float[] restAnglesDegrees,
             float[] restShapeRecoveryMaximumCosines,
             NativeSkinningFacePairRestLengths[] facePairRestLengths,
-            int[] evaluatedVertexIndices, int connectedVertexCount, int lowerArmBoneIndex, int[][] facePairIndicesByVertex, int[][] affectedFaceIndicesByVertex, float armChainLength)
+            int[] evaluatedVertexIndices, int connectedVertexCount, int lowerArmBoneIndex, int[][] facePairIndicesByVertex, int[][] affectedFaceIndicesByVertex, float armChainLength,
+            float metersPerLocalUnit)
         {
             Renderer = renderer;
             Side = side;
@@ -36,7 +37,8 @@ namespace Fbx2Vmd.FBXImporter
             LowerArmBoneIndex = lowerArmBoneIndex;
             FacePairIndicesByVertex = facePairIndicesByVertex;
             AffectedFaceIndicesByVertex = affectedFaceIndicesByVertex;
-            ArmChainLength = armChainLength; }
+            ArmChainLength = armChainLength;
+            MetersPerLocalUnit = metersPerLocalUnit; }
 
         internal SkinnedMeshRenderer Renderer { get; }
 
@@ -58,6 +60,9 @@ namespace Fbx2Vmd.FBXImporter
 
         internal NativeSkinningFacePairRestLengths[] FacePairRestLengths { get; }
 
+        // 계약 기하는 월드 미터 공간이다. 렌더러 로컬(스케일 제외) 1단위의 미터 길이로 입출력을 환산한다.
+        internal float MetersPerLocalUnit { get; }
+
     }
 
     /// <summary>
@@ -77,7 +82,8 @@ namespace Fbx2Vmd.FBXImporter
                 return false;
             }
             Mesh mesh = selection.Renderer.sharedMesh;
-            Vector3[] restVertices = mesh.vertices;
+            float metersPerLocalUnit = ResolveMetersPerLocalUnit(selection.Renderer);
+            Vector3[] restVertices = NativeSkinningMeterSpace.ToMeters(mesh.vertices, metersPerLocalUnit);
             int[] triangles = mesh.triangles;
             int[] evaluatedVertices = selection.EvaluatedVertexIndices.ToArray();
             if (restVertices.Length != mesh.vertexCount || triangles.Length < 3 || evaluatedVertices.Length < 4 || selection.ConnectedVertexCount < evaluatedVertices.Length ||
@@ -93,7 +99,7 @@ namespace Fbx2Vmd.FBXImporter
             BuildRestGeometry( restVertices, facePairs, out float[] restAngles, out float[] restShapeRecoveryMaximumCosines, out NativeSkinningFacePairRestLengths[] facePairRestLengths);
             int[] orderedAffectedFaces = affectedFaces
                 .OrderBy(index => index) .ToArray();
-            contract = CreateContract( selection, mesh, restVertices, triangles, orderedAffectedFaces, facePairs, restAngles, restShapeRecoveryMaximumCosines, facePairRestLengths, evaluatedVertices);
+            contract = CreateContract( selection, mesh, restVertices, triangles, orderedAffectedFaces, facePairs, restAngles, restShapeRecoveryMaximumCosines, facePairRestLengths, evaluatedVertices, metersPerLocalUnit);
             return true; }
 
         static NativeSkinningSurfaceContract CreateContract(
@@ -106,7 +112,8 @@ namespace Fbx2Vmd.FBXImporter
             float[] restAngles,
             float[] restShapeRecoveryMaximumCosines,
             NativeSkinningFacePairRestLengths[] facePairRestLengths,
-            int[] evaluatedVertices)
+            int[] evaluatedVertices,
+            float metersPerLocalUnit)
         {
             return new NativeSkinningSurfaceContract(
                 selection.Renderer,
@@ -123,7 +130,23 @@ namespace Fbx2Vmd.FBXImporter
                 selection.ConnectedVertexCount,
                 selection.LowerArmBoneIndex,
                 BuildFacePairIndicesByVertex(mesh.vertexCount, facePairs),
-                BuildFaceIndicesByVertex( mesh.vertexCount, triangles, orderedAffectedFaces), selection.ArmChainLength); }
+                BuildFaceIndicesByVertex( mesh.vertexCount, triangles, orderedAffectedFaces),
+                selection.ArmChainLength * metersPerLocalUnit, metersPerLocalUnit); }
+
+        // 비균일 스케일은 균일 성분으로 근사하므로 축별 거리 오차가 생길 수 있어 경고한다.
+        static float ResolveMetersPerLocalUnit(SkinnedMeshRenderer renderer)
+        {
+            Vector3 lossyScale = renderer.transform.lossyScale;
+            float metersPerLocalUnit = NativeSkinningMeterSpace.ResolveMetersPerLocalUnit(lossyScale, out bool isUniform);
+            if (!isUniform)
+            {
+                // 퇴화 스케일은 환산 근거가 없어 1을 돌려받으므로 문구를 구분한다.
+                string handling = metersPerLocalUnit == 1f
+                    ? "환산 없이 로컬 단위를 미터로 간주합니다"
+                    : $"균일 성분 {metersPerLocalUnit}로 미터 환산합니다";
+                Debug.LogWarning($"[NativeSkinning] 비균일 렌더러 스케일 {lossyScale}: 표면 보정은 {handling}. renderer={renderer.name}");
+            }
+            return metersPerLocalUnit; }
         static bool TryCollectTopology(
             int[] triangles, HashSet<int> evaluatedVertexSet,
             out HashSet<int> affectedFaces,

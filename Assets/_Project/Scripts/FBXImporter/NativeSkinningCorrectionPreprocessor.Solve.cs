@@ -79,11 +79,16 @@ namespace Fbx2Vmd.FBXImporter
                 out errorMessage); }
 
         // 프레임 독립 계산부. Unity API에 접근하지 않아 워커 스레드에서도 실행 가능하다.
-        private bool TryCalculateRendererFrameCore( int frameIndex, Vector3[] baselineVertices, Func<NativeSkinningDualQuaternionTransform[]> boneTransformsProvider, RendererWork work, out NativeSkinningCorrectionFrame frame, out bool usedFallback, out string errorMessage)
+        // 입력은 렌더러 로컬(스케일 제외)이고, 솔버는 미터 공간에서 풀며, 보정량은 로컬로 되돌려 저장한다.
+        private bool TryCalculateRendererFrameCore( int frameIndex, Vector3[] localBaselineVertices, Func<NativeSkinningDualQuaternionTransform[]> localBoneTransformsProvider, RendererWork work, out NativeSkinningCorrectionFrame frame, out bool usedFallback, out string errorMessage)
         {
             frame = null;
             usedFallback = false;
             errorMessage = string.Empty;
+            float metersPerLocalUnit = work.MetersPerLocalUnit;
+            Vector3[] baselineVertices = NativeSkinningMeterSpace.ToMeters( localBaselineVertices, metersPerLocalUnit);
+            Func<NativeSkinningDualQuaternionTransform[]> boneTransformsProvider = localBoneTransformsProvider == null
+                ? null : () => NativeSkinningMeterSpace.ToMeters( localBoneTransformsProvider(), metersPerLocalUnit);
             if (baselineVertices == null || baselineVertices.Length != work.VertexCount)
             {
                 errorMessage = $"frame {frameIndex}의 스키닝 정점 수가 계약과 다릅니다.";
@@ -104,7 +109,7 @@ namespace Fbx2Vmd.FBXImporter
             if (!TryValidateCombinedQuality(frameIndex, baselineVertices, ref deltaByVertex, surfaceDeltaByVertex, work.Contracts, ref usedFallback, out errorMessage))
             {
                 return false; }
-            frame = BuildCorrectionFrame(frameIndex, deltaByVertex);
+            frame = BuildCorrectionFrame(frameIndex, deltaByVertex, metersPerLocalUnit);
             return true; }
 
         private static bool TryValidateCombinedQuality(int frameIndex,
@@ -131,15 +136,17 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         private static NativeSkinningCorrectionFrame BuildCorrectionFrame(
-            int frameIndex, Dictionary<int, Vector3> deltaByVertex)
+            int frameIndex, Dictionary<int, Vector3> deltaByVertex,
+            float metersPerLocalUnit)
         {
             NativeSkinningVertexCorrection[] corrections = deltaByVertex
                 .OrderBy(entry => entry.Key)
+                // 최소 보정량 판정은 품질 검사와 같은 미터 기준으로 한 뒤 로컬로 환산한다.
+                .Where(entry =>
+                    entry.Value.sqrMagnitude > MinimumCorrectionSquaredMagnitude)
                 .Select(entry => new NativeSkinningVertexCorrection(
                     entry.Key,
-                    entry.Value))
-                .Where(correction =>
-                    correction.Delta.sqrMagnitude > MinimumCorrectionSquaredMagnitude)
+                    NativeSkinningMeterSpace.ToLocal(entry.Value, metersPerLocalUnit)))
                 .ToArray();
             return corrections.Length == 0
                 ? null
@@ -195,7 +202,7 @@ namespace Fbx2Vmd.FBXImporter
             {
                 errorMessage = $"frame {frameIndex}의 Native 스키닝 본 자세를 변환하지 못했습니다.";
                 return false; }
-            if (!NativeSkinningDualQuaternionBlendCalculator .TryCalculateWithPreparedTransforms( correctedVertices, work.RestVertices, boneTransforms, work.BlendContracts[contractIndex], out NativeSkinningDualQuaternionBlendResult
+            if (!NativeSkinningDualQuaternionBlendCalculator .TryCalculateWithPreparedTransforms( correctedVertices, work.SolverRestVertices, boneTransforms, work.BlendContracts[contractIndex], out NativeSkinningDualQuaternionBlendResult
                             volumeCorrection, baselineVertices))
             {
                 errorMessage = $"frame {frameIndex}의 Native 체적 보정을 계산하지 못했습니다.";
@@ -332,8 +339,7 @@ namespace Fbx2Vmd.FBXImporter
             }
             var lbsWatch = System.Diagnostics.Stopwatch.StartNew();
             bool withinTolerance = TryComputeLbsBaseline( work, skinningMatrices, out Vector3[] lbsBaseline) && NativeSkinningLinearBlendCalculator.MaxDeviation( lbsBaseline, bakedBaselineVertices) <=
-                    NativeSkinningLinearBlendCalculator
-                        .BaselineMaxDeviationMeters;
+                    work.LbsMaxDeviation;
             System.Threading.Interlocked.Add( ref _lbsTicks, lbsWatch.ElapsedTicks);
             if (withinTolerance)
             {

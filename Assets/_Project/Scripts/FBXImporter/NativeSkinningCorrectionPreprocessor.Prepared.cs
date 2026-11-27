@@ -195,6 +195,10 @@ namespace Fbx2Vmd.FBXImporter
                 VertexCount = restVertices.Length;
                 RestVertices = restVertices;
                 BoneWeights = boneWeights;
+                // 한 렌더러의 계약은 같은 스케일을 공유하므로 첫 계약의 환산값을 쓴다.
+                MetersPerLocalUnit = contracts[0].MetersPerLocalUnit;
+                SolverRestVertices = NativeSkinningMeterSpace.ToMeters( restVertices, MetersPerLocalUnit);
+                LbsMaxDeviation = NativeSkinningLinearBlendCalculator.BaselineMaxDeviationMeters / MetersPerLocalUnit;
                 Frames = new List<NativeSkinningCorrectionFrame>();
             }
 
@@ -237,9 +241,18 @@ namespace Fbx2Vmd.FBXImporter
 
             internal int VertexCount { get; }
 
+            // 렌더러 로컬(스케일 제외) 휴식 정점 — LBS 캘리브레이션 입력.
             internal Vector3[] RestVertices { get; }
 
+            // 미터 공간 휴식 정점 — 솔버·체적 보정 입력.
+            internal Vector3[] SolverRestVertices { get; }
+
+            internal float MetersPerLocalUnit { get; }
+
             internal BoneWeight[] BoneWeights { get; }
+
+            // LBS 캘리브레이션 허용 편차 — 월드 미터 기준을 렌더러 로컬 길이로 환산한 값.
+            internal float LbsMaxDeviation { get; }
 
             internal List<NativeSkinningCorrectionFrame> Frames { get; }
             internal int LbsComparedFrameCount;

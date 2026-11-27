@@ -58,6 +58,50 @@ namespace Tests.Editor.FBXImporter
             Assert.That(Identity(Side(airborne, plant), empty), Is.Not.EqualTo(Identity(Side(plant, airborne), empty)));
         }
 
+        // 솔버가 미터 공간에서 풀어 렌더러 스케일이 보정량을 바꾸므로 키도 갈라져야 한다.
+        [Test]
+        public void Given_RendererScaleChange_When_ComputingRuntimeKey_Then_SeparatesCache()
+        {
+            const string modelPath =
+                "Assets/_Project/Model/YYB Hatsune Miku_default/YYB Hatsune Miku_default_1.0ver.fbx";
+            GameObject target = UnityEngine.Object.Instantiate(
+                AssetDatabase.LoadAssetAtPath<GameObject>(modelPath));
+            target.hideFlags = HideFlags.HideAndDontSave;
+            try
+            {
+                Animator animator = target.GetComponentInChildren<Animator>(true);
+                Assert.That(animator, Is.Not.Null);
+                Fbx2Vmd.FBXImporter.NativeSkinningSurfaceContract[] contracts =
+                    Fbx2Vmd.FBXImporter.NativeSkinningArmSurfaceSelector.FindAll(animator)
+                        .Select(selection =>
+                        {
+                            Assert.That(Fbx2Vmd.FBXImporter.NativeSkinningSurfaceContractBuilder.TryBuild(
+                                selection, out Fbx2Vmd.FBXImporter.NativeSkinningSurfaceContract contract), Is.True);
+                            return contract;
+                        })
+                        .ToArray();
+                Assert.That(contracts, Is.Not.Empty);
+                string sourcePath = Path.GetFullPath(modelPath);
+
+                byte[] Key()
+                {
+                    Assert.That(Fbx2Vmd.FBXImporter.NativeSkinningCorrectionCacheKey.TryComputeRuntime(
+                        sourcePath, "motion", 10, 30f, animator, contracts, "pose",
+                        out byte[] hash, out string error), Is.True, error);
+                    return hash;
+                }
+
+                byte[] unitScaleKey = Key();
+                contracts[0].Renderer.transform.localScale *= 0.01f;
+
+                Assert.That(Key(), Is.Not.EqualTo(unitScaleKey));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(target);
+            }
+        }
+
         [Test]
         public void Given_MetaOnlyImporterChange_When_ComputingAssetIdentity_Then_InvalidatesPreviousIdentity()
         {
