@@ -234,7 +234,8 @@ namespace Fbx2Vmd.FBXImporter
             string motionName,
             GameObject sourceModel)
         {
-            IsNativeSkinningCorrectionEnabled = true;
+            // 표면 보정 켬/끔은 사용자가 고른 값을 다음 가져오기에도 유지함(하체 비교 작업 중 끄고 반복 테스트).
+            // 끈 상태의 녹화는 TryGateCorrectionDisabled가 막으므로 산출물에는 영향 없음.
             LastNativeSkinningCorrectionFailure = string.Empty;
             _nativeSkinningCorrectionPlaybackDriver?.Release();
             _pendingNativeSkinningPlaybackRequest =

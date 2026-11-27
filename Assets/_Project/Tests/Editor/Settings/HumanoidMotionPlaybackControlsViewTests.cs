@@ -211,6 +211,38 @@ namespace Tests.Editor.Settings
             }
         }
 
+        [Test]
+        public void SurfaceCorrectionDisabled_WhenPreparingNextMotion_StaysDisabledAndSkipsPreparation()
+        {
+            var host = new GameObject("Surface Correction Persist Test");
+            host.SetActive(false);
+            GameObject target = InstantiateTarget();
+            try
+            {
+                var pipeline = host.AddComponent<FBXVmdPipeline>();
+                pipeline.targetCharacter = target;
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                MethodInfo prepare = typeof(FBXVmdPipeline).GetMethod("PrepareEditorHumanoidPlayback", flags);
+                object[] prepareArgs = { RequireHumanoidAnimator(target), LoadHumanoidClip(), "satisfaction_2", null };
+                prepare.Invoke(pipeline, prepareArgs);
+                Assert.That(pipeline.TrySetNativeSkinningCorrectionEnabled(false), Is.True);
+
+                // 하체 비교 작업 중 다시 가져와도 사용자가 끈 표면 보정이 다시 켜지지 않아야 함.
+                prepare.Invoke(pipeline, prepareArgs);
+                Assert.That(pipeline.IsNativeSkinningCorrectionEnabled, Is.False);
+                Assert.That(pipeline.TryPlayImportedMotion(), Is.True);
+                Assert.That(pipeline.IsPreparingImportedMotionCorrection, Is.False, "끈 상태에서는 표면 보정 사전 계산을 시작하지 않아야 함");
+                Assert.That(pipeline.TryStopImportedMotion(), Is.True);
+                Assert.That(pipeline.TrySetNativeSkinningCorrectionEnabled(true), Is.True);
+                Assert.That(pipeline.IsNativeSkinningCorrectionEnabled, Is.True);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(host);
+                UnityEngine.Object.DestroyImmediate(target);
+            }
+        }
+
         private static void TickNativeSkinningCorrectionPreparation(FBXVmdPipeline pipeline)
         {
             MethodInfo tickMethod = typeof(FBXVmdPipeline).GetMethod(
