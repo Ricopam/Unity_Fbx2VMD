@@ -151,8 +151,8 @@ namespace Fbx2Vmd.FBXImporter
             return true;
         }
 
-        // 축소 재시도·헤드룸·체인 재투입 단계. headroom은 후속 블렌드/복원 단계가 쓰므로 반환한다.
         // 후보 계산 → 품질 게이트 통과 시 채택의 공통 패턴.
+        // 미채택 후보도 후속 블렌드·신장 복원·리시드의 입력이라 게이트 결과와 무관하게 candidate로 돌려줌.
         private static bool TryAdoptCandidate(
             CorrectionConfiguration candidateConfig,
             CorrectionConfiguration qualityConfig,
@@ -160,25 +160,27 @@ namespace Fbx2Vmd.FBXImporter
             IReadOnlyList<Vector3> sourceVertices,
             NativeSkinningSurfaceContract contract,
             NativeSkinningSolverTiming timing,
-            ref NativeSkinningSurfaceCorrectionResult result)
+            ref NativeSkinningSurfaceCorrectionResult result,
+            out NativeSkinningSurfaceCorrectionResult candidate)
         {
-            if (TryCalculateTimed(
-                    baselineVertices,
-                    sourceVertices,
-                    contract,
-                    candidateConfig,
-                    false,
-                    false,
-                    timing,
-                    out NativeSkinningSurfaceCorrectionResult candidate) &&
-                IsWithinQuality(candidate, contract, qualityConfig))
+            bool calculated = TryCalculateTimed(
+                baselineVertices,
+                sourceVertices,
+                contract,
+                candidateConfig,
+                false,
+                false,
+                timing,
+                out candidate);
+            if (!calculated || !IsWithinQuality(candidate, contract, qualityConfig))
             {
-                result = candidate;
-                return true;
+                return false;
             }
-            return false;
+            result = candidate;
+            return true;
         }
 
+        // 축소 재시도·헤드룸·체인 재투입 단계. headroom은 미채택이어도 후속 블렌드·복원 단계가 쓰므로 반환함.
         private static NativeSkinningSurfaceCorrectionResult RunStrongHeadroomChain(
             IReadOnlyList<Vector3> baselineVertices,
             NativeSkinningSurfaceContract contract,
@@ -188,15 +190,14 @@ namespace Fbx2Vmd.FBXImporter
             // 축소 예산 재시도가 더 엄격한 품질 게이트를 통과하면 그 결과를 채택한다.
             TryAdoptCandidate(
                 StrongRetryConfiguration, StrongRetryConfiguration,
-                baselineVertices, baselineVertices, contract, timing, ref result);
+                baselineVertices, baselineVertices, contract, timing, ref result, out _);
             NativeSkinningSurfaceCorrectionResult headroom = null;
-            if (!IsWithinQuality(result, contract, StrongConfiguration) &&
+            if (!IsWithinQuality(result, contract, StrongConfiguration))
+            {
                 TryAdoptCandidate(
                     StrongHeadroomConfiguration, StrongConfiguration,
                     baselineVertices, baselineVertices, contract, timing,
-                    ref result))
-            {
-                headroom = result;
+                    ref result, out headroom);
             }
             // 예산과 무관하게 국소 최적해에 정체하는 입력이 있어
             // 직전 결과를 초기 추정으로 재투입해 basin 이탈을 시도한다.
@@ -206,7 +207,7 @@ namespace Fbx2Vmd.FBXImporter
                 TryAdoptCandidate(
                     StrongConfiguration, StrongConfiguration,
                     baselineVertices, result.CorrectedVertices, contract, timing,
-                    ref result);
+                    ref result, out _);
             }
             return headroom;
         }
@@ -220,13 +221,12 @@ namespace Fbx2Vmd.FBXImporter
             ref NativeSkinningSurfaceCorrectionResult result)
         {
             NativeSkinningSurfaceCorrectionResult wide = null;
-            if (!IsWithinQuality(result, contract, StrongConfiguration) &&
+            if (!IsWithinQuality(result, contract, StrongConfiguration))
+            {
                 TryAdoptCandidate(
                     StrongWideConfiguration, StrongConfiguration,
                     baselineVertices, baselineVertices, contract, timing,
-                    ref result))
-            {
-                wide = result;
+                    ref result, out wide);
             }
             // 접힘이 해소된 후보를 원본 쪽으로 줄여 신장 한도 안의 결과만 재사용함.
             if (!IsWithinQuality(result, contract, StrongConfiguration) &&
@@ -261,7 +261,7 @@ namespace Fbx2Vmd.FBXImporter
                 TryAdoptCandidate(
                     StrongExtendedConfiguration, StrongExtendedConfiguration,
                     baselineVertices, baselineVertices, contract, timing,
-                    ref result);
+                    ref result, out _);
             }
             if (!IsWithinQuality(result, contract, StrongConfiguration) &&
                 headroom != null && headroom.IsSafe && !headroom.UsedRestShapeRecovery &&
@@ -281,7 +281,7 @@ namespace Fbx2Vmd.FBXImporter
                 TryAdoptCandidate(
                     StrongWideConfiguration, StrongConfiguration,
                     baselineVertices, wide.CorrectedVertices, contract, timing,
-                    ref result);
+                    ref result, out _);
             }
         }
     }

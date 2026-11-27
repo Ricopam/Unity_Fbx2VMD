@@ -19,7 +19,8 @@ namespace Fbx2Vmd.FBXImporter
     {
         // 표면 솔버와 지지 해제 계산을 독립적으로 버전 관리함.
         // 36: 기준 정점을 렌더러 로컬(스케일 제외) 공간으로 통일해 스케일된 모델의 이전 캐시와 분리함.
-        internal const int AlgorithmVersion = 36;
+        // 37: 미채택 headroom·wide 후보 보관 복원으로 블렌드·신장 복원·리시드 결과가 달라져 이전 캐시와 분리함.
+        internal const int AlgorithmVersion = 37;
         private const int GroundingReleaseVersion = 1;
         // 기존 키에는 사람 표식 적용 여부가 없어 이전 캐시와 분리함.
         private const string PoseIdentityPrefix = "pose-v2:";
