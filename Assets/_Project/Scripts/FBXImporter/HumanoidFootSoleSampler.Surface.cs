@@ -7,7 +7,7 @@ namespace Fbx2Vmd.FBXImporter
     // 발바닥 표면 베이크 결과를 보관하는 중첩 표면 타입 partial.
     internal sealed partial class HumanoidFootSoleSampler
     {
-        private sealed class Surface : IDisposable
+        private sealed partial class Surface : IDisposable
         {
             private const int InfluencesPerVertex = 4;
             private const float WeightTolerance = 0.00001f;
@@ -37,6 +37,7 @@ namespace Fbx2Vmd.FBXImporter
                 _vertices = new List<Vector3>(source.vertexCount);
                 // 수집 단계에서 본 번호 유효성을 이미 검사했으므로 실패하지 않음.
                 ResolveInfluences(weights, bones, _influenceBones, _influenceWeights);
+                ResetCpuSkinning(source, weights);
             }
 
             internal bool TryBake()
@@ -45,12 +46,22 @@ namespace Fbx2Vmd.FBXImporter
                     return false;
                 if (!IsBoundToCurrentMesh() && !TryRebindToCurrentMesh())
                     return false;
+                if (TrySkinOnCpu())
+                    return true;
                 Renderer.BakeMesh(_baked);
                 _baked.GetVertices(_vertices);
-                return _vertices.Count == _vertexCount;
+                bool isBaked = _vertices.Count == _vertexCount;
+                if (isBaked)
+                    ValidateCpuSkinning();
+                return isBaked;
             }
 
-            internal Vector3 GetWorldPoint(int vertex) => Renderer.localToWorldMatrix.MultiplyPoint3x4(_vertices[vertex]);
+            internal Vector3 GetWorldPoint(int vertex) => _hasCpuSample
+                ? _skinnedWorld[_footSlots[vertex]]
+                : GetBakedWorldPoint(vertex);
+
+            private Vector3 GetBakedWorldPoint(int vertex) =>
+                Renderer.localToWorldMatrix.MultiplyPoint3x4(_vertices[vertex]);
             public void Dispose() => UnityEngine.Object.DestroyImmediate(_baked);
 
             private bool IsBoundToCurrentMesh()
@@ -90,6 +101,7 @@ namespace Fbx2Vmd.FBXImporter
                 }
                 _source = mesh;
                 _bones = bones;
+                ResetCpuSkinning(mesh, weights);
                 return true;
             }
 
