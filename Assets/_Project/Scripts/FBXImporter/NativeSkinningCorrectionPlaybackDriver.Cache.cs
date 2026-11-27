@@ -369,7 +369,7 @@ namespace Fbx2Vmd.FBXImporter
                     {
                         Fail("Native 보정 대상 Renderer가 사라졌습니다.");
                         return false; }
-                    renderer.BakeMesh(bakedMesh, false);
+                    NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                     baselineVertices[renderer] = bakedMesh.vertices; }
                 _bakeTicks += stageWatch.ElapsedTicks;
                 // LBS 베이스라인과 지연 본 변환의 공통 입력 — 매 프레임 표본화한다.

@@ -56,7 +56,7 @@ namespace Tests.Editor.FBXImporter
                         "Seek",
                         UserReportedFoldFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                Fbx2Vmd.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
 
                 Type surfaceCalculatorType = RequireProductType(
                     "NativeSkinningSurfaceCorrectionCalculator");

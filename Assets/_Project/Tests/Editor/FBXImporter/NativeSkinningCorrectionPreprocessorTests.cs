@@ -56,7 +56,7 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(
                     (bool)Invoke(controller, "Seek", CounterexampleFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Vector3[] baselineVertices = bakedMesh.vertices;
 
                 Type contractType = contract.GetType();
@@ -132,7 +132,7 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(
                     (bool)Invoke(controller, "Seek", frame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Vector3[] baselineVertices = bakedMesh.vertices;
                 Array contracts = CreateContractArray(contract);
                 var surfaceContract = (NativeSkinningSurfaceContract)contract;
@@ -231,7 +231,7 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(
                     (bool)Invoke(controller, "Seek", CounterexampleFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Vector3[] baselineVertices = bakedMesh.vertices;
                 Array contracts = CreateContractArray(contract);
                 Func<int, SkinnedMeshRenderer, Vector3[]> frameReader =
@@ -366,7 +366,7 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(
                     (bool)Invoke(controller, "Seek", CounterexampleFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Vector3[] baselineVertices = bakedMesh.vertices;
                 Array contracts = CreateContractArray(contract);
                 Func<int, SkinnedMeshRenderer, Vector3[]> frameReader =
@@ -506,7 +506,7 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(
                     (bool)Invoke(controller, "Seek", CounterexampleFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Vector3[] bakedVertices = bakedMesh.vertices;
                 Matrix4x4[] skinningMatrices = SampleSkinningMatrices(renderer);
 
@@ -583,7 +583,7 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(
                     (bool)Invoke(controller, "Seek", CounterexampleFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Vector3[] baselineVertices = bakedMesh.vertices;
                 Matrix4x4[] skinningMatrices = SampleSkinningMatrices(renderer);
                 Array contracts = CreateContractArray(contract);
@@ -780,7 +780,7 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(
                     (bool)Invoke(controller, "Seek", CounterexampleFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Matrix4x4[] skinningMatrices = SampleSkinningMatrices(renderer);
                 Array contracts = CreateContractArray(contract);
                 Func<int, SkinnedMeshRenderer, Vector3[]> frameReader =
@@ -841,7 +841,7 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(
                     (bool)Invoke(controller, "Seek", CounterexampleFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Vector3[] baselineVertices = bakedMesh.vertices;
                 Matrix4x4[] skinningMatrices = SampleSkinningMatrices(renderer);
                 Array contracts = CreateContractArray(contract);
@@ -1025,7 +1025,7 @@ namespace Tests.Editor.FBXImporter
                                 frameIndex / clip.frameRate),
                             Is.True,
                             $"frame {frameIndex} Seek에 실패했습니다.");
-                        renderer.BakeMesh(bakedMesh, false);
+                        NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                         return bakedMesh.vertices;
                     };
                 object[] arguments =

@@ -556,7 +556,7 @@ namespace Tests.Editor.FBXImporter
                     {
                         var baked = new Mesh();
                         bakedMeshes.Add(baked);
-                        renderer.BakeMesh(baked, false);
+                        NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, baked);
                         verticesByRenderer[renderer] = baked.vertices;
                     }
                     // 제품 실패 로그의 대표 쌍(contract 0의 pair 182) 각도를 측정해 입력 동일성을 검증함.

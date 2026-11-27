@@ -7,6 +7,13 @@ namespace Fbx2Vmd.FBXImporter
     /// </summary>
     internal static class NativeSkinningBoneTransformSampler
     {
+        // 표면 보정 기준 정점을 스키닝 행렬과 같은 렌더러 로컬(스케일 제외) 공간으로 굽는다.
+        // BakeMesh(false)는 렌더러 스케일이 반영돼 lossyScale이 1이 아니면 행렬 결과·휴식 형상과 어긋남.
+        internal static void BakeLocalVertices(SkinnedMeshRenderer renderer, Mesh target)
+        {
+            renderer.BakeMesh(target, true);
+        }
+
         internal static bool TrySample(
             SkinnedMeshRenderer renderer,
             out Matrix4x4[] skinningMatrices)

@@ -76,7 +76,7 @@ namespace Tests.Editor.FBXImporter
             {
                 CreateSkinnedTriangle(out root, out SkinnedMeshRenderer renderer, out sourceMesh);
                 baselineMesh = new Mesh();
-                renderer.BakeMesh(baselineMesh, false);
+                Fbx2Vmd.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, baselineMesh);
                 Vector3 baselineVertex = baselineMesh.vertices[0];
                 Vector3 correction = new Vector3(0.05f, 0f, 0f);
                 object cache = CreateCache(
@@ -121,6 +121,45 @@ namespace Tests.Editor.FBXImporter
                 {
                     UnityEngine.Object.DestroyImmediate(root);
                 }
+            }
+        }
+
+        // 재현: 표시 객체가 원본 스케일을 그대로 받아 BakeMesh(스케일 반영) 정점에 스케일이 두 번 곱해졌음.
+        [TestCase(1f)]
+        [TestCase(2f)]
+        public void Given_ScaledRenderer_When_PresentingCorrection_Then_ShowsTrueWorldPosition(float rootScale)
+        {
+            GameObject root = null;
+            Mesh sourceMesh = null;
+            Mesh baselineMesh = null;
+            object presenter = null;
+            try
+            {
+                CreateSkinnedTriangle(out root, out SkinnedMeshRenderer renderer, out sourceMesh);
+                root.transform.SetPositionAndRotation(new Vector3(0.3f, 0.5f, -0.2f), Quaternion.Euler(0f, 30f, 0f));
+                root.transform.localScale = Vector3.one * rootScale;
+                Vector3 correction = new Vector3(0.05f, 0f, 0f);
+                // 기대값은 본 행렬로 직접 계산한 실제 월드 정점 + 렌더러 로컬 보정량의 월드 변환.
+                Matrix4x4 skin = renderer.bones[0].localToWorldMatrix * sourceMesh.bindposes[0];
+                Vector3 expectedWorld = skin.MultiplyPoint3x4(sourceMesh.vertices[1]) +
+                    renderer.transform.localToWorldMatrix.MultiplyVector(correction);
+                presenter = CreatePresenter(renderer, CreateCache(sourceMesh.vertexCount, CreateFrame(4, CreateCorrection(1, correction))));
+
+                object[] arguments = { 4, 0 };
+                Assert.That((bool)Invoke(presenter, "TryPresentFrame", arguments), Is.True);
+                Mesh previewMesh = ReadProperty<Mesh>(presenter, "PreviewMesh");
+                var previewObject = (GameObject)presenter.GetType()
+                    .GetField("_previewObject", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(presenter);
+                Vector3 shownWorld = previewObject.transform.TransformPoint(previewMesh.vertices[1]);
+                Assert.That(Vector3.Distance(shownWorld, expectedWorld), Is.LessThan(0.00001f),
+                    $"스케일 {rootScale}: 표시 {shownWorld} 기대 {expectedWorld}");
+            }
+            finally
+            {
+                if (presenter != null) Invoke(presenter, "Dispose");
+                if (baselineMesh != null) UnityEngine.Object.DestroyImmediate(baselineMesh);
+                if (sourceMesh != null) UnityEngine.Object.DestroyImmediate(sourceMesh);
+                if (root != null) UnityEngine.Object.DestroyImmediate(root);
             }
         }
 

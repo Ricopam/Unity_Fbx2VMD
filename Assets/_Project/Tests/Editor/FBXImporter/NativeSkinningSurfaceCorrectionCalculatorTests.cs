@@ -153,7 +153,7 @@ namespace Tests.Editor.FBXImporter
                         "Seek",
                         UserReportedFoldFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                Fbx2Vmd.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Type calculatorType = RequireProductType(
                     "NativeSkinningSurfaceCorrectionCalculator");
                 MethodInfo calculateMethod = calculatorType.GetMethod(
@@ -296,7 +296,7 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(
                     (bool)Invoke(controller, "Seek", 571f / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                Fbx2Vmd.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Type calculatorType = RequireProductType(
                     "NativeSkinningSurfaceCorrectionCalculator");
                 MethodInfo calculateMethod = calculatorType.GetMethod(
@@ -366,7 +366,7 @@ namespace Tests.Editor.FBXImporter
                         "Seek",
                         ConnectedRecoveryFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                Fbx2Vmd.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Type calculatorType = RequireProductType(
                     "NativeSkinningSurfaceCorrectionCalculator");
                 MethodInfo calculateMethod = calculatorType.GetMethod(
@@ -432,7 +432,7 @@ namespace Tests.Editor.FBXImporter
                         "Seek",
                         MixedPassOverlapFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                Fbx2Vmd.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Type calculatorType = RequireProductType(
                     "NativeSkinningSurfaceCorrectionCalculator");
                 MethodInfo calculateMethod = calculatorType.GetMethod(
@@ -497,7 +497,7 @@ namespace Tests.Editor.FBXImporter
                         "Seek",
                         QualityPreservingBlendFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                Fbx2Vmd.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Type calculatorType = RequireProductType(
                     "NativeSkinningSurfaceCorrectionCalculator");
                 MethodInfo calculateMethod = calculatorType.GetMethod(
@@ -572,7 +572,7 @@ namespace Tests.Editor.FBXImporter
                         "Seek",
                         frameIndex / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                Fbx2Vmd.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
                 Type calculatorType = RequireProductType(
                     "NativeSkinningSurfaceCorrectionCalculator");
                 MethodInfo calculateMethod = calculatorType.GetMethod(
@@ -635,7 +635,7 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(
                     (bool)Invoke(controller, "Seek", CounterexampleFrame / clip.frameRate),
                     Is.True);
-                renderer.BakeMesh(bakedMesh, false);
+                Fbx2Vmd.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
 
                 Type calculatorType = RequireProductType(
                     "NativeSkinningSurfaceCorrectionCalculator");

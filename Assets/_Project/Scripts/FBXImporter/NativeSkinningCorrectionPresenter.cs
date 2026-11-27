@@ -59,7 +59,7 @@ namespace Fbx2Vmd.FBXImporter
                 return false;
             }
 
-            _sourceRenderer.BakeMesh(PreviewMesh, false);
+            NativeSkinningBoneTransformSampler.BakeLocalVertices(_sourceRenderer, PreviewMesh);
             _vertices.Clear();
             PreviewMesh.GetVertices(_vertices);
             if (!_cache.TryApply(frameIndex, _vertices, out appliedCorrectionCount))

@@ -18,7 +18,8 @@ namespace Fbx2Vmd.FBXImporter
     internal static partial class NativeSkinningCorrectionCacheKey
     {
         // 표면 솔버와 지지 해제 계산을 독립적으로 버전 관리함.
-        internal const int AlgorithmVersion = 35;
+        // 36: 기준 정점을 렌더러 로컬(스케일 제외) 공간으로 통일해 스케일된 모델의 이전 캐시와 분리함.
+        internal const int AlgorithmVersion = 36;
         private const int GroundingReleaseVersion = 1;
         // 기존 키에는 사람 표식 적용 여부가 없어 이전 캐시와 분리함.
         private const string PoseIdentityPrefix = "pose-v2:";

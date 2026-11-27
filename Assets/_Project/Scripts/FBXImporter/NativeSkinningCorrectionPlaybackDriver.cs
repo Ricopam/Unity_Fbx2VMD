@@ -363,7 +363,7 @@ namespace Fbx2Vmd.FBXImporter
             {
                 return null;
             }
-            renderer.BakeMesh(bakedMesh, false);
+            NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
             return bakedMesh.vertices;
         }
 
