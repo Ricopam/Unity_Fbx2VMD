@@ -91,9 +91,11 @@ namespace Tests.Editor.FBXImporter
                 float minimum = float.PositiveInfinity;
                 foreach (var renderer in _target.GetComponentsInChildren<SkinnedMeshRenderer>())
                 {
+                    // 스케일 미적용 굽기 정점은 위치·회전만 곱해야 실제 월드 좌표가 됨(TransformPoint는 스케일을 한 번 더 곱함).
                     renderer.BakeMesh(mesh);
+                    Matrix4x4 toWorld = Matrix4x4.TRS(renderer.transform.position, renderer.transform.rotation, Vector3.one);
                     foreach (Vector3 vertex in mesh.vertices)
-                        minimum = Mathf.Min(minimum, renderer.transform.TransformPoint(vertex).y);
+                        minimum = Mathf.Min(minimum, toWorld.MultiplyPoint3x4(vertex).y);
                 }
                 return minimum;
             }

@@ -124,6 +124,32 @@ namespace Tests.Editor.FBXImporter
             AssertMatchesBake();
         }
 
+        // 재현: 렌더러(루트) 스케일이 1이 아니면 굽기 좌표에 스케일이 두 번 들어가 밑창 높이가 틀어지고 CPU 경로도 꺼졌음.
+        [Test]
+        public void Given_ScaledRenderer_When_Sampling_Then_UsesTrueWorldSoleAndCpuSkinning()
+        {
+            _root.transform.localScale = Vector3.one * 2f;
+            _root.transform.position = new Vector3(0.3f, 0.5f, -0.2f);
+            CreateSampler();
+            Assert.That(CpuState(), Is.EqualTo("Enabled"), "스케일된 렌더러에서도 굽기와 CPU 계산이 같은 월드 좌표여야 함");
+            Assert.That(Call("TrySample"), Is.EqualTo(true));
+
+            var points = (Array)SamplerField("_points");
+            var world = (Vector3[])SamplerField("_worldPoints");
+            Transform[] bones = _skin.bones;
+            BoneWeight[] weights = _mesh.boneWeights;
+            Matrix4x4[] bindposes = _mesh.bindposes;
+            Vector3[] rest = _mesh.vertices;
+            for (int i = 0; i < points.Length; i++)
+            {
+                int vertex = (int)points.GetValue(i).GetType().GetField("Vertex", Flags).GetValue(points.GetValue(i));
+                BoneWeight w = weights[vertex];
+                Vector3 expected = (bones[w.boneIndex0].localToWorldMatrix * bindposes[w.boneIndex0]).MultiplyPoint3x4(rest[vertex]) * w.weight0 +
+                    (w.weight1 > 0f ? (bones[w.boneIndex1].localToWorldMatrix * bindposes[w.boneIndex1]).MultiplyPoint3x4(rest[vertex]) * w.weight1 : Vector3.zero);
+                Assert.That(Vector3.Distance(world[i], expected), Is.LessThan(Tolerance), $"정점 {vertex}");
+            }
+        }
+
         // 표본 점 월드 좌표가 같은 자세를 직접 구운 결과와 같은지 비교함.
         private void AssertMatchesBake()
         {
@@ -138,7 +164,8 @@ namespace Tests.Editor.FBXImporter
                 for (int i = 0; i < points.Length; i++)
                 {
                     int vertex = (int)points.GetValue(i).GetType().GetField("Vertex", Flags).GetValue(points.GetValue(i));
-                    Vector3 expected = _skin.localToWorldMatrix.MultiplyPoint3x4(reference[vertex]);
+                    Vector3 expected = Matrix4x4.TRS(_skin.transform.position, _skin.transform.rotation, Vector3.one)
+                        .MultiplyPoint3x4(reference[vertex]);
                     Assert.That(Vector3.Distance(world[i], expected), Is.LessThan(Tolerance), $"정점 {vertex}");
                 }
             }

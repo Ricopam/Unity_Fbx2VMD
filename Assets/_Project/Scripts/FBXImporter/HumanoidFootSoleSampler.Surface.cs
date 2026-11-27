@@ -60,8 +60,10 @@ namespace Fbx2Vmd.FBXImporter
                 ? _skinnedWorld[_footSlots[vertex]]
                 : GetBakedWorldPoint(vertex);
 
+            // BakeMesh(스케일 미적용) 정점은 이미 렌더러 스케일이 반영된 크기라 위치·회전만 곱해야 월드 좌표가 됨.
             private Vector3 GetBakedWorldPoint(int vertex) =>
-                Renderer.localToWorldMatrix.MultiplyPoint3x4(_vertices[vertex]);
+                Matrix4x4.TRS(Renderer.transform.position, Renderer.transform.rotation, Vector3.one)
+                    .MultiplyPoint3x4(_vertices[vertex]);
             public void Dispose() => UnityEngine.Object.DestroyImmediate(_baked);
 
             private bool IsBoundToCurrentMesh()

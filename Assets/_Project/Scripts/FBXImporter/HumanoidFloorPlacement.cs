@@ -65,9 +65,11 @@ namespace Fbx2Vmd.FBXImporter
             BoneWeight[] weights, Transform[] bones, Transform left, Transform right,
             ref Vector3 leftSole, ref Vector3 rightSole)
         {
+            // BakeMesh(스케일 미적용) 정점은 위치·회전만 곱해야 월드 좌표가 됨. TransformPoint는 스케일을 한 번 더 곱해 모델 스케일이 1이 아니면 발바닥이 어긋남.
+            Matrix4x4 toWorld = Matrix4x4.TRS(renderer.transform.position, renderer.transform.rotation, Vector3.one);
             for (int i = 0; i < weights.Length; i++)
             {
-                Vector3 world = renderer.transform.TransformPoint(vertices[i]);
+                Vector3 world = toWorld.MultiplyPoint3x4(vertices[i]);
                 if (!IsFinite(world))
                     return false;
                 if (world.y < leftSole.y && GetFootWeight(weights[i], bones, left) >= 0.5f)

@@ -1822,7 +1822,10 @@ namespace Tests.Editor.Settings
                 try
                 {
                     skinnedRenderer.BakeMesh(bakedMesh);
-                    bounds = TransformBounds(skinnedRenderer.transform.localToWorldMatrix, bakedMesh.bounds);
+                    Transform rendererTransform = skinnedRenderer.transform;
+                    bounds = TransformBounds(
+                        Matrix4x4.TRS(rendererTransform.position, rendererTransform.rotation, Vector3.one),
+                        bakedMesh.bounds);
                     return bounds.size.sqrMagnitude > 0.000001f;
                 }
                 finally

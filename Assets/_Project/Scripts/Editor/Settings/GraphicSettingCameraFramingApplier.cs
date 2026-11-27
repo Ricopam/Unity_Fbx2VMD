@@ -78,8 +78,12 @@ namespace Fbx2Vmd.Settings.EditorTools
                 var bakedMesh = new Mesh();
                 try
                 {
+                    // 스케일 미적용 굽기 결과는 위치·회전만 곱해야 월드 경계가 됨(localToWorldMatrix는 스케일을 한 번 더 곱함).
                     skinnedRenderer.BakeMesh(bakedMesh);
-                    bounds = TransformBounds(skinnedRenderer.transform.localToWorldMatrix, bakedMesh.bounds);
+                    Transform rendererTransform = skinnedRenderer.transform;
+                    bounds = TransformBounds(
+                        Matrix4x4.TRS(rendererTransform.position, rendererTransform.rotation, Vector3.one),
+                        bakedMesh.bounds);
                     return bounds.size.sqrMagnitude > 0.000001f;
                 }
                 finally
