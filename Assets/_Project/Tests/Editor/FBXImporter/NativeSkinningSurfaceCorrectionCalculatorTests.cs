@@ -654,12 +654,13 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(ReadProperty<int>(result, "NewDegenerateFaceCount"), Is.Zero);
                 Assert.That(ReadProperty<int>(result, "ReversedFaceCount"), Is.Zero);
                 Assert.That(ReadProperty<bool>(result, "IsSafe"), Is.True);
+                // 2026-11-27 재측정: 재생 경로(리타게팅·접지) 변화로 같은 프레임 입력 자세가 달라져 갱신함.
                 Assert.That(
                     ReadProperty<float>(result, "MaximumVertexDisplacement"),
-                    Is.EqualTo(0.00239240704f).Within(0.0000001f));
+                    Is.EqualTo(0.00192878628f).Within(0.0000001f));
                 Assert.That(
                     ReadProperty<float>(result, "MaximumEdgeLengthStrain"),
-                    Is.EqualTo(0.0150148664f).Within(0.000001f));
+                    Is.EqualTo(0.0151458057f).Within(0.000001f));
                 Assert.That(
                     ReadProperty<int[]>(result, "CorrectedVertexIndices").Length,
                     Is.EqualTo(74));
