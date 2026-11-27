@@ -121,17 +121,21 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         // JSON을 문서로 역직렬화하고 형식을 검증함.
+        // 검증 실패 문서를 호출자가 쓰지 않도록 통과한 경우에만 document를 채움.
         private static bool TryParseDocument(
             string json, out HumanoidPoseCorrectionDocument document, out string errorMessage)
         {
+            document = null;
             errorMessage = null;
-            document = JsonUtility.FromJson<HumanoidPoseCorrectionDocument>(json);
-            if (document == null || !document.TryValidate(out errorMessage))
+            HumanoidPoseCorrectionDocument parsed =
+                JsonUtility.FromJson<HumanoidPoseCorrectionDocument>(json);
+            if (parsed == null || !parsed.TryValidate(out errorMessage))
             {
                 errorMessage = string.IsNullOrWhiteSpace(errorMessage)
                     ? "Humanoid 보정 문서 형식이 올바르지 않습니다." : errorMessage;
                 return false;
             }
+            document = parsed;
             return true;
         }
 
