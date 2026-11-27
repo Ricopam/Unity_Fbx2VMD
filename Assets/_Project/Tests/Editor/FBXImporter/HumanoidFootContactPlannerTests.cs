@@ -183,6 +183,67 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_SteepTargetFoot_When_SourceHeelLifts_Then_TransfersPitchChange()
+        {
+            // 원본은 평소 32도에서 42도로 10도 들림. 대상은 평소 56도로 가파른 발.
+            // 높이차를 그대로 옮기면 대상이 수직(90도)까지 과회전하므로 경사 변화량만 옮겨야 함.
+            Vector3 sourceRest = PitchedSegment(32f, 0.139f);
+            Vector3 sourceLifted = PitchedSegment(42f, 0.139f);
+            Vector3 targetRest = PitchedSegment(56f, 0.1017f);
+
+            Vector3 segment = InvokeDesiredSegment(
+                Vector3.zero, sourceLifted,
+                Vector3.zero, targetRest,
+                0f, sourceRest.y, 0f, targetRest.y);
+
+            Assert.That(segment.magnitude, Is.EqualTo(0.1017f).Within(0.000001f));
+            Assert.That(SegmentPitchDegrees(segment), Is.EqualTo(66f).Within(0.01f));
+        }
+
+        [Test]
+        public void Given_SourceAtRest_When_MappingSegment_Then_KeepsTargetRestPitch()
+        {
+            Vector3 sourceRest = PitchedSegment(32f, 0.139f);
+            Vector3 targetRest = PitchedSegment(56f, 0.1017f);
+
+            Vector3 segment = InvokeDesiredSegment(
+                Vector3.zero, sourceRest,
+                Vector3.zero, targetRest,
+                0f, sourceRest.y, 0f, targetRest.y);
+
+            Assert.That(SegmentPitchDegrees(segment), Is.EqualTo(56f).Within(0.01f));
+        }
+
+        // 발목 원점에서 +Z 전방, 발끝이 아래로 기운 세그먼트(발끝 높이 음수 = 발목이 위).
+        private static Vector3 PitchedSegment(float degrees, float length) =>
+            new Vector3(0f, -Mathf.Sin(degrees * Mathf.Deg2Rad),
+                Mathf.Cos(degrees * Mathf.Deg2Rad)) * length;
+
+        private static float SegmentPitchDegrees(Vector3 segment) =>
+            Mathf.Asin(-segment.y / segment.magnitude) * Mathf.Rad2Deg;
+
+        private static Vector3 InvokeDesiredSegment(
+            Vector3 sourceFoot, Vector3 sourceToes,
+            Vector3 targetFoot, Vector3 targetToes,
+            float sourceFootBaseline, float sourceToesBaseline,
+            float targetFootBaseline, float targetToesBaseline)
+        {
+            MethodInfo method = typeof(FBXVmdPipeline).Assembly
+                .GetType("Fbx2Vmd.FBXImporter.HumanoidFootContactPlanner", throwOnError: true)
+                .GetMethod("CalculateDesiredSegment",
+                    BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null,
+                "발끝 세그먼트 계산 헬퍼가 HumanoidFootContactPlanner에 없습니다.");
+            return (Vector3)method.Invoke(null, new object[]
+            {
+                sourceFoot, sourceToes, targetFoot, targetToes,
+                sourceFootBaseline, sourceToesBaseline,
+                targetFootBaseline, targetToesBaseline,
+                Quaternion.identity
+            });
+        }
+
+        [Test]
         public void Given_ToeDirectionUnchanged_When_Compensating_Then_ReturnsZero()
         {
             Vector3 compensation = InvokeToeRotationCompensation(

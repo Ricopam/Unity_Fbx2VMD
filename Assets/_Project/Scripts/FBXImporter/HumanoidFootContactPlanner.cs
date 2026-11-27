@@ -143,11 +143,8 @@ namespace Fbx2Vmd.FBXImporter
             IReadOnlyList<Vector3> sourceToes,
             IReadOnlyList<Vector3> targetFeet,
             IReadOnlyList<Vector3> targetToes,
-            float sourceHumanScale,
-            float targetHumanScale,
             Quaternion sourceToTargetRotation)
         {
-            float scaleRatio = targetHumanScale / sourceHumanScale;
             float sourceFootBaseline = CalculatePercentileHeight(sourceFeet, 0.02f);
             float sourceToesBaseline = CalculatePercentileHeight(sourceToes, 0.02f);
             float targetFootBaseline = CalculatePercentileHeight(targetFeet, 0.02f);
@@ -161,7 +158,7 @@ namespace Fbx2Vmd.FBXImporter
                     targetFeet[index], targetToes[index],
                     sourceFootBaseline, sourceToesBaseline,
                     targetFootBaseline, targetToesBaseline,
-                    scaleRatio, sourceToTargetRotation);
+                    sourceToTargetRotation);
             }
 
             return segments;

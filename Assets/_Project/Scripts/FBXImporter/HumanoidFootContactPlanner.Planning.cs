@@ -11,28 +11,39 @@ namespace Fbx2Vmd.FBXImporter
         Vector3 targetFoot, Vector3 targetToes,
         float sourceFootBaseline, float sourceToesBaseline,
         float targetFootBaseline, float targetToesBaseline,
-        float scaleRatio, Quaternion sourceToTargetRotation)
+        Quaternion sourceToTargetRotation)
     {
         Vector3 targetSegment = targetToes - targetFoot;
         float targetSegmentLength = targetSegment.magnitude;
-        if (targetSegmentLength <= MinimumSegmentLength)
+        float sourceSegmentLength = (sourceToes - sourceFoot).magnitude;
+        if (targetSegmentLength <= MinimumSegmentLength ||
+            sourceSegmentLength <= MinimumSegmentLength)
         {
             return Vector3.zero;
         }
 
-        float desiredFootHeight = targetFootBaseline +
-            (sourceFoot.y - sourceFootBaseline) * scaleRatio;
-        float desiredToesHeight = targetToesBaseline +
-            (sourceToes.y - sourceToesBaseline) * scaleRatio;
-        float desiredVerticalSeparation = Mathf.Clamp(
-            desiredToesHeight - desiredFootHeight,
-            -targetSegmentLength,
-            targetSegmentLength);
+        // 발 경사는 높이차가 아니라 평소 경사 대비 각도 변화량으로 옮김.
+        // 발목이 발끝 위로 가파른 모델에 원본 높이차를 그대로 더하면 같은 뒤꿈치 들림에도
+        // 발이 수직까지 과회전하므로, 리타게팅의 기준 자세 대비 회전 전달과 같은 규칙을 씀.
+        float sourcePitchChange =
+            CalculateSegmentPitch(sourceToes.y - sourceFoot.y, sourceSegmentLength) -
+            CalculateSegmentPitch(sourceToesBaseline - sourceFootBaseline, sourceSegmentLength);
+        float targetRestPitch = CalculateSegmentPitch(
+            targetToesBaseline - targetFootBaseline, targetSegmentLength);
+        float desiredPitch = Mathf.Clamp(
+            targetRestPitch + sourcePitchChange, -HalfPi, HalfPi);
+        float desiredVerticalSeparation = targetSegmentLength * Mathf.Sin(desiredPitch);
 
         return BuildHorizontalMappedSegment(
             sourceToes, sourceFoot, sourceToTargetRotation, targetSegment,
             targetSegmentLength, desiredVerticalSeparation);
     }
+
+    private const float HalfPi = Mathf.PI * 0.5f;
+
+    // 발목→발끝 세그먼트의 지면 대비 경사(라디안). 발끝이 위면 양수.
+    private static float CalculateSegmentPitch(float verticalSeparation, float segmentLength) =>
+        Mathf.Asin(Mathf.Clamp(verticalSeparation / segmentLength, -1f, 1f));
 
     private static Vector3 BuildHorizontalMappedSegment(
         Vector3 sourceToes, Vector3 sourceFoot,

@@ -77,9 +77,7 @@ namespace Fbx2Vmd.FBXImporter
     {
         var channels = new ChannelCorrections();
         // 발끝 방향 세그먼트를 먼저 계산해야 핀 보정이 발끝 기준점을 쓸 수 있음.
-        PopulateToeSegments(
-            ref channels, arrays, normalizedSourceHumanScale,
-            normalizedTargetHumanScale, normalizedRotation);
+        PopulateToeSegments(ref channels, arrays, normalizedRotation);
         PopulateSideCorrections(
             ref channels, arrays, frameRate, normalizedSourceHumanScale,
             normalizedTargetHumanScale, normalizedRotation,
@@ -90,18 +88,15 @@ namespace Fbx2Vmd.FBXImporter
 
     private static void PopulateToeSegments(
         ref ChannelCorrections channels, SampleArrays arrays,
-        float normalizedSourceHumanScale, float normalizedTargetHumanScale,
         Quaternion normalizedRotation)
     {
         channels.LeftToeSegments = BuildDesiredToeSegments(
             arrays.SourceLeftFeet, arrays.SourceLeftToes,
             arrays.TargetLeftFeet, arrays.TargetLeftToes,
-            normalizedSourceHumanScale, normalizedTargetHumanScale,
             normalizedRotation);
         channels.RightToeSegments = BuildDesiredToeSegments(
             arrays.SourceRightFeet, arrays.SourceRightToes,
             arrays.TargetRightFeet, arrays.TargetRightToes,
-            normalizedSourceHumanScale, normalizedTargetHumanScale,
             normalizedRotation);
     }
 
