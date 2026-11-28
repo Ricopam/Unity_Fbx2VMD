@@ -17,6 +17,8 @@ namespace Tests.Editor.FBXImporter
             "Assets/Resources/Import_FBX/satisfaction_2.fbx";
         private const string TargetRendererName = "U_Char_2";
         private const float SharpFoldLimitDegrees = 150f;
+        // 하완 방향 보정이 접힘에 더해도 되는 수치 오차 범위.
+        private const float CorrectionFoldToleranceDegrees = 0.5f;
 
         private static readonly int[] SampleFrameIndices = { 1326, 1327, 1328 };
         private static readonly int[] HingeVertexIndices = { 17307, 17309, 17310, 17314 };
@@ -37,13 +39,64 @@ namespace Tests.Editor.FBXImporter
             Assert.That(InvokeShouldApplyForearmCorrection(errorDegrees), Is.EqualTo(expected));
         }
 
+        // 하완 방향 보정은 보정 없는 리타게팅보다 팔꿈치 접힘을 키우면 안 됨.
+        // 깊게 굽힌 팔꿈치의 기본 스키닝 접힘 자체는 팔 표면 보정이 맡으므로 여기서는 보정의 몫만 봄.
         [Test]
-        public void Given_SensitiveElbowFrames_When_ApplyingDirectionCorrection_Then_DoesNotCreateSharpFold()
+        public void Given_SensitiveElbowFrames_When_ApplyingDirectionCorrection_Then_DoesNotDeepenFold()
+        {
+            RequireLocalFixture();
+            EnsureHumanoidClipImport();
+            GameObject directTarget = InstantiateTarget();
+            GameObject correctedTarget = InstantiateTarget();
+            object directController = CreateController();
+            object correctedController = CreateController();
+
+            try
+            {
+                Animator directAnimator = RequireHumanoidAnimator(directTarget);
+                Animator correctedAnimator = RequireHumanoidAnimator(correctedTarget);
+                AnimationClip clip = LoadHumanoidClip();
+                GameObject sourceModel = AssetDatabase.LoadAssetAtPath<GameObject>(ClipAssetPath);
+                Invoke(directController, "Prepare", directAnimator, clip);
+                Invoke(correctedController, "PrepareWithArmDirectionReference",
+                    correctedAnimator, clip, sourceModel);
+                SkinnedMeshRenderer directRenderer = FindTargetRenderer(directAnimator);
+                SkinnedMeshRenderer correctedRenderer = FindTargetRenderer(correctedAnimator);
+                var report = new List<string>(SampleFrameIndices.Length);
+
+                foreach (int frameIndex in SampleFrameIndices)
+                {
+                    float timeSeconds = frameIndex / clip.frameRate;
+                    Assert.That((bool)Invoke(directController, "Seek", timeSeconds), Is.True);
+                    Assert.That((bool)Invoke(correctedController, "Seek", timeSeconds), Is.True);
+                    float directAngle = MeasureFoldAngle(BakeWorldVertices(directRenderer));
+                    float correctedAngle = MeasureFoldAngle(BakeWorldVertices(correctedRenderer));
+                    report.Add($"{frameIndex}:{directAngle:F3}->{correctedAngle:F3}");
+                    Assert.That(correctedAngle,
+                        Is.LessThanOrEqualTo(directAngle + CorrectionFoldToleranceDegrees),
+                        $"프레임 {frameIndex}의 하완 방향 보정이 팔꿈치 접힘을 키우면 안 됩니다.");
+                }
+
+                Debug.Log("[HumanoidForearmDeadband] " + string.Join(",", report));
+            }
+            finally
+            {
+                DisposeController(directController);
+                DisposeController(correctedController);
+                UnityEngine.Object.DestroyImmediate(directTarget);
+                UnityEngine.Object.DestroyImmediate(correctedTarget);
+            }
+        }
+
+        // 재생 경로와 같은 순서(빠른 보정 → 품질 미달 시 강한 보정)로 표면 보정한 최종 메시는 급접힘이 없어야 함.
+        [Test]
+        public void Given_SensitiveElbowFrames_When_SurfaceCorrected_Then_FinalMeshHasNoSharpFold()
         {
             RequireLocalFixture();
             EnsureHumanoidClipImport();
             GameObject target = InstantiateTarget();
             object controller = CreateController();
+            var bakedMesh = new Mesh();
 
             try
             {
@@ -51,32 +104,80 @@ namespace Tests.Editor.FBXImporter
                 AnimationClip clip = LoadHumanoidClip();
                 GameObject sourceModel = AssetDatabase.LoadAssetAtPath<GameObject>(ClipAssetPath);
                 Invoke(controller, "PrepareWithArmDirectionReference", animator, clip, sourceModel);
-                SkinnedMeshRenderer renderer = animator
-                    .GetComponentsInChildren<SkinnedMeshRenderer>(true)
-                    .Single(candidate => candidate.name == TargetRendererName);
-                var measuredAngles = new List<float>(SampleFrameIndices.Length);
+                NativeSkinningArmSurfaceSelection selection = FindHingeSurfaceSelection(animator);
+                Assert.That(NativeSkinningSurfaceContractBuilder.TryBuild(
+                    selection, out NativeSkinningSurfaceContract contract), Is.True);
+                SkinnedMeshRenderer renderer = selection.Renderer;
+                var report = new List<string>(SampleFrameIndices.Length);
 
                 foreach (int frameIndex in SampleFrameIndices)
                 {
-                    float timeSeconds = frameIndex / clip.frameRate;
-                    Assert.That((bool)Invoke(controller, "Seek", timeSeconds), Is.True);
-                    float angleDegrees = MeasureFoldAngle(renderer);
-                    measuredAngles.Add(angleDegrees);
-                    Assert.That(angleDegrees, Is.LessThan(SharpFoldLimitDegrees),
-                        $"프레임 {frameIndex}의 하완 방향 보정이 팔꿈치 급접힘을 만들면 안 됩니다.");
+                    Assert.That((bool)Invoke(controller, "Seek", frameIndex / clip.frameRate), Is.True);
+                    NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
+                    Vector3[] baseline = bakedMesh.vertices;
+                    IReadOnlyList<Vector3> corrected = CalculatePlaybackSurfaceCorrection(baseline, contract);
+                    float baselineAngle = MeasureFoldAngle(baseline);
+                    float correctedAngle = MeasureFoldAngle(corrected);
+                    report.Add($"{frameIndex}:{baselineAngle:F3}->{correctedAngle:F3}");
+                    Assert.That(correctedAngle, Is.LessThan(SharpFoldLimitDegrees),
+                        $"프레임 {frameIndex}의 표면 보정 후 팔꿈치에 급접힘이 남으면 안 됩니다.");
                 }
 
-                Debug.Log(
-                    "[HumanoidForearmDeadband] " +
-                    string.Join(",", SampleFrameIndices.Zip(
-                        measuredAngles,
-                        (frame, angle) => $"{frame}:{angle:F6}")));
+                Debug.Log("[HumanoidForearmSurfaceFold] " + string.Join(",", report));
             }
             finally
             {
                 DisposeController(controller);
                 UnityEngine.Object.DestroyImmediate(target);
+                UnityEngine.Object.DestroyImmediate(bakedMesh);
             }
+        }
+
+        private static SkinnedMeshRenderer FindTargetRenderer(Animator animator) =>
+            animator.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .Single(candidate => candidate.name == TargetRendererName);
+
+        // 보정 전후 상대 비교에는 표시 공간 정점을 그대로 씀. 이면각은 균일 스케일에 무관함.
+        private static Vector3[] BakeWorldVertices(SkinnedMeshRenderer renderer)
+        {
+            var mesh = new Mesh();
+            try
+            {
+                renderer.BakeMesh(mesh, false);
+                return mesh.vertices;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(mesh);
+            }
+        }
+
+        private static NativeSkinningArmSurfaceSelection FindHingeSurfaceSelection(Animator animator)
+        {
+            NativeSkinningArmSurfaceSelection selection = NativeSkinningArmSurfaceSelector
+                .FindAll(animator)
+                .FirstOrDefault(candidate =>
+                    candidate.Renderer.name == TargetRendererName &&
+                    HingeVertexIndices.All(candidate.EvaluatedVertexIndices.Contains));
+            Assert.That(selection, Is.Not.Null, "팔꿈치 회귀 정점을 포함한 팔 표면 선택이 필요합니다.");
+            return selection;
+        }
+
+        // 재생 전처리(TryCalculateValidatedSurfaceCorrection)와 같은 빠른→강한 순서를 따름.
+        // 재생의 실패 프레임 구제 단계는 거치지 않으므로 이 판정이 재생보다 엄격함.
+        private static IReadOnlyList<Vector3> CalculatePlaybackSurfaceCorrection(
+            Vector3[] baseline, NativeSkinningSurfaceContract contract)
+        {
+            Assert.That(NativeSkinningSurfaceCorrectionCalculator.TryCalculateFastValidatedFrame(
+                baseline, contract, out NativeSkinningSurfaceCorrectionResult result), Is.True);
+            if (!NativeSkinningSurfaceCorrectionCalculator.IsWithinFastQuality(result, contract))
+            {
+                Assert.That(NativeSkinningSurfaceCorrectionCalculator.TryCalculateStrongValidatedFrame(
+                    baseline, contract, out result), Is.True);
+            }
+            Assert.That(NativeSkinningSurfaceCorrectionCalculator.IsWithinStrongQuality(result, contract), Is.True,
+                "팔꿈치 표면 보정이 재생 품질 계약을 통과해야 합니다.");
+            return result.CorrectedVertices;
         }
 
         private static bool InvokeShouldApplyForearmCorrection(float errorDegrees)
@@ -93,23 +194,14 @@ namespace Tests.Editor.FBXImporter
             return (bool)method.Invoke(null, new object[] { errorDegrees });
         }
 
-        private static float MeasureFoldAngle(SkinnedMeshRenderer renderer)
+        private static float MeasureFoldAngle(IReadOnlyList<Vector3> meshVertices)
         {
-            var mesh = new Mesh();
-            try
-            {
-                renderer.BakeMesh(mesh, false);
-                Vector3[] vertices = HingeVertexIndices
-                    .Select(index => mesh.vertices[index])
-                    .ToArray();
-                Vector3 firstNormal = CalculateFaceNormal(vertices, 0);
-                Vector3 secondNormal = CalculateFaceNormal(vertices, 1);
-                return Vector3.Angle(firstNormal, secondNormal);
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(mesh);
-            }
+            Vector3[] vertices = HingeVertexIndices
+                .Select(index => meshVertices[index])
+                .ToArray();
+            Vector3 firstNormal = CalculateFaceNormal(vertices, 0);
+            Vector3 secondNormal = CalculateFaceNormal(vertices, 1);
+            return Vector3.Angle(firstNormal, secondNormal);
         }
 
         private static Vector3 CalculateFaceNormal(IReadOnlyList<Vector3> vertices, int faceIndex)
