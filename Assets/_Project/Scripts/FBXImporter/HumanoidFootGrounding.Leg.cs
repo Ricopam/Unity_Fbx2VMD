@@ -11,6 +11,8 @@ namespace Fbx2Vmd.FBXImporter
             // 앞꿈치 지지 발끝 하향각 — 25°부터 초과분을 완만히 눌러 35°에 점근시킴.
             private const float ToePitchSoftKneeDeg = 25f;
             private const float MaximumSupportedToePitch = 35f;
+            // 원본이 더 가파를 때 따라가는 발끝 하향 한계 — 45/50/55/무제한 비교에서 수직으로 서지 않는 절충값.
+            private const float MaximumSourceFollowToePitch = 50f;
             internal readonly Transform Upper;
             internal readonly Transform Lower;
             internal readonly Transform Foot;
@@ -26,6 +28,9 @@ namespace Fbx2Vmd.FBXImporter
             private readonly Dictionary<int, ReleaseReference> _releaseReferences = new();
             private Vector2[] _weights;
             private float[] _relativeHeights;
+            // 원본 발 기준 프레임(대상 좌표 변환 전) — 발끝 하향 상한이 원본 까치발을 따라가는 기준.
+            private Quaternion[] _sourceFootFrames;
+            private Quaternion _sourceToTargetRotation;
             private float _nearLevelHeight;
             private bool _hasSupportRoles;
             private Vector2 _activeWeights;
@@ -180,6 +185,8 @@ namespace Fbx2Vmd.FBXImporter
                     _weights = roleWeights;
                     _hasSupportRoles = true; }
                 _relativeHeights = relativeHeights;
+                _sourceFootFrames = hasSourceFrames ? sourceFrames : null;
+                _sourceToTargetRotation = sourceRotation;
                 _nearLevelHeight = sourceScale / 70f;
                 return BuildAnchorPlan( intents, sourceScale, scaleRatio, frameRate, clipLength, evaluate, sourceRotation, sourceFrames, hasSourceFrames); }
 

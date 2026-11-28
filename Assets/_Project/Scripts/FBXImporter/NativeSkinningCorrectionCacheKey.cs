@@ -23,7 +23,8 @@ namespace Fbx2Vmd.FBXImporter
         // 38: 솔버를 미터 공간에서 풀어 스케일된 모델의 보정 결과가 바뀜(렌더러 스케일도 키에 포함).
         internal const int AlgorithmVersion = 38;
         // 2: 접지 발끝 방향을 경사 변화량으로 옮겨 접지 구간 발 자세가 바뀌어 이전 캐시와 분리함.
-        private const int GroundingReleaseVersion = 2;
+        // 3: 앞꿈치 지지 발끝 하향 상한이 원본 경사를 50도까지 따라 접지 구간 발 자세가 바뀌어 이전 캐시와 분리함.
+        private const int GroundingReleaseVersion = 3;
         // 기존 키에는 사람 표식 적용 여부가 없어 이전 캐시와 분리함.
         private const string PoseIdentityPrefix = "pose-v2:";
 

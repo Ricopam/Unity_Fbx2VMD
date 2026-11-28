@@ -376,7 +376,7 @@ namespace Fbx2Vmd.FBXImporter
             return target + (current - target) * Mathf.Exp(-speed * dt);
         }
 
-        // 앞꿈치 지지 발끝 하향 soft-cap — 생산 경로의 tanh 압축과 동일 수학임.
+        // 앞꿈치 지지 발끝 하향 soft-cap — 접지 경로와 같은 tanh 압축이나 원본 까치발 추종은 없음.
         internal static Quaternion ApplyToePitchSoftCap(Quaternion footFrame,
             Vector3 groundNormal, float weight)
         {

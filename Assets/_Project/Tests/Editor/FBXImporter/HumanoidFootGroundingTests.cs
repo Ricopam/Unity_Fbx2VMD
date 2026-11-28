@@ -354,21 +354,25 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(MeasureKneeAcceleration(false), Is.LessThanOrEqualTo(baselineKneeAcceleration + 0.01f),
                     "분수 프레임이 개선돼도 정수 프레임의 오른무릎 급변을 키우면 안 됩니다.");
 
-                // 착지 창 메커니즘 자체의 회귀를 막기 위해 남아 있는 창 중 하나는 골반 급하강을 실제로 줄여야 함.
+                float[] TicksFrom(int start) => Enumerable.Range(start * 4, 29).Select(tick => tick / 4f).ToArray();
+                // 착지 창 메커니즘 회귀 방지: 남은 창은 골반 급하강을 키우지 않고, 하나 이상은 실제로 줄여야 함.
                 var windowFrames = ((System.Collections.IDictionary)Field(grounding, "_touchdownWindows"))
                     .Keys.Cast<int>().ToList();
                 float bestImprovement = float.MinValue;
                 foreach (int start in windowFrames.Where(frame => !windowFrames.Contains(frame - 1)))
                 {
-                    float[] ticks = Enumerable.Range(start * 4, 29).Select(tick => tick / 4f).ToArray();
                     suppression.SetValue(grounding, true);
-                    float suppressedDrop = MaximumDrop(ticks.Select(Measure).ToArray());
+                    float suppressedDrop = MaximumDrop(TicksFrom(start).Select(Measure).ToArray());
                     suppression.SetValue(grounding, false);
-                    float windowDrop = MaximumDrop(ticks.Select(Measure).ToArray());
+                    float windowDrop = MaximumDrop(TicksFrom(start).Select(Measure).ToArray());
+                    Assert.That(windowDrop, Is.LessThanOrEqualTo(suppressedDrop + 0.00003f), $"착지 창 f{start}");
                     bestImprovement = Mathf.Max(bestImprovement, suppressedDrop - windowDrop);
                 }
-                Assert.That(bestImprovement, Is.GreaterThan(0.0003f),
-                    "남은 착지 창 중 최소 하나는 골반 급하강을 0.3mm 넘게 줄여야 합니다.");
+                Assert.That(bestImprovement, Is.GreaterThan(0f), "남은 착지 창 중 최소 하나는 골반 급하강을 줄여야 합니다.");
+                // 발끝 하향 상한이 원본 경사를 따르게 바뀐 뒤 f10794 착지는 창 없이 2.61mm로 내려가 창이 사라짐.
+                // 이전 창 보정 결과(4.11mm → 3.38mm)보다 급해지지 않는지로 대신 확인함.
+                Assert.That(MaximumDrop(TicksFrom(10794).Select(Measure).ToArray()), Is.LessThanOrEqualTo(0.00338f),
+                    "f10794 착지 골반 급하강이 이전 착지 창 보정 결과보다 커지면 안 됩니다.");
             }
             finally
             {
@@ -623,8 +627,11 @@ namespace Tests.Editor.FBXImporter
                             AssertAppliedOrContactGateRejected(controller, grounding);
                             if (Property(controller, "LastGroundingStatus").ToString() == "Applied")
                             {
+                                // 원본 -70.6도 까치발은 50도까지만 따라가 뒤꿈치가 제한 없을 때(약 60mm)보다 낮아야 함.
                                 Assert.That(FindSoleClearance(grounding, "_left", false, 3f),
-                                    Is.InRange(0.01f, 0.035f), "앞꿈치 자세를 유지하면서 과도한 뒤꿈치 들림을 제한해야 함");
+                                    Is.InRange(0.01f, 0.05f), "앞꿈치 자세를 유지하면서 과도한 뒤꿈치 들림을 제한해야 함");
+                                Assert.That(FindFootPitch(grounding, "_left"), Is.InRange(-51f, -40f),
+                                    "원본보다 평평한 35도로 누르지 않고, 발이 수직으로 서기 전 50도에서 멈춰야 함");
                                 Assert.That(Mathf.Abs(FindSoleClearance(grounding, "_left", true, 3f)),
                                     Is.LessThan(0.002f), "앞꿈치 지지점은 바닥에 닿아 있어야 함");
                             }
@@ -755,6 +762,14 @@ namespace Tests.Editor.FBXImporter
             object[] point = { (int)contact[2], Vector3.zero };
             Assert.That(Invoke(sampler, "TryGetLocalPoint", point), Is.True);
             return ((Transform)Field(leg, "Foot")).TransformPoint((Vector3)point[1]).y - floorHeight;
+        }
+
+        private static float FindFootPitch(object grounding, string side)
+        {
+            object leg = Field(grounding, side);
+            var localFrame = (Quaternion?)Field(leg, "_localFootFrame");
+            Vector3 forward = ((Transform)Field(leg, "Foot")).rotation * (localFrame.Value * Vector3.forward);
+            return Mathf.Asin(Mathf.Clamp(forward.y, -1f, 1f)) * Mathf.Rad2Deg;
         }
 
         private static Vector3[] CaptureLeftRearSupport(object grounding)

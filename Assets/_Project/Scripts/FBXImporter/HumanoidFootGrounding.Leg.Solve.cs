@@ -209,7 +209,7 @@ namespace Fbx2Vmd.FBXImporter
                 }
                 if (difference > 0f && _activeWeights.x <= 0f && _activeWeights.y > 0f)
                 {
-                    ApplyToePitchSoftClamp(axis);
+                    ApplyToePitchSoftClamp(axis, frame);
                 }
                 return true;
             }
@@ -229,7 +229,7 @@ namespace Fbx2Vmd.FBXImporter
 
             // 앞꿈치 지지는 유지하되 과도한 발끝 하향만 완만히 압축 — tanh로
             // 상한에 점근시켜 캡 경계의 각도 단절을 없앰.
-            private void ApplyToePitchSoftClamp(Vector3 axis)
+            private void ApplyToePitchSoftClamp(Vector3 axis, float frame)
             {
                 Vector3 forward = _targetFootRotation * (_localFootFrame.Value * Vector3.forward);
                 float pitch = Mathf.Asin(Mathf.Clamp(Vector3.Dot(forward, _ground.normal), -1f, 1f)) *
@@ -239,6 +239,16 @@ namespace Fbx2Vmd.FBXImporter
                 float span = MaximumSupportedToePitch - ToePitchSoftKneeDeg;
                 float limited = -(ToePitchSoftKneeDeg +
                     span * (float)System.Math.Tanh((-pitch - ToePitchSoftKneeDeg) / span));
+                // 원본 발이 더 가파른 까치발이면 원본 경사를 따르되, 발이 수직으로 서지 않게 추종 한계에서 멈춤.
+                if (_sourceFootFrames != null)
+                {
+                    int first = Mathf.Clamp(Mathf.FloorToInt(frame), 0, _sourceFootFrames.Length - 1);
+                    int second = Mathf.Min(first + 1, _sourceFootFrames.Length - 1);
+                    Vector3 sourceForward = _sourceToTargetRotation * (Quaternion.Slerp(
+                        _sourceFootFrames[first], _sourceFootFrames[second], frame - first) * Vector3.forward);
+                    float sourcePitch = Mathf.Asin(Mathf.Clamp(Vector3.Dot(sourceForward, _ground.normal), -1f, 1f)) * Mathf.Rad2Deg;
+                    limited = Mathf.Min(limited, Mathf.Max(pitch, Mathf.Max(sourcePitch, -MaximumSourceFollowToePitch)));
+                }
                 Quaternion corrected = Quaternion.AngleAxis(pitch - limited, axis) *
                     _targetFootRotation;
                 _targetFootRotation = Quaternion.Slerp(_targetFootRotation, corrected, _activeWeights.y);
