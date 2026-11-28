@@ -278,6 +278,8 @@ namespace Tests.Editor.FBXImporter
         {
             const string clipPath = "Assets/Resources/Import_FBX/satisfaction_2.fbx";
             const string modelPath = "Assets/_Project/Model/YYB Hatsune Miku_default/YYB Hatsune Miku_default_1.0ver.fbx";
+            // f4854 도달 한계 착지에서 기존 착지 창 보정이 만들던 골반 최대 하강(7.17mm) 수준의 상한.
+            const float maximumTouchdownPelvisDropMeters = 0.0072f;
             GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(clipPath);
             GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
             if (source == null || asset == null) Assert.Ignore("로컬 착지 회귀 입력이 없는 환경에서는 생략함");
@@ -322,7 +324,11 @@ namespace Tests.Editor.FBXImporter
                 var corrected = frames.Select(Measure).ToArray();
                 float MaximumDrop((float height, bool[] contacts)[] poses) =>
                     poses.Zip(poses.Skip(1), (before, after) => before.height - after.height).Max();
-                Assert.That(MaximumDrop(corrected), Is.LessThan(MaximumDrop(baseline) - 0.0003f));
+                // 지지 목표를 바닥 위로 먼저 올린 뒤 섞게 바뀐 뒤로는 이 착지에서 골반 급하강이
+                // 착지 창 없이도 줄어 창이 생기지 않음(보정 없음 8.33mm·창 보정 7.17mm → 6.94mm).
+                // 그래서 창의 상대 개선 대신 최종 골반 하강이 기존 창 보정 수준 이하인지 판정함.
+                Assert.That(MaximumDrop(corrected), Is.LessThanOrEqualTo(maximumTouchdownPelvisDropMeters),
+                    "도달 한계 착지에서 골반이 기존 착지 보정 결과보다 급하게 내려가면 안 됩니다.");
                 for (int index = frames.Length - 1; index >= 0; index--)
                 {
                     Assert.That(corrected[index].contacts, Is.EqualTo(baseline[index].contacts), $"f{frames[index]}");
@@ -347,6 +353,22 @@ namespace Tests.Editor.FBXImporter
                 float baselineKneeAcceleration = MeasureKneeAcceleration(true);
                 Assert.That(MeasureKneeAcceleration(false), Is.LessThanOrEqualTo(baselineKneeAcceleration + 0.01f),
                     "분수 프레임이 개선돼도 정수 프레임의 오른무릎 급변을 키우면 안 됩니다.");
+
+                // 착지 창 메커니즘 자체의 회귀를 막기 위해 남아 있는 창 중 하나는 골반 급하강을 실제로 줄여야 함.
+                var windowFrames = ((System.Collections.IDictionary)Field(grounding, "_touchdownWindows"))
+                    .Keys.Cast<int>().ToList();
+                float bestImprovement = float.MinValue;
+                foreach (int start in windowFrames.Where(frame => !windowFrames.Contains(frame - 1)))
+                {
+                    float[] ticks = Enumerable.Range(start * 4, 29).Select(tick => tick / 4f).ToArray();
+                    suppression.SetValue(grounding, true);
+                    float suppressedDrop = MaximumDrop(ticks.Select(Measure).ToArray());
+                    suppression.SetValue(grounding, false);
+                    float windowDrop = MaximumDrop(ticks.Select(Measure).ToArray());
+                    bestImprovement = Mathf.Max(bestImprovement, suppressedDrop - windowDrop);
+                }
+                Assert.That(bestImprovement, Is.GreaterThan(0.0003f),
+                    "남은 착지 창 중 최소 하나는 골반 급하강을 0.3mm 넘게 줄여야 합니다.");
             }
             finally
             {
@@ -415,6 +437,67 @@ namespace Tests.Editor.FBXImporter
                     "같은 시각 재평가가 상태를 가진 접지 구성 요소를 흐트러뜨리면 안 됩니다.");
                 Assert.That(maximumAngle, Is.LessThan(0.01f),
                     "같은 시각 재평가가 착지 램프 발 회전 제한을 풀면 안 됩니다.");
+            }
+            finally
+            {
+                ((IDisposable)controller).Dispose();
+                if (model != null) UnityEngine.Object.DestroyImmediate(model);
+                UnityEngine.Object.DestroyImmediate(floor);
+            }
+        }
+
+        // 지지 해제 꼬리 동안 지지 목표를 섞은 뒤 바닥 위로 올리면 해제 진행이 바닥 아래에 숨어
+        // 발이 바닥에 붙어 있다가 한 프레임에 튐(satisfaction f7685 왼발끝 26.8mm/프레임).
+        [Test]
+        public void Given_PartialSupportRelease_When_SeekingLiftoff_Then_FootRisesWithoutPop()
+        {
+            const string clipPath = "Assets/Resources/Import_FBX/satisfaction_2.fbx";
+            const string modelPath = "Assets/_Project/Model/YYB Hatsune Miku_default/YYB Hatsune Miku_default_1.0ver.fbx";
+            const int liftoffFirstFrame = 7682;
+            const int liftoffLastFrame = 7685;
+            const float maximumToeStepMeters = 0.015f;
+            GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(clipPath);
+            GameObject asset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+            if (source == null || asset == null) Assert.Ignore("로컬 이륙 회귀 입력이 없는 환경에서는 생략함");
+            AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(clipPath).OfType<AnimationClip>()
+                .Single(c => c.humanMotion && !c.name.StartsWith("__", StringComparison.Ordinal));
+            Type type = typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidMotionPlaybackController", true);
+            object controller = Activator.CreateInstance(type, true);
+            var floor = new GameObject("이륙 회귀 지면") { hideFlags = HideFlags.HideAndDontSave };
+            GameObject model = null;
+            try
+            {
+                floor.AddComponent<BoxCollider>().size = new Vector3(40f, 0.1f, 40f);
+                floor.transform.position = new Vector3(0f, 2.95f, 0f);
+                model = UnityEngine.Object.Instantiate(asset);
+                model.hideFlags = HideFlags.HideAndDontSave;
+                model.transform.position = new Vector3(0f, 3f, 0f);
+                foreach (MonoBehaviour script in model.GetComponentsInChildren<MonoBehaviour>(true)) script.enabled = false;
+                Animator animator = model.GetComponentInChildren<Animator>(true);
+                Invoke(controller, "PrepareWithArmDirectionReference", animator, clip, source);
+                Invoke(controller, "SetGroundResponseEnabled", true);
+                Invoke(controller, "SetIkGoalFootDrive", true, 1f);
+                Invoke(controller, "SetFootStepDiffusion", true);
+                Transform toes = animator.GetBoneTransform(HumanBodyBones.LeftToes);
+
+                var steps = new List<string>();
+                float maximumStep = 0f;
+                Vector3 previous = default;
+                // 앞 구간부터 순차 재생해 접지 상태 이력을 실제 재생과 같게 맞춤.
+                for (int frame = 7600; frame <= liftoffLastFrame; frame++)
+                {
+                    Assert.That((bool)Invoke(controller, "SeekFrame", frame), Is.True, $"f{frame}");
+                    if (frame >= liftoffFirstFrame)
+                    {
+                        float step = Vector3.Distance(toes.position, previous);
+                        maximumStep = Mathf.Max(maximumStep, step);
+                        steps.Add($"{frame}:{step * 1000f:F1}mm");
+                    }
+                    previous = toes.position;
+                }
+
+                Assert.That(maximumStep, Is.LessThan(maximumToeStepMeters),
+                    "지지 해제 꼬리 동안 발이 바닥에 붙었다가 한 프레임에 튀면 안 됩니다: " + string.Join(", ", steps));
             }
             finally
             {

@@ -122,6 +122,8 @@ namespace Fbx2Vmd.FBXImporter
                     Mathf.Min(_activeWeights.x, _activeWeights.y), humanScale, out _targetFootRotation);
             }
 
+            // 지지 목표는 원래 발 위치와 섞기 전에 바닥 위로 올림. 섞은 뒤 올리면 부분 지지 동안
+            // 해제·착지 진행이 바닥 아래에 숨었다가 바닥을 넘는 프레임에 한 번에 튐.
             private bool ResolveWeightedTarget(float humanScale)
             {
                 Vector3 weightedTarget = Vector3.zero;
@@ -147,6 +149,9 @@ namespace Fbx2Vmd.FBXImporter
                     Vector3 target = ClampPartialSupportPull(
                         weightedTarget / totalWeight, fullSupportTarget,
                         fullSupportCount, humanScale);
+                    if (!HumanoidSoleGroundConstraint.TryLiftAbovePlane(target, _targetFootRotation, Sampler.LocalSolePoints,
+                            Foot.lossyScale.x, _ground.point, _ground.normal, out target, out _))
+                        return false;
                     _target = Vector3.LerpUnclamped(_originalFootPosition, target, _support);
                 }
                 return true; }
