@@ -134,10 +134,6 @@ Assets/Resources/Import_FBX.meta
 Assets/ImportedCharacters/
 Assets/ImportedCharacters.meta
 
-# CI 성능 테스트용 소형 FBX 픽스처만 예외로 추적한다.
-!Assets/_Project/Tests/PerfFixtures/
-!Assets/_Project/Tests/PerfFixtures/**
-
 # 음원 소스는 절대 업로드하지 않는다 (분리 결과물·원본·샘플 포함).
 *.wav
 *.wav.meta

@@ -16,7 +16,7 @@ namespace Tests.Editor.Upgrade
     [Category("UpgradeReadiness")]
     public class AssimpImportGoldenTests
     {
-        private const string TestFbxPath = "Assets/_Project/Tests/PerfFixtures/test.fbx";
+        private const string TestFbxPath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/test.fbx";
         private const string ProjectFbxRoot = "Assets/_Project/FBX";
 
         [Test]
@@ -80,6 +80,12 @@ namespace Tests.Editor.Upgrade
         [Test]
         public void TestFbx_ImportsIntoScene()
         {
+            // 픽스처는 저장소에 없는 로컬 에셋 — 없는 환경(클린 클론·CI)에서는 스킵
+            if (!File.Exists(TestFbxPath))
+            {
+                Assert.Ignore($"{TestFbxPath} 없음 — VMDRecorderSample 에셋 부재");
+            }
+
             var importer = new AssimpFBXImporter();
             GameObject root = null;
 

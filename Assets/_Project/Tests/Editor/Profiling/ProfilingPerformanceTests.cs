@@ -13,13 +13,13 @@ namespace Fbx2Vmd.Tests.Editor.Profiling
 {
     /// <summary>
     /// 프로파일링 계측 자체의 비용과, 대표 파이프라인 구간(FBX 파싱, 본 매핑 로드)의 성능 회귀를 감시합니다.
-    /// 픽스처(Assets/_Project/Tests/PerfFixtures/test.fbx)는 추적 대상입니다.
+    /// 픽스처(Assets/Plugins/VMDRecorderSample/Models/TestModel/test.fbx)는 VMDRecorderSample 에셋의 샘플 모델이라 저장소에 없으며, 없으면 건너뜁니다.
     /// 단, Assimp 네이티브 임포트 회귀는 Windows 에디터 전용입니다(Linux CI에서는 스킵).
     /// </summary>
     public class ProfilingPerformanceTests
     {
-        // gitignore 예외로 추적되는 CI 공용 픽스처(5MB MMD 샘플 모델).
-        private const string TestFbxPath = "Assets/_Project/Tests/PerfFixtures/test.fbx";
+        // 저장소에 올리지 않는 로컬 전용 픽스처(VMDRecorderSample 에셋의 샘플 모델).
+        private const string TestFbxPath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/test.fbx";
 
         [Test]
         public void RunRecord_StageTiming_WritesJsonReport()
@@ -93,7 +93,7 @@ namespace Fbx2Vmd.Tests.Editor.Profiling
         {
             if (!File.Exists(TestFbxPath))
             {
-                Assert.Ignore("FBX 픽스처가 없습니다. Assets/_Project/Tests/PerfFixtures/test.fbx를 확인하세요.");
+                Assert.Ignore("FBX 픽스처가 없습니다. Assets/Plugins/VMDRecorderSample/Models/TestModel/test.fbx를 확인하세요.");
             }
 
             Type importerType = Type.GetType(

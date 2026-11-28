@@ -17,7 +17,7 @@ namespace Fbx2Vmd.Profiling.EditorTools
     /// </summary>
     public static class BatchOps
     {
-        private const string FixturePath = "Assets/_Project/Tests/PerfFixtures/test.fbx";
+        private const string FixturePath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/test.fbx";
 
         /// <summary>CI/에이전트용 헤드리스 계측 런. 픽스처 검사+본 매핑 로드를 계측하고 리포트를 저장합니다.</summary>
         public static void RunFixtureProfile()
