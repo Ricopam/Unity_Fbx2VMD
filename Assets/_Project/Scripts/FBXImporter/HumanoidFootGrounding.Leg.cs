@@ -11,8 +11,7 @@ namespace Fbx2Vmd.FBXImporter
             // 앞꿈치 지지 발끝 하향각 — 25°부터 초과분을 완만히 눌러 35°에 점근시킴.
             private const float ToePitchSoftKneeDeg = 25f;
             private const float MaximumSupportedToePitch = 35f;
-            // 원본이 더 가파를 때 따라가는 발끝 하향 한계 — 45/50/55/무제한 비교에서 수직으로 서지 않는 절충값.
-            private const float MaximumSourceFollowToePitch = 50f;
+            private const float MaximumSourceFollowToePitch = HumanoidFootGoalDriver.MaximumSourceFollowToePitch;
             internal readonly Transform Upper;
             internal readonly Transform Lower;
             internal readonly Transform Foot;

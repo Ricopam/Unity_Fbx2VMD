@@ -24,7 +24,8 @@ namespace Fbx2Vmd.FBXImporter
         internal const int AlgorithmVersion = 38;
         // 2: 접지 발끝 방향을 경사 변화량으로 옮겨 접지 구간 발 자세가 바뀌어 이전 캐시와 분리함.
         // 3: 앞꿈치 지지 발끝 하향 상한이 원본 경사를 50도까지 따라 접지 구간 발 자세가 바뀌어 이전 캐시와 분리함.
-        private const int GroundingReleaseVersion = 3;
+        // 4: 목표 IK 경로 발끝 하향 상한도 원본 경사를 50도까지 따라 접지 구간 발 자세가 바뀔 수 있어 이전 캐시와 분리함.
+        private const int GroundingReleaseVersion = 4;
         // 기존 키에는 사람 표식 적용 여부가 없어 이전 캐시와 분리함.
         private const string PoseIdentityPrefix = "pose-v2:";
 

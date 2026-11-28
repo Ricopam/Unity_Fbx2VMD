@@ -14,6 +14,8 @@ namespace Fbx2Vmd.FBXImporter
         // 앞꿈치 지지 발끝 하향 soft-cap — HumanoidFootGrounding.Leg과 동일값.
         internal const float ToePitchSoftKneeDeg = 25f;
         internal const float MaximumSupportedToePitch = 35f;
+        // 원본이 더 가파를 때 따라가는 발끝 하향 한계 — 45/50/55/무제한 비교에서 수직으로 서지 않는 절충값.
+        internal const float MaximumSourceFollowToePitch = 50f;
         // 무릎 과신전을 막는 신전 감쇠 경계 — 생산 경로의 감쇠 임계와 동일함.
         internal const float ExtensionDampingThresholdRadians = 2.8f;
         // goal 전이의 UE FInterpTo식 지수 평활 속도(1/s).
@@ -376,7 +378,7 @@ namespace Fbx2Vmd.FBXImporter
             return target + (current - target) * Mathf.Exp(-speed * dt);
         }
 
-        // 앞꿈치 지지 발끝 하향 soft-cap — 접지 경로와 같은 tanh 압축이나 원본 까치발 추종은 없음.
+        // 앞꿈치 지지 발끝 하향 soft-cap — 목표 프레임이 곧 원본 발 경사라 원본 까치발은 추종 한계까지 그대로 둠(접지 경로와 같은 규칙).
         internal static Quaternion ApplyToePitchSoftCap(Quaternion footFrame,
             Vector3 groundNormal, float weight)
         {
@@ -392,6 +394,7 @@ namespace Fbx2Vmd.FBXImporter
             float span = MaximumSupportedToePitch - ToePitchSoftKneeDeg;
             float limited = -(ToePitchSoftKneeDeg +
                 span * (float)Math.Tanh((-pitch - ToePitchSoftKneeDeg) / span));
+            limited = Mathf.Min(limited, Mathf.Max(pitch, -MaximumSourceFollowToePitch));
             Vector3 axis = Vector3.Cross(groundNormal, forward);
             // 발끝이 지면 법선과 평행(수직 하향)하면 cross가 퇴화함 — 이때도 cap이 필요하므로
             // 같은 회전 부호를 주는 발 lateral 축으로 대체함.

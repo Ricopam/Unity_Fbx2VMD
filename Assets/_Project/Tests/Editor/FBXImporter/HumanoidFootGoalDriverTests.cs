@@ -978,7 +978,7 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
-        public void Given_ExcessiveToePitch_When_SoftCapping_Then_CompressesSmoothly()
+        public void Given_SteepSourceToePitch_When_SoftCapping_Then_FollowsSourceUntilLimit()
         {
             Vector3 normal = Vector3.up;
             Quaternion mild = Quaternion.AngleAxis(
@@ -987,34 +987,30 @@ namespace Tests.Editor.FBXImporter
                 HumanoidFootGoalDriver.ApplyToePitchSoftCap(mild, normal, 1f), mild),
                 Is.LessThan(0.001f), "무릎 각도 이내는 건드리지 않아야 함");
 
-            // Unity Euler 관례에서 +x 회전이 발끝을 아래로 기울임 — 과도한 하향 피치는 +80°.
-            Quaternion steep = Quaternion.AngleAxis(80f, Vector3.right);
-            Quaternion capped = HumanoidFootGoalDriver.ApplyToePitchSoftCap(
-                steep, normal, 1f);
-            float pitch = Mathf.Asin(Mathf.Clamp(
-                Vector3.Dot(capped * Vector3.forward, normal), -1f, 1f)) * Mathf.Rad2Deg;
-            Assert.That(pitch, Is.GreaterThanOrEqualTo(
-                -HumanoidFootGoalDriver.MaximumSupportedToePitch - 0.01f),
-                "하향 발끝 각도가 지지 한계를 넘으면 안 됨");
-            Assert.That(pitch, Is.LessThan(-HumanoidFootGoalDriver.ToePitchSoftKneeDeg),
-                "무릎 각도 초과분은 완전히 자르지 않고 압축해야 함");
+            // Unity Euler 관례에서 +x 회전이 발끝을 아래로 기울임 — 목표 프레임은 원본 발 경사임.
+            float followed = MeasurePitch(HumanoidFootGoalDriver.ApplyToePitchSoftCap(
+                Quaternion.AngleAxis(40f, Vector3.right), normal, 1f), normal);
+            Assert.That(followed, Is.EqualTo(-40f).Within(0.01f),
+                "추종 한계 안의 원본 까치발은 35도로 누르지 않고 그대로 따라야 함");
+            float limited = MeasurePitch(HumanoidFootGoalDriver.ApplyToePitchSoftCap(
+                Quaternion.AngleAxis(80f, Vector3.right), normal, 1f), normal);
+            Assert.That(limited, Is.EqualTo(-HumanoidFootGoalDriver.MaximumSourceFollowToePitch).Within(0.01f),
+                "추종 한계보다 가파른 발끝은 한계에서 멈춰 수직으로 서지 않아야 함");
         }
 
         [Test]
         public void Given_VerticalDownToe_When_SoftCapping_Then_StillCapsDegenerateAxis()
         {
-            // 발끝이 지면 법선과 평행하면 회전축 cross가 0이 됨 — 그래도 cap이 적용돼야 함.
+            // 발끝이 지면 법선과 평행하면 회전축 cross가 0이 됨 — 그래도 상한이 적용돼야 함.
             Vector3 normal = Vector3.up;
-            Quaternion vertical = Quaternion.AngleAxis(90f, Vector3.right);
-            Quaternion capped = HumanoidFootGoalDriver.ApplyToePitchSoftCap(
-                vertical, normal, 1f);
-            float pitch = Mathf.Asin(Mathf.Clamp(
-                Vector3.Dot(capped * Vector3.forward, normal), -1f, 1f)) * Mathf.Rad2Deg;
-            Assert.That(pitch, Is.GreaterThanOrEqualTo(
-                -HumanoidFootGoalDriver.MaximumSupportedToePitch - 0.01f),
-                "수직 하향 발끝도 지지 한계 안으로 압축돼야 함");
-            Assert.That(pitch, Is.LessThan(-HumanoidFootGoalDriver.ToePitchSoftKneeDeg));
+            float pitch = MeasurePitch(HumanoidFootGoalDriver.ApplyToePitchSoftCap(
+                Quaternion.AngleAxis(90f, Vector3.right), normal, 1f), normal);
+            Assert.That(pitch, Is.EqualTo(-HumanoidFootGoalDriver.MaximumSourceFollowToePitch).Within(0.01f),
+                "수직 하향 발끝도 추종 한계에서 멈춰야 함");
         }
+
+        private static float MeasurePitch(Quaternion frame, Vector3 normal) =>
+            Mathf.Asin(Mathf.Clamp(Vector3.Dot(frame * Vector3.forward, normal), -1f, 1f)) * Mathf.Rad2Deg;
 
         [Test]
         public void Given_Smoothing_When_Stepping_Then_ExponentialApproach()
