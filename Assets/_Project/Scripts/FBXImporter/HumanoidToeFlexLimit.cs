@@ -13,7 +13,8 @@ namespace Fbx2Vmd.FBXImporter
         internal const float DefaultUpLimitDeg = 50f;
         // 사람 신발이 접히는 영역 폭(발 길이 대비). 이보다 넓게 섞이는 모델만 한계를 줄임.
         internal const float ReferenceBandWidth = 0.14f;
-        internal const float MinimumUpLimitDeg = 30f;
+        // 30도는 앞꿈치가 약 23도 비스듬히 닿아 35/40/45 비교 후 사용자 선택(2026-11-29)으로 40도.
+        internal const float MinimumUpLimitDeg = 40f;
         private const int BandBinCount = 20;
         private const int MinimumSampleCount = 50;
         private const float BandStartWeight = 0.1f;
