@@ -34,10 +34,10 @@ namespace Fbx2Vmd.FBXImporter
             new HumanoidFootGoalDriver();
         private readonly HumanoidFootStepDiffuser _footStepDiffuser =
             new HumanoidFootStepDiffuser();
-        private readonly HumanoidToeFlexLimit _toeFlexLimit = new HumanoidToeFlexLimit();
+        private readonly HumanoidShoeFlexWeights _shoeFlexWeights = new HumanoidShoeFlexWeights();
 
-        // 신발 혼합 띠 기반 발가락 젖힘 한계 적용 여부. 준비 전에 설정하며 A/B 비교·롤백 시 해제함.
-        internal bool UseToeFlexLimit { get; set; } = true;
+        // 신발 혼합 띠 재배치 적용 여부. 준비 전에 설정하며 A/B 비교·롤백 시 해제함.
+        internal bool UseShoeFlexWeights { get; set; } = true;
         internal bool HasFootRotationReference => _leftFootRotation != null &&
             _rightFootRotation != null && _poseReferencePlayer.HasFootRotationReference;
         internal HumanoidFootGroundingStatus LastGroundingStatus { get; private set; } =
@@ -142,9 +142,9 @@ namespace Fbx2Vmd.FBXImporter
 
             try
             {
-                // 재생 그래프·접지 준비가 Avatar를 읽기 전에 발가락 한계 Avatar로 교체함.
-                if (UseToeFlexLimit)
-                    _toeFlexLimit.Apply(targetAnimator);
+                // 밑창 표본·접지·스키닝 보정이 메시를 읽기 전에 신발 가중치 사본으로 교체함.
+                if (UseShoeFlexWeights)
+                    _shoeFlexWeights.Apply(targetAnimator);
                 InitializePlayback(targetAnimator, clip, initializeCanonicalPoseReference);
             }
             catch
@@ -376,7 +376,7 @@ namespace Fbx2Vmd.FBXImporter
             _poseFrameEditor.Dispose();
             _player.Dispose();
             _armSupportPoseApplier.Dispose();
-            _toeFlexLimit.Restore();
+            _shoeFlexWeights.Restore();
             CurrentTimeSeconds = 0f;
             ClipLengthSeconds = 0f;
             ClipFrameRate = 0f;

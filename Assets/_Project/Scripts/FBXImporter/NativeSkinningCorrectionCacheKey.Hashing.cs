@@ -86,12 +86,23 @@ namespace Fbx2Vmd.FBXImporter
                 {
                     writer.Write(index);
                 }
+                WriteBoneWeights(writer, mesh);
                 writer.Flush();
                 using (var hash = SHA256.Create())
                 {
                     return Convert.ToBase64String(
                         hash.ComputeHash(stream.GetBuffer(), 0,
                             (int)stream.Length)); } } }
+
+        // 실행 중 사본처럼 위치는 같고 스킨 가중치만 다른 메시도 다른 키가 되게 가중치를 함께 해시함.
+        private static void WriteBoneWeights(BinaryWriter writer, Mesh mesh)
+        {
+            foreach (BoneWeight1 weight in mesh.GetAllBoneWeights())
+            {
+                writer.Write(weight.boneIndex);
+                writer.Write(weight.weight);
+            }
+        }
 
     }
 }
