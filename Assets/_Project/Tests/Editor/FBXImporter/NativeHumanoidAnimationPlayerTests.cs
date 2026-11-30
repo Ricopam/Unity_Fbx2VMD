@@ -734,7 +734,18 @@ namespace Tests.Editor.FBXImporter
                 methodName,
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             Assert.That(method, Is.Not.Null, $"{methodName} 메서드가 필요합니다.");
-            return method.Invoke(target, arguments);
+            return method.Invoke(target, PadOptionalArguments(method, arguments));
+        }
+
+        // 선택 인자가 추가된 메서드도 기존 인자 수로 호출할 수 있게 빠진 선택 인자를 Type.Missing으로 채움.
+        private static object[] PadOptionalArguments(MethodInfo method, object[] arguments)
+        {
+            ParameterInfo[] parameters = method.GetParameters();
+            if (arguments == null || arguments.Length >= parameters.Length) return arguments;
+            var padded = new object[parameters.Length];
+            Array.Copy(arguments, padded, arguments.Length);
+            for (int i = arguments.Length; i < parameters.Length; i++) padded[i] = Type.Missing;
+            return padded;
         }
 
         private static T ReadProperty<T>(object target, string propertyName)

@@ -287,7 +287,20 @@ namespace Tests.Editor.FBXImporter
         }
 
         private static Type FindType(string name) => typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter." + name, true);
-        private static object Invoke(object target, string name, params object[] args) => target.GetType().GetMethod(name, Flags).Invoke(target, args);
+        private static object Invoke(object target, string name, params object[] args)
+        {
+            MethodInfo method = target.GetType().GetMethod(name, Flags);
+            // 선택 인자가 추가된 메서드도 기존 인자 수로 호출할 수 있게 빠진 선택 인자를 Type.Missing으로 채움.
+            ParameterInfo[] parameters = method.GetParameters();
+            if (args != null && args.Length < parameters.Length)
+            {
+                var padded = new object[parameters.Length];
+                Array.Copy(args, padded, args.Length);
+                for (int i = args.Length; i < parameters.Length; i++) padded[i] = Type.Missing;
+                args = padded;
+            }
+            return method.Invoke(target, args);
+        }
         private static object Field(object target, string name) => target.GetType().GetField(name, Flags).GetValue(target);
         private static object Property(object target, string name) => target.GetType().GetProperty(name, Flags).GetValue(target);
     }
