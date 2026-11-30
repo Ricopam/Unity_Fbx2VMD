@@ -30,7 +30,8 @@ namespace Fbx2Vmd.FBXImporter
         // 7: 발가락 젖힘 한계를 없애고 신발 혼합 띠 가중치를 재배치해 발가락·밑창·접지 자세가 바뀌어 이전 캐시와 분리함.
         // 8: 앞꿈치 지지 발끝 하향 원본 추종 한계를 50→60도로 올려 접지 자세가 바뀌어 이전 캐시와 분리함.
         // 9: 원본 클립의 한 프레임 튐·멈춤 구간을 보간한 정리 클립으로 재생해 자세가 바뀌어 이전 캐시와 분리함.
-        private const int GroundingReleaseVersion = 9;
+        // 10: 뒤꿈치 해제 시 발끝 상한·지지면 보조 정렬을 뒤꿈치 가중치에 따라 연속으로 섞어 접지 자세가 바뀌어 이전 캐시와 분리함.
+        private const int GroundingReleaseVersion = 10;
         // 기존 키에는 사람 표식 적용 여부가 없어 이전 캐시와 분리함.
         private const string PoseIdentityPrefix = "pose-v2:";
 

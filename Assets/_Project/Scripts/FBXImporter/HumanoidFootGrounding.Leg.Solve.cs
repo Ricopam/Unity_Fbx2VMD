@@ -207,7 +207,7 @@ namespace Fbx2Vmd.FBXImporter
                     // 들리는 영역의 지지 강도만 반영하여 해제 중인 발을 수평으로 강제하지 않음.
                     _targetFootRotation = Quaternion.Slerp(_targetFootRotation, rotation, weight);
                 }
-                if (difference > 0f && _activeWeights.x <= 0f && _activeWeights.y > 0f)
+                if (difference > 0f && _activeWeights.y > 0f)
                 {
                     ApplyToePitchSoftClamp(axis, frame);
                 }
@@ -217,14 +217,14 @@ namespace Fbx2Vmd.FBXImporter
             private float ResolveSurfaceWeight(float frame, float difference)
             {
                 float weight = difference > 0f ? _activeWeights.x : _activeWeights.y;
-                if (weight > 0f || _relativeHeights == null)
+                if (weight >= 1f || _relativeHeights == null)
                     return weight;
                 int first = Mathf.FloorToInt(frame);
                 int second = Mathf.Min(first + 1, _relativeHeights.Length - 1);
                 float sourceHeight = Mathf.Lerp(_relativeHeights[first], _relativeHeights[second], frame - first);
                 float oppositeWeight = difference > 0f ? _activeWeights.y : _activeWeights.x;
                 // 거의 평평한 자세는 단일 지지로 분류되어도 밑창의 들린 쪽을 함께 내림.
-                return oppositeWeight * Mathf.Clamp01(2f - Mathf.Abs(sourceHeight) / _nearLevelHeight);
+                return HumanoidSupportBlendWeights.BlendSurfaceWeight(weight, oppositeWeight * Mathf.Clamp01(2f - Mathf.Abs(sourceHeight) / _nearLevelHeight));
             }
 
             // 앞꿈치 지지는 유지하되 과도한 발끝 하향만 완만히 압축 — tanh로
@@ -251,7 +251,7 @@ namespace Fbx2Vmd.FBXImporter
                 }
                 Quaternion corrected = Quaternion.AngleAxis(pitch - limited, axis) *
                     _targetFootRotation;
-                _targetFootRotation = Quaternion.Slerp(_targetFootRotation, corrected, _activeWeights.y);
+                _targetFootRotation = Quaternion.Slerp(_targetFootRotation, corrected, HumanoidSupportBlendWeights.ResolveToeClampWeight(_activeWeights));
             }
 
             internal HumanoidPelvisReachCalculator.Leg BuildReach(bool dampExtension) =>
