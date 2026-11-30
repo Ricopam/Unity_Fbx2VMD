@@ -21,7 +21,7 @@ namespace Fbx2Vmd.FBXImporter
             _rootTranslationX != null &&
             _rootTranslationZ != null;
 
-        public void Initialize(AnimationClip clip)
+        public void Initialize(AnimationClip clip, AnimationClip assetClip)
         {
             Clear();
             if (clip == null || !clip.humanMotion)
@@ -55,7 +55,7 @@ namespace Fbx2Vmd.FBXImporter
 
             _clipLengthSeconds = Mathf.Max(0f, clip.length);
             _clipSpaceOrigin = SampleClipSpacePosition(0f);
-            _sourceHumanScale = ResolveSourceHumanScale(clip);
+            _sourceHumanScale = ResolveSourceHumanScale(assetClip != null ? assetClip : clip);
         }
 
         public bool TryEvaluateClipSpaceOffset(

@@ -13,7 +13,8 @@ namespace Fbx2Vmd.FBXImporter
     {
         bool IsAvailable { get; }
 
-        void Initialize(AnimationClip clip);
+        // assetClip은 원본 에셋 클립. 정리 사본처럼 에셋 경로가 없는 클립의 원본 체형 배율을 찾는 데 씀.
+        void Initialize(AnimationClip clip, AnimationClip assetClip);
 
         bool TryEvaluateClipSpaceOffset(float timeSeconds, out Vector3 clipSpaceOffset);
 

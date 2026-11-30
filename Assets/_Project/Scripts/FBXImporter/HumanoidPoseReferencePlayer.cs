@@ -58,7 +58,8 @@ namespace Fbx2Vmd.FBXImporter
 
         internal void InitializeFromSourceModel(
             GameObject referenceSource,
-            AnimationClip clip)
+            AnimationClip clip,
+            AnimationClip assetClip = null)
         {
             if (referenceSource == null)
             {
@@ -79,7 +80,7 @@ namespace Fbx2Vmd.FBXImporter
             InitialRootRotation = _referenceAnimator.transform.rotation;
             if (!TryInitializeAvatarFootReference(_referenceAnimator.avatar.humanDescription.skeleton))
                 TryInitializeFootReference();
-            _animationPlayer.Initialize(_referenceAnimator, clip);
+            _animationPlayer.Initialize(_referenceAnimator, clip, assetClip);
             _poseHandler = new HumanPoseHandler( _referenceAnimator.avatar, _referenceAnimator.transform);
         }
 

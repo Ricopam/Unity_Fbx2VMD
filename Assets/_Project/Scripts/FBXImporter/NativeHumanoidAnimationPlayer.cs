@@ -50,7 +50,7 @@ namespace Fbx2Vmd.FBXImporter
         internal bool IsPlayableIkEnabled =>
             IsInitialized && _clipPlayable.GetApplyPlayableIK();
 
-        internal void Initialize(Animator targetAnimator, AnimationClip clip)
+        internal void Initialize(Animator targetAnimator, AnimationClip clip, AnimationClip assetClip = null)
         {
             ValidateTarget(targetAnimator);
             ValidateClip(clip);
@@ -62,7 +62,7 @@ namespace Fbx2Vmd.FBXImporter
             _rootPositionAnchor = targetAnimator.transform.position;
             _rootRotationAnchor = targetAnimator.transform.rotation;
             _hasRootTranslationAnchor = _rootTranslationSampler != null;
-            _rootTranslationSampler?.Initialize(clip);
+            _rootTranslationSampler?.Initialize(clip, assetClip ?? clip);
             try
             {
                 targetAnimator.applyRootMotion = false;

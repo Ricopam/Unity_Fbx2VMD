@@ -194,7 +194,7 @@ namespace Fbx2Vmd.FBXImporter
             AnimationClip clip,
             GameObject sourceModelAsset)
         {
-            _poseReferencePlayer.InitializeFromSourceModel(sourceModelAsset, clip);
+            _poseReferencePlayer.InitializeFromSourceModel(sourceModelAsset, clip, _sourceClipCleanup.AssetOf(clip));
             _sourceToTargetRotation *= Quaternion.Inverse(_poseReferencePlayer.InitialRootRotation);
             _footContactStabilizer.Initialize(
                 targetAnimator,

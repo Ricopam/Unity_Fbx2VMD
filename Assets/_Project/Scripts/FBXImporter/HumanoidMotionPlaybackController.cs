@@ -35,9 +35,16 @@ namespace Fbx2Vmd.FBXImporter
         private readonly HumanoidFootStepDiffuser _footStepDiffuser =
             new HumanoidFootStepDiffuser();
         private readonly HumanoidShoeFlexWeights _shoeFlexWeights = new HumanoidShoeFlexWeights();
+        private readonly HumanoidSourceClipCleanup _sourceClipCleanup = new HumanoidSourceClipCleanup();
 
         // 신발 혼합 띠 재배치 적용 여부. 준비 전에 설정하며 A/B 비교·롤백 시 해제함.
         internal bool UseShoeFlexWeights { get; set; } = true;
+        // 원본 글리치(한 프레임 튐·멈춤) 정리 적용 여부. 준비 전에 설정하며 A/B 비교·롤백 시 해제함.
+        internal bool UseSourceClipCleanup
+        {
+            get => _sourceClipCleanup.IsEnabled;
+            set => _sourceClipCleanup.IsEnabled = value;
+        }
         internal bool HasFootRotationReference => _leftFootRotation != null &&
             _rightFootRotation != null && _poseReferencePlayer.HasFootRotationReference;
         internal HumanoidFootGroundingStatus LastGroundingStatus { get; private set; } =
@@ -122,16 +129,16 @@ namespace Fbx2Vmd.FBXImporter
             PrepareCore(
                 targetAnimator,
                 clip,
-                () => InitializeEditorReferenceCorrections(
+                prepared => InitializeEditorReferenceCorrections(
                     targetAnimator,
-                    clip,
+                    prepared,
                     sourceModelAsset));
         }
 
         private void PrepareCore(
             Animator targetAnimator,
             AnimationClip clip,
-            Action initializeCanonicalPoseReference)
+            Action<AnimationClip> initializeCanonicalPoseReference)
         {
             if (clip == null)
             {
@@ -139,13 +146,16 @@ namespace Fbx2Vmd.FBXImporter
             }
 
             Dispose();
+            // 이전 재생 그래프를 해제한 뒤 정리 클립으로 바꿔, 재생·접촉 계획·참조 모델 평가가 같은 클립을 씀.
+            clip = _sourceClipCleanup.Resolve(clip);
 
             try
             {
                 // 밑창 표본·접지·스키닝 보정이 메시를 읽기 전에 신발 가중치 사본으로 교체함.
                 if (UseShoeFlexWeights)
                     _shoeFlexWeights.Apply(targetAnimator);
-                InitializePlayback(targetAnimator, clip, initializeCanonicalPoseReference);
+                InitializePlayback(targetAnimator, clip, initializeCanonicalPoseReference == null
+                    ? null : () => initializeCanonicalPoseReference(clip));
             }
             catch
             {
@@ -165,7 +175,7 @@ namespace Fbx2Vmd.FBXImporter
                 HumanoidFootGrounding.TryCreate(targetAnimator, out _footGrounding);
             }
             _armSupportPoseApplier.Initialize(targetAnimator, clip);
-            _player.Initialize(targetAnimator, clip);
+            _player.Initialize(targetAnimator, clip, _sourceClipCleanup.AssetOf(clip));
             _groundResponse.Initialize(targetAnimator);
             _footStepDiffuser.Initialize(targetAnimator);
             ClipLengthSeconds = Mathf.Max(0f, clip.length);
@@ -357,8 +367,7 @@ namespace Fbx2Vmd.FBXImporter
         {
             ClearPelvisLoweringEnvelope();
             ClearSupportCurves();
-            _isGroundResponseEnabled = false;
-            _useIkGoalFootDrive = false;
+            _isGroundResponseEnabled = _useIkGoalFootDrive = false;
             _footGoalAlpha = 0f;
             LastGroundingStatus = HumanoidFootGroundingStatus.Disabled;
             LastGroundingGate.measured = false;
@@ -377,6 +386,7 @@ namespace Fbx2Vmd.FBXImporter
             _player.Dispose();
             _armSupportPoseApplier.Dispose();
             _shoeFlexWeights.Restore();
+            _sourceClipCleanup.Release();
             CurrentTimeSeconds = 0f;
             ClipLengthSeconds = 0f;
             ClipFrameRate = 0f;
