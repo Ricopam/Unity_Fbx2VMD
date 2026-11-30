@@ -48,6 +48,8 @@ namespace Fbx2Vmd.FBXImporter
         private static double3 Millimeters(Vector3 position) =>
             new double3(position.x * 1000d, position.y * 1000d, position.z * 1000d);
 
+        // 골반 위치만 옮기고 다리만 다시 풀어 상체를 통째로 평행 이동함. 손 밀어내기는 이 전제로 포락선 적용 전 자세에서 손을 잼
+        // (HumanoidMotionPlaybackController.PreparePelvisEnvelopeAndHandPushout). 척추·팔 회전을 바꾸게 되면 그 측정도 다시 맞춰야 함.
         internal bool TryApply(Vector3 pelvisShift, Func<bool> preservesContact)
         {
             if (_hips == null || !_left.IsValid || !_right.IsValid || !float.IsFinite(pelvisShift.sqrMagnitude)) return false;

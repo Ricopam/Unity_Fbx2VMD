@@ -179,8 +179,8 @@ namespace Fbx2Vmd.FBXImporter
             // 순간이동시키는 스냅을 수 프레임에 걸쳐 완화한다.
             _humanoidMotionPlaybackController.SetFootStepDiffusion(true);
             _humanoidMotionPlaybackController.PrepareSupportCurves(targetAnimator);
-            // 모든 보정 설정이 정해진 뒤 클립 전체 골반 낮춤을 기록해야 재생 결과와 같은 기준이 됨.
-            _humanoidMotionPlaybackController.PreparePelvisLoweringEnvelope(targetAnimator);
+            // 모든 보정 설정이 정해진 뒤 클립 전체 골반 낮춤과 손 관통을 한 순회로 기록해야 재생 결과와 같은 기준이 됨.
+            _humanoidMotionPlaybackController.PreparePelvisEnvelopeAndHandPushout(targetAnimator);
         }
 
         private bool TryAttachSkinningDriverOrFail(Animator targetAnimator)

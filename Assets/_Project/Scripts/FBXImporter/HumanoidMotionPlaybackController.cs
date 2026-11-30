@@ -365,8 +365,7 @@ namespace Fbx2Vmd.FBXImporter
 
         public void Dispose()
         {
-            ClearPelvisLoweringEnvelope();
-            ClearSupportCurves();
+            ClearPreparedClipCorrections();
             _isGroundResponseEnabled = _useIkGoalFootDrive = false;
             _footGoalAlpha = 0f;
             LastGroundingStatus = HumanoidFootGroundingStatus.Disabled;

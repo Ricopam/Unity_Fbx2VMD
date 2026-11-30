@@ -110,6 +110,8 @@ namespace Fbx2Vmd.FBXImporter
                 if (isApplied)
                     ApplyPelvisLoweringEnvelope(CurrentTimeSeconds * ClipFrameRate);
             }
+            // 골반까지 정해진 최종 자세 위에서 손 관통만 마지막으로 뺌. 발 결과와 무관하게 적용해 실패 프레임에서 손이 되돌아가 튀지 않게 함.
+            ApplyHandContactPushout(CurrentTimeSeconds * ClipFrameRate);
             return isApplied;
         }
 
