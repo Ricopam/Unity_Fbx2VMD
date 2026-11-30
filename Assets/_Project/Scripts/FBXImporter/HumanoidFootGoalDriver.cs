@@ -14,8 +14,8 @@ namespace Fbx2Vmd.FBXImporter
         // 앞꿈치 지지 발끝 하향 soft-cap — HumanoidFootGrounding.Leg과 동일값.
         internal const float ToePitchSoftKneeDeg = 25f;
         internal const float MaximumSupportedToePitch = 35f;
-        // 원본이 더 가파를 때 따라가는 발끝 하향 한계 — 45/50/55/무제한 비교에서 수직으로 서지 않는 절충값.
-        internal const float MaximumSourceFollowToePitch = 50f;
+        // 원본이 더 가파를 때 따라가는 발끝 하향 한계 — 50/60/65/70 비교에서 깊은 까치발이 눕지도 수직으로 서지도 않는 절충값.
+        internal const float MaximumSourceFollowToePitch = 60f;
         // 무릎 과신전을 막는 신전 감쇠 경계 — 생산 경로의 감쇠 임계와 동일함.
         internal const float ExtensionDampingThresholdRadians = 2.8f;
         // goal 전이의 UE FInterpTo식 지수 평활 속도(1/s).

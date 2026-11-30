@@ -627,11 +627,11 @@ namespace Tests.Editor.FBXImporter
                             AssertAppliedOrContactGateRejected(controller, grounding);
                             if (Property(controller, "LastGroundingStatus").ToString() == "Applied")
                             {
-                                // 원본 -70.6도 까치발은 50도까지만 따라가 뒤꿈치가 제한 없을 때(약 60mm)보다 낮아야 함.
+                                // 원본 -70.6도 까치발은 60도까지만 따라가 뒤꿈치가 제한 없을 때(약 60mm)보다 낮아야 함.
                                 Assert.That(FindSoleClearance(grounding, "_left", false, 3f),
                                     Is.InRange(0.01f, 0.05f), "앞꿈치 자세를 유지하면서 과도한 뒤꿈치 들림을 제한해야 함");
-                                Assert.That(FindFootPitch(grounding, "_left"), Is.InRange(-51f, -40f),
-                                    "원본보다 평평한 35도로 누르지 않고, 발이 수직으로 서기 전 50도에서 멈춰야 함");
+                                Assert.That(FindFootPitch(grounding, "_left"), Is.InRange(-61f, -50f),
+                                    "원본보다 평평한 35도로 누르지 않고, 발이 수직으로 서기 전 60도에서 멈춰야 함");
                                 Assert.That(Mathf.Abs(FindSoleClearance(grounding, "_left", true, 3f)),
                                     Is.LessThan(0.002f), "앞꿈치 지지점은 바닥에 닿아 있어야 함");
                             }

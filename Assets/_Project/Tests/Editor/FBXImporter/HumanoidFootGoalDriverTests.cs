@@ -992,6 +992,11 @@ namespace Tests.Editor.FBXImporter
                 Quaternion.AngleAxis(40f, Vector3.right), normal, 1f), normal);
             Assert.That(followed, Is.EqualTo(-40f).Within(0.01f),
                 "추종 한계 안의 원본 까치발은 35도로 누르지 않고 그대로 따라야 함");
+            // 50도 한계에서 대각선으로 눕던 55도 원본 까치발(2026-11-30)도 그대로 따라야 함.
+            float deep = MeasurePitch(HumanoidFootGoalDriver.ApplyToePitchSoftCap(
+                Quaternion.AngleAxis(55f, Vector3.right), normal, 1f), normal);
+            Assert.That(deep, Is.EqualTo(-55f).Within(0.01f),
+                "60도 추종 한계 안의 깊은 원본 까치발은 되돌리지 않아야 함");
             float limited = MeasurePitch(HumanoidFootGoalDriver.ApplyToePitchSoftCap(
                 Quaternion.AngleAxis(80f, Vector3.right), normal, 1f), normal);
             Assert.That(limited, Is.EqualTo(-HumanoidFootGoalDriver.MaximumSourceFollowToePitch).Within(0.01f),
