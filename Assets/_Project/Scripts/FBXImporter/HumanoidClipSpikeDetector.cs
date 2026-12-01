@@ -64,7 +64,8 @@ namespace Fbx2Vmd.FBXImporter
 
         private static void Add(List<Vector2Int> windows, int start, int end) => windows.Add(new Vector2Int(start, end));
 
-        private static List<Vector2Int> Merge(List<Vector2Int> windows, int lastFrame)
+        // 창을 클립 범위로 자르고 겹치거나 맞닿는 창을 합침. 손목 급전환 감지도 같이 씀.
+        internal static List<Vector2Int> Merge(List<Vector2Int> windows, int lastFrame)
         {
             windows.Sort((a, b) => a.x.CompareTo(b.x));
             var merged = new List<Vector2Int>();

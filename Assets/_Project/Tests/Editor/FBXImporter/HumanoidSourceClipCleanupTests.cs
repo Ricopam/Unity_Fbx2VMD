@@ -70,6 +70,11 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(AnimationUtility.GetEditorCurve(source, rootY).Evaluate(2405f / source.frameRate),
                     Is.EqualTo(originalSpike), "원본 에셋 곡선은 바뀌지 않아야 함");
                 Assert.That(cleanup.RepairedWindowCount, Is.EqualTo(5));
+                // f2442 오른손 팔뚝 비틀림 뒤집힘(근육 0.99/프레임)이 앞뒤 프레임에 나뉘어야 함.
+                Assert.That(cleanup.RetimedTransitionCount, Is.GreaterThanOrEqualTo(1));
+                EditorCurveBinding handInOut = FindBinding(source, "Right Hand In-Out");
+                AnimationCurve before = AnimationUtility.GetEditorCurve(source, handInOut), after = AnimationUtility.GetEditorCurve(cleaned, handInOut);
+                Assert.That(MaximumStep(after, 2436, 2452, source.frameRate), Is.LessThan(MaximumStep(before, 2436, 2452, source.frameRate) * 0.5f));
                 Assert.That(cleanup.Resolve(source), Is.SameAs(cleaned), "같은 원본은 사본을 재사용함");
             }
             finally
@@ -84,6 +89,34 @@ namespace Tests.Editor.FBXImporter
                 if (asset is AnimationClip clip && !clip.name.StartsWith("__") && clip.humanMotion) return clip;
             Assert.Ignore($"테스트 모션 FBX가 없음: {ClipAssetPath}");
             return null;
+        }
+
+        private static float MaximumStep(AnimationCurve curve, int first, int last, float frameRate)
+        {
+            float step = 0f;
+            for (int f = first + 1; f <= last; f++)
+                step = Mathf.Max(step, Mathf.Abs(curve.Evaluate(f / frameRate) - curve.Evaluate((f - 1) / frameRate)));
+            return step;
+        }
+
+        [Test]
+        public void Given_OutlierTransition_When_FindingRetimeWindows_Then_SpreadsAroundItOnly()
+        {
+            // 평소 변화 0.02인 곡선 묶음에서 한 프레임 0.9 급전환만 앞뒤 6프레임으로 넓힘.
+            var steps = new List<float>();
+            for (int i = 0; i < 3000; i++) steps.Add(0.02f + 0.01f * Mathf.Sin(i));
+            steps[150] = 0.9f;
+            CollectionAssert.AreEqual(new[] { new Vector2Int(143, 156) }, HumanoidFastTransitionDetector.FindRetimeWindows(steps));
+        }
+
+        [Test]
+        public void Given_ClipWithFrequentFastTransitions_When_FindingRetimeWindows_Then_KeepsSource()
+        {
+            // 원래 빠른 클립(큰 변화가 흔함)은 그 클립 기준으로 이상값이 아니면 건드리지 않음.
+            var steps = new List<float>();
+            for (int i = 0; i < 3000; i++) steps.Add(i % 20 == 0 ? 1.2f : 0.05f);
+            Assert.That(HumanoidFastTransitionDetector.FindRetimeWindows(steps), Is.Empty);
+            Assert.That(HumanoidFastTransitionDetector.FindRetimeWindows(new List<float> { 0f, 0.4f }), Is.Empty);
         }
 
         private static EditorCurveBinding FindBinding(AnimationClip clip, string property)

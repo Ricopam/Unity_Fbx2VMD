@@ -9,6 +9,7 @@ namespace Fbx2Vmd.FBXImporter
     /// <summary>
     /// 원본 Humanoid 클립에서 몸 위치 글리치 구간을 찾아, 모든 곡선의 그 구간 내부 키를 앞뒤 경계 사이 선형 보간한 사본을 만듦.
     /// 원본 에셋은 바꾸지 않음. 접지가 발을 고정하면 원본의 한 프레임 골반 튐이 무릎 흔들림으로 증폭되므로 보정 전에 제거함.
+    /// 손·팔뚝 근육이 사람이 낼 수 없게 급전환하는 구간(팔뚝 비틀림 뒤집힘 등)은 그쪽 팔 곡선만 앞뒤 프레임에 나눠 회전시킴.
     /// </summary>
     internal sealed class HumanoidSourceClipCleanup
     {
@@ -19,6 +20,8 @@ namespace Fbx2Vmd.FBXImporter
         private AnimationClip _cleaned;
 
         internal int RepairedWindowCount { get; private set; }
+        // 손·팔뚝 급전환을 앞뒤 프레임에 나눈 창 수(좌우 합).
+        internal int RetimedTransitionCount { get; private set; }
         internal bool IsEnabled { get; set; } = true;
 
         /// <summary>정리할 구간이 있으면 정리 사본, 꺼져 있거나 없거나 곡선을 읽을 수 없으면 원본을 돌려줌.</summary>
@@ -28,8 +31,9 @@ namespace Fbx2Vmd.FBXImporter
             if (source == _source) return _cleaned != null ? _cleaned : source;
             Release();
             _source = source;
-            _cleaned = TryCreateCleaned(source, out int windows);
+            _cleaned = TryCreateCleaned(source, out int windows, out int retimed);
             RepairedWindowCount = windows;
+            RetimedTransitionCount = retimed;
             return _cleaned != null ? _cleaned : source;
         }
 
@@ -44,29 +48,109 @@ namespace Fbx2Vmd.FBXImporter
                 else Object.DestroyImmediate(_cleaned);
             }
             _source = _cleaned = null;
-            RepairedWindowCount = 0;
+            RepairedWindowCount = RetimedTransitionCount = 0;
         }
 
 #if UNITY_EDITOR
-        private static AnimationClip TryCreateCleaned(AnimationClip source, out int windowCount)
+        private static readonly string[] Sides = { "Left", "Right" };
+
+        // 몸 위치 글리치 창은 모든 곡선에, 손·팔뚝 급전환 창은 그쪽 팔뚝·손·손가락 곡선에만 적용함.
+        // 급전환은 몸 위치 보간 뒤의 곡선으로 재서 이미 고친 프레임을 다시 잡지 않음.
+        private static AnimationClip TryCreateCleaned(AnimationClip source, out int windowCount, out int retimedCount)
         {
-            windowCount = 0;
-            if (!source.humanMotion) return null;
+            windowCount = retimedCount = 0;
+            if (!source.humanMotion || source.frameRate <= 0f) return null;
             EditorCurveBinding[] bindings = AnimationUtility.GetCurveBindings(source);
-            if (!TrySampleRootPositions(source, bindings, out List<Vector3> positions)) return null;
-            List<Vector2Int> windows = HumanoidClipSpikeDetector.FindRepairWindows(positions);
-            if (windows.Count == 0) return null;
+            var curves = new AnimationCurve[bindings.Length];
+            for (int b = 0; b < bindings.Length; b++) curves[b] = AnimationUtility.GetEditorCurve(source, bindings[b]);
+            var changed = new bool[bindings.Length];
+            if (TrySampleRootPositions(source, bindings, out List<Vector3> positions))
+            {
+                List<Vector2Int> windows = HumanoidClipSpikeDetector.FindRepairWindows(positions);
+                windowCount = windows.Count;
+                for (int b = 0; b < curves.Length; b++)
+                    changed[b] |= curves[b] != null && RepairWindows(curves[b], windows, source.frameRate);
+            }
+            foreach (string side in Sides)
+                retimedCount += RetimeFastTransitions(source, bindings, curves, changed, side);
+            if (windowCount + retimedCount == 0) return null;
             AnimationClip cleaned = Object.Instantiate(source);
             cleaned.name = source.name;
             cleaned.hideFlags = HideFlags.DontSave;
-            foreach (EditorCurveBinding binding in bindings)
-            {
-                AnimationCurve curve = AnimationUtility.GetEditorCurve(cleaned, binding);
-                if (curve == null || !RepairWindows(curve, windows, source.frameRate)) continue;
-                AnimationUtility.SetEditorCurve(cleaned, binding, curve);
-            }
-            windowCount = windows.Count;
+            for (int b = 0; b < bindings.Length; b++)
+                if (changed[b]) AnimationUtility.SetEditorCurve(cleaned, bindings[b], curves[b]);
             return cleaned;
+        }
+
+        // 팔뚝 비틀림·손목은 항상 나누고, 팔꿈치 굽힘·손가락은 창 안에서 그 곡선도 크게 바뀐 경우만 나눠 실제 움직임을 지우지 않음.
+        private const float ParticipatingStep = 0.2f;
+
+        private static int RetimeFastTransitions(AnimationClip source, EditorCurveBinding[] bindings, AnimationCurve[] curves,
+            bool[] changed, string side)
+        {
+            var detect = new List<int>();
+            var optional = new List<int>();
+            for (int b = 0; b < bindings.Length; b++)
+            {
+                string name = bindings[b].propertyName;
+                if (curves[b] == null) continue;
+                bool isWristOrTwist = name.StartsWith(side + " Hand ", System.StringComparison.Ordinal) ||
+                    name.StartsWith(side + " Forearm Twist", System.StringComparison.Ordinal);
+                if (isWristOrTwist) detect.Add(b);
+                else if (name.StartsWith(side + " Forearm", System.StringComparison.Ordinal) ||
+                    name.StartsWith(side + "Hand.", System.StringComparison.Ordinal)) optional.Add(b);
+            }
+            if (detect.Count == 0) return 0;
+            List<Vector2Int> windows = HumanoidFastTransitionDetector.FindRetimeWindows(
+                GroupSteps(detect.ConvertAll(b => curves[b]), source));
+            int retimed = 0;
+            foreach (Vector2Int window in windows)
+            {
+                var single = new List<Vector2Int> { window };
+                bool any = false;
+                foreach (int b in detect)
+                    any |= RetimeCurve(curves, changed, b, single, source.frameRate);
+                foreach (int b in optional)
+                    if (MaximumStep(curves[b], window, source.frameRate) >= ParticipatingStep)
+                        any |= RetimeCurve(curves, changed, b, single, source.frameRate);
+                if (any) retimed++;
+            }
+            return retimed;
+        }
+
+        // 창 경계 프레임에 키가 없으면(키 축소 임포트) 현재 값으로 키를 넣은 뒤 보간함.
+        private static bool RetimeCurve(AnimationCurve[] curves, bool[] changed, int b, List<Vector2Int> windows, float frameRate)
+        {
+            foreach (Vector2Int window in windows)
+                foreach (int frame in new[] { window.x, window.y })
+                    if (FindKey(curves[b].keys, frame / frameRate, frameRate) < 0)
+                        curves[b].AddKey(frame / frameRate, curves[b].Evaluate(frame / frameRate));
+            bool repaired = RepairWindows(curves[b], windows, frameRate);
+            changed[b] |= repaired;
+            return repaired;
+        }
+
+        private static float MaximumStep(AnimationCurve curve, Vector2Int window, float frameRate)
+        {
+            float step = 0f;
+            for (int f = window.x + 1; f <= window.y; f++)
+                step = Mathf.Max(step, Mathf.Abs(curve.Evaluate(f / frameRate) - curve.Evaluate((f - 1) / frameRate)));
+            return step;
+        }
+
+        // 프레임마다 곡선 묶음 중 가장 크게 바뀐 값. steps[i] = i-1→i.
+        private static List<float> GroupSteps(List<AnimationCurve> curves, AnimationClip clip)
+        {
+            int frames = Mathf.RoundToInt(clip.length * clip.frameRate) + 1;
+            var steps = new List<float>(frames) { 0f };
+            for (int f = 1; f < frames; f++)
+            {
+                float step = 0f;
+                foreach (AnimationCurve curve in curves)
+                    step = Mathf.Max(step, Mathf.Abs(curve.Evaluate(f / clip.frameRate) - curve.Evaluate((f - 1) / clip.frameRate)));
+                steps.Add(step);
+            }
+            return steps;
         }
 
         private static bool TrySampleRootPositions(AnimationClip clip, EditorCurveBinding[] bindings, out List<Vector3> positions)
@@ -91,9 +175,9 @@ namespace Fbx2Vmd.FBXImporter
         }
 #else
         // ponytail: 빌드에는 곡선 편집 API가 없어 원본을 그대로 씀. 빌드 지원 시 임포트 단계 정리로 옮김.
-        private static AnimationClip TryCreateCleaned(AnimationClip source, out int windowCount)
+        private static AnimationClip TryCreateCleaned(AnimationClip source, out int windowCount, out int retimedCount)
         {
-            windowCount = 0;
+            windowCount = retimedCount = 0;
             return null;
         }
 #endif
