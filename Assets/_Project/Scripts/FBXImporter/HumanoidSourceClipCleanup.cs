@@ -82,7 +82,8 @@ namespace Fbx2Vmd.FBXImporter
             return cleaned;
         }
 
-        // 팔뚝 비틀림·손목은 항상 나누고, 팔꿈치 굽힘·손가락은 창 안에서 그 곡선도 크게 바뀐 경우만 나눠 실제 움직임을 지우지 않음.
+        // 팔뚝 비틀림·손목은 항상 나누고, 위팔(비틀림·들기)·팔꿈치 굽힘·손가락은 창 안에서 그 곡선도 크게 바뀐 경우만 나눠 실제 움직임을 지우지 않음.
+        // 위팔: 다른 클립의 팔꿈치 뒤집힘은 위팔 비틀림(약 1.9)·팔꿈치 굽힘(약 2.0)이 한 프레임에 함께 튀어, 위팔만 남기면 팔꿈치·손목과 어긋나 더 빨리 돎(2026-12-01 juvenile f5338).
         private const float ParticipatingStep = 0.2f;
 
         private static int RetimeFastTransitions(AnimationClip source, EditorCurveBinding[] bindings, AnimationCurve[] curves,
@@ -98,6 +99,7 @@ namespace Fbx2Vmd.FBXImporter
                     name.StartsWith(side + " Forearm Twist", System.StringComparison.Ordinal);
                 if (isWristOrTwist) detect.Add(b);
                 else if (name.StartsWith(side + " Forearm", System.StringComparison.Ordinal) ||
+                    name.StartsWith(side + " Arm ", System.StringComparison.Ordinal) ||
                     name.StartsWith(side + "Hand.", System.StringComparison.Ordinal)) optional.Add(b);
             }
             if (detect.Count == 0) return 0;

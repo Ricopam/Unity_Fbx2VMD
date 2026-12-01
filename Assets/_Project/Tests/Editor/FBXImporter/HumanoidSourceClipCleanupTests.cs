@@ -83,11 +83,33 @@ namespace Tests.Editor.FBXImporter
             }
         }
 
-        private static AnimationClip LoadClip()
+        [Test]
+        public void Given_ElbowFlipWithUpperArmTwist_When_Resolving_Then_SpreadsUpperArmTwistToo()
         {
-            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(ClipAssetPath))
+            // juvenile f5338: 위팔 비틀림(약 1.93)·팔꿈치 굽힘·팔뚝 비틀림이 한 프레임에 함께 튐.
+            // 위팔을 남기면 팔꿈치·손목과 어긋나 손이 더 빨리 돌았음(손 월드 107→170도/프레임).
+            AnimationClip source = LoadClip("Assets/Resources/Import_FBX/juvenile try 02.fbx");
+            var cleanup = new HumanoidSourceClipCleanup();
+            try
+            {
+                AnimationClip cleaned = cleanup.Resolve(source);
+                EditorCurveBinding armTwist = FindBinding(source, "Right Arm Twist In-Out");
+                float before = MaximumStep(AnimationUtility.GetEditorCurve(source, armTwist), 5324, 5344, source.frameRate);
+                float after = MaximumStep(AnimationUtility.GetEditorCurve(cleaned, armTwist), 5324, 5344, source.frameRate);
+                Assert.That(before, Is.GreaterThan(1.5f));
+                Assert.That(after, Is.LessThan(before * 0.5f));
+            }
+            finally
+            {
+                cleanup.Release();
+            }
+        }
+
+        private static AnimationClip LoadClip(string path = ClipAssetPath)
+        {
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
                 if (asset is AnimationClip clip && !clip.name.StartsWith("__") && clip.humanMotion) return clip;
-            Assert.Ignore($"테스트 모션 FBX가 없음: {ClipAssetPath}");
+            Assert.Ignore($"테스트 모션 FBX가 없음: {path}");
             return null;
         }
 
