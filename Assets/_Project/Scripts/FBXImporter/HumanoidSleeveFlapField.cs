@@ -7,7 +7,8 @@ namespace Fbx2Vmd.FBXImporter
     /// 팔뚝에 매달린 소매 날개 본(물리 없이 팔꿈치를 따라 굳은 채 움직임)이 몸통·머리 속으로 들어가면
     /// 날개 본만 뿌리 기준으로 돌려 표면 밖으로 빼는 회전을 잼. 팔 동작은 건드리지 않음.
     /// 2026-12-01 YYB 계측: 소매 관통 정점의 대부분이 날개 본(joint_*suri^bu1~5) 지배, 10프레임 표본 중 1~2.4%.
-    /// 반대쪽 팔(팔 교차) 판정은 양쪽 날개가 서로 쉬는 자세 기준으로 돌아 관통 프레임이 34→30으로 거의 안 줄어 뺌.
+    /// 팔 교차로 반대쪽 팔·소매 속에 들어간 날개도 뺌. 양쪽을 서로 쉬는 자세 기준으로 동시에 재면 둘 다 돌아 다시 겹쳐
+    /// (관통 프레임 34→30) 왼쪽을 먼저 돌린 뒤 오른쪽을 그 돌린 왼쪽 기준으로 잼.
     /// </summary>
     internal sealed class HumanoidSleeveFlapField
     {
@@ -51,12 +52,17 @@ namespace Fbx2Vmd.FBXImporter
 
         private readonly List<Flap> _flaps;
         private readonly HumanoidContactSurface _body;
+        private readonly HumanoidContactSurface _leftArm;
+        private readonly HumanoidContactSurface _rightArm;
         private readonly List<Hit> _hits = new();
 
-        private HumanoidSleeveFlapField(List<Flap> flaps, HumanoidContactSurface body)
+        private HumanoidSleeveFlapField(List<Flap> flaps, HumanoidContactSurface body,
+            HumanoidContactSurface leftArm, HumanoidContactSurface rightArm)
         {
             _flaps = flaps;
             _body = body;
+            _leftArm = leftArm;
+            _rightArm = rightArm;
         }
 
         internal int FlapCount => _flaps.Count;
@@ -72,7 +78,7 @@ namespace Fbx2Vmd.FBXImporter
             HumanoidContactSurface body = HumanoidHandContactField.CreateBodySurface(vertices);
             if (flaps.Count == 0 || body == null)
                 return null;
-            return new HumanoidSleeveFlapField(flaps, body);
+            return new HumanoidSleeveFlapField(flaps, body, CreateArmSurface(animator, vertices, false), CreateArmSurface(animator, vertices, true));
         }
 
         // 날개 본: 팔뚝 아래(손 아래 제외) Humanoid가 아닌 본 중 자식(끝 본)이 있고 정점을 지배하는 본.
@@ -105,6 +111,13 @@ namespace Fbx2Vmd.FBXImporter
             }
         }
 
+        // 반대쪽 날개가 닿는 팔 표면: 위팔부터 손까지(소매·날개 포함).
+        private static HumanoidContactSurface CreateArmSurface(Animator animator, HumanoidContactVertices vertices, bool isRight)
+        {
+            Transform upper = animator.GetBoneTransform(isRight ? HumanBodyBones.RightUpperArm : HumanBodyBones.LeftUpperArm);
+            return upper == null ? null : HumanoidContactSurface.Create(vertices, bone => bone.Bone.IsChildOf(upper));
+        }
+
         private static Vector3[] Sample(List<Vector3> points)
         {
             int count = Mathf.Min(points.Count, MaximumSamplesPerFlap);
@@ -128,8 +141,10 @@ namespace Fbx2Vmd.FBXImporter
         {
             ResetToRest();
             System.Array.Clear(result, 0, result.Length);
-            MeasureSide(false, result);
-            MeasureSide(true, result);
+            MeasureSide(false, result, _rightArm);
+            for (int i = 0; i < _flaps.Count; i++)
+                if (!_flaps[i].IsRight) Apply(i, result[i]);
+            MeasureSide(true, result, _leftArm);
             ResetToRest();
         }
 
@@ -159,40 +174,49 @@ namespace Fbx2Vmd.FBXImporter
             Rotate(flap.Bone, flap.Bone.parent.TransformDirection(parentSpaceArc / arc) * (arc / flap.Length));
         }
 
-        private void MeasureSide(bool isRight, Vector3[] result)
+        private void MeasureSide(bool isRight, Vector3[] result, HumanoidContactSurface otherArm)
         {
             Bounds? bounds = null;
             foreach (Flap flap in _flaps)
                 if (flap.IsRight == isRight) bounds = Encapsulate(bounds, UpdateWorldPoints(flap));
             if (bounds == null) return;
             _body.Gather(bounds.Value);
-            if (!_body.HasCandidates) return;
+            otherArm?.Gather(bounds.Value);
+            HumanoidContactSurface other = otherArm != null && otherArm.HasCandidates ? otherArm : null;
+            if (!_body.HasCandidates && other == null) return;
             for (int i = 0; i < _flaps.Count; i++)
-                if (_flaps[i].IsRight == isRight) result[i] = MeasureFlap(_flaps[i]);
+                if (_flaps[i].IsRight == isRight) result[i] = MeasureFlap(_flaps[i], other);
         }
 
         // 한 번 돌려 본 뒤 남은 깊이를 더 재서 깊은 관통도 표면까지 빼냄.
-        private Vector3 MeasureFlap(Flap flap)
+        private Vector3 MeasureFlap(Flap flap, HumanoidContactSurface other)
         {
-            Vector3 rotation = SolveRotation(flap.Bone.position, FindHits(flap));
+            Vector3 rotation = SolveRotation(flap.Bone.position, FindHits(flap, other));
             if (rotation == Vector3.zero) return Vector3.zero;
             Quaternion measured = flap.Bone.localRotation;
             Rotate(flap.Bone, rotation);
             UpdateWorldPoints(flap);
-            rotation += SolveRotation(flap.Bone.position, FindHits(flap));
+            rotation += SolveRotation(flap.Bone.position, FindHits(flap, other));
             flap.Bone.localRotation = measured;
             float angle = rotation.magnitude;
             if (angle > MaximumFlapRadians || flap.Bone.parent == null) return Vector3.zero;
             return flap.Bone.parent.InverseTransformDirection(rotation / angle) * (angle * flap.Length);
         }
 
-        // 날개 표본 중 몸통·머리 속으로 들어간 점.
-        private List<Hit> FindHits(Flap flap)
+        // 날개 표본 중 몸통·머리 또는 반대쪽 팔 속으로 들어간 점. 둘 다 걸리면 더 깊은 쪽.
+        private List<Hit> FindHits(Flap flap, HumanoidContactSurface other)
         {
             _hits.Clear();
             foreach (Vector3 point in flap.WorldPoints)
-                if (_body.TryFindDepth(point, out float depth, out Vector3 normal) && depth > HumanoidContactSurface.MinimumDepthMeters)
-                    _hits.Add(new Hit(point, depth, normal));
+            {
+                float depth = HumanoidContactSurface.MinimumDepthMeters;
+                Vector3 normal = Vector3.zero;
+                if (_body.HasCandidates && _body.TryFindDepth(point, out float bodyDepth, out Vector3 bodyNormal) && bodyDepth > depth)
+                    (depth, normal) = (bodyDepth, bodyNormal);
+                if (other != null && other.TryFindDepth(point, out float armDepth, out Vector3 armNormal) && armDepth > depth)
+                    (depth, normal) = (armDepth, armNormal);
+                if (normal != Vector3.zero) _hits.Add(new Hit(point, depth, normal));
+            }
             return _hits;
         }
 

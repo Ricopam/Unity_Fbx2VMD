@@ -108,6 +108,35 @@ namespace Tests.Editor.FBXImporter
             return maximum;
         }
 
+        [Test]
+        public void Given_ForearmsCrossedInFrontOfBody_When_Measuring_Then_PushesFlapOutOfOtherArm()
+        {
+            // 몸에서 떨어진 앞쪽에서 두 팔뚝을 겹침 → 몸통 판정만으로는 0, 반대쪽 팔 표면 때문에만 날개가 돎.
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
+            if (asset == null) Assert.Ignore($"테스트 모델이 없음: {ModelPath}");
+            GameObject model = Object.Instantiate(asset);
+            try
+            {
+                Animator animator = model.GetComponentInChildren<Animator>(true);
+                HumanoidSleeveFlapField field = HumanoidSleeveFlapField.TryCreate(animator, HumanoidContactVertices.Collect(animator));
+                Transform left = animator.GetBoneTransform(HumanBodyBones.LeftLowerArm);
+                Transform right = animator.GetBoneTransform(HumanBodyBones.RightLowerArm);
+                var front = new Vector3(0f, 1.15f, 0.35f);
+                left.position = front + new Vector3(-0.08f, 0f, 0f);
+                left.rotation = Quaternion.LookRotation(Vector3.right, Vector3.up) * Quaternion.Euler(0f, 90f, 0f);
+                right.position = front + new Vector3(0.08f, 0f, 0f);
+                right.rotation = Quaternion.LookRotation(-Vector3.right, Vector3.up) * Quaternion.Euler(0f, 90f, 0f);
+                var result = new Vector3[field.FlapCount];
+                field.Measure(result);
+                Assert.That(System.Array.Exists(result, arc => arc != Vector3.zero), Is.True, "겹친 날개는 반대쪽 팔 밖으로 돎");
+                Assert.That(System.Array.TrueForAll(result, arc => arc.magnitude <= 0.2f), Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(model);
+            }
+        }
+
         private static Quaternion[] FlapRotations(Transform lower)
         {
             var rotations = new List<Quaternion>();
