@@ -10,8 +10,13 @@ namespace Fbx2Vmd.FBXImporter
     /// </summary>
     internal sealed class HumanoidContactVertices
     {
-        // 머리카락·치마는 다른 부위가 자연스럽게 겹칠 수 있는 천·머리 다발이라 뺌.
-        private static readonly string[] ExcludedMaterialKeywords = { "hair", "skirt", "髪", "スカート" };
+        // 머리카락은 다른 부위가 자연스럽게 겹칠 수 있는 머리 다발이라 늘 뺌.
+        private static readonly string[] HairMaterialKeywords = { "hair", "髪" };
+        // 치마는 물리 보조 본에 붙은 흔들리는 천만 뺌. 골반 본을 따르는 허리띠·끈은 몸 표면으로 둠
+        // (2026-12-01 f486-500 손가락이 skirt01·skirt-L 재질 중 골반 지배 정점 뒤로 지나감).
+        private static readonly string[] SkirtMaterialKeywords = { "skirt", "スカート" };
+
+        internal enum MaterialExclusion : byte { None, Always, WhenHelper }
 
         internal sealed class BoneVertices
         {
@@ -51,15 +56,18 @@ namespace Fbx2Vmd.FBXImporter
             Matrix4x4[] bindposes = mesh.bindposes;
             Transform[] bones = renderer.bones;
             if (weights.Length != vertices.Length || normals.Length != vertices.Length) return;
-            bool[] excluded = FindExcludedVertices(renderer, mesh);
+            MaterialExclusion[] exclusions = FindMaterialExclusions(renderer, mesh);
             HumanoidContactPart[] boneParts = HumanoidContactBodyParts.Resolve(bones, bindposes, parts);
             for (int i = 0; i < vertices.Length; i++)
             {
                 int boneIndex = DominantBoneIndex(weights[i]);
-                if (excluded[i] || boneIndex < 0 || boneIndex >= bones.Length || boneIndex >= bindposes.Length ||
+                if (boneIndex < 0 || boneIndex >= bones.Length || boneIndex >= bindposes.Length ||
                     bones[boneIndex] == null || boneParts[boneIndex] == HumanoidContactPart.None)
                     continue;
-                Add(bones[boneIndex], boneParts[boneIndex], !parts.ContainsKey(bones[boneIndex]), byBone,
+                bool isHelper = !parts.ContainsKey(bones[boneIndex]);
+                bool isExcluded = exclusions[i] == MaterialExclusion.Always || exclusions[i] == MaterialExclusion.WhenHelper && isHelper;
+                if (isExcluded) continue;
+                Add(bones[boneIndex], boneParts[boneIndex], isHelper, byBone,
                     bindposes[boneIndex].MultiplyPoint3x4(vertices[i]), bindposes[boneIndex].MultiplyVector(normals[i]).normalized);
             }
         }
@@ -79,22 +87,32 @@ namespace Fbx2Vmd.FBXImporter
             else if (part == HumanoidContactPart.RightHand) RightHand.Add((bone, local));
         }
 
-        private static bool[] FindExcludedVertices(SkinnedMeshRenderer renderer, Mesh mesh)
+        // 정점별 재질 제외 규칙. 머리카락이 우선함(한 정점이 여러 부분 메시에 걸치면 더 강한 제외).
+        private static MaterialExclusion[] FindMaterialExclusions(SkinnedMeshRenderer renderer, Mesh mesh)
         {
-            var excluded = new bool[mesh.vertexCount];
+            var exclusions = new MaterialExclusion[mesh.vertexCount];
             Material[] materials = renderer.sharedMaterials;
             for (int sub = 0; sub < mesh.subMeshCount && sub < materials.Length; sub++)
             {
-                if (!IsExcludedMaterial(materials[sub])) continue;
-                foreach (int index in mesh.GetTriangles(sub)) excluded[index] = true;
+                MaterialExclusion exclusion = ExclusionOf(materials[sub] != null ? materials[sub].name : string.Empty);
+                if (exclusion == MaterialExclusion.None) continue;
+                foreach (int index in mesh.GetTriangles(sub))
+                    if (exclusions[index] != MaterialExclusion.Always) exclusions[index] = exclusion;
             }
-            return excluded;
+            return exclusions;
         }
 
-        private static bool IsExcludedMaterial(Material material)
+        /// <summary>재질 이름별 제외 규칙: 머리카락은 늘, 치마는 보조 본 지배 정점만.</summary>
+        internal static MaterialExclusion ExclusionOf(string materialName)
         {
-            string name = material != null ? material.name.ToLowerInvariant() : string.Empty;
-            foreach (string keyword in ExcludedMaterialKeywords)
+            string name = materialName.ToLowerInvariant();
+            if (ContainsAny(name, HairMaterialKeywords)) return MaterialExclusion.Always;
+            return ContainsAny(name, SkirtMaterialKeywords) ? MaterialExclusion.WhenHelper : MaterialExclusion.None;
+        }
+
+        private static bool ContainsAny(string name, string[] keywords)
+        {
+            foreach (string keyword in keywords)
                 if (name.Contains(keyword)) return true;
             return false;
         }

@@ -34,7 +34,8 @@ namespace Fbx2Vmd.FBXImporter
         // 11: 손이 몸통·머리에 파묻힌 만큼 팔을 다시 풀어 손 자세가 바뀌어 이전 캐시와 분리함.
         // 12: 원본 클립 손·팔뚝 급전환을 앞뒤 프레임에 나눠 손 자세가 바뀌어 이전 캐시와 분리함.
         // 13: 소매 날개 본을 몸통·머리 밖으로 돌려 소매 모습이 바뀌어 이전 캐시와 분리함.
-        private const int GroundingReleaseVersion = 13;
+        // 14: 골반을 따르는 치마 재질 정점(허리띠·끈)을 손·소매 접촉 표면에 넣어 손 자세가 바뀌어 이전 캐시와 분리함.
+        private const int GroundingReleaseVersion = 14;
         // 기존 키에는 사람 표식 적용 여부가 없어 이전 캐시와 분리함.
         private const string PoseIdentityPrefix = "pose-v2:";
 
