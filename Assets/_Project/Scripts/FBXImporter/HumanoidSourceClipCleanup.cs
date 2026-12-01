@@ -89,19 +89,7 @@ namespace Fbx2Vmd.FBXImporter
         private static int RetimeFastTransitions(AnimationClip source, EditorCurveBinding[] bindings, AnimationCurve[] curves,
             bool[] changed, string side)
         {
-            var detect = new List<int>();
-            var optional = new List<int>();
-            for (int b = 0; b < bindings.Length; b++)
-            {
-                string name = bindings[b].propertyName;
-                if (curves[b] == null) continue;
-                bool isWristOrTwist = name.StartsWith(side + " Hand ", System.StringComparison.Ordinal) ||
-                    name.StartsWith(side + " Forearm Twist", System.StringComparison.Ordinal);
-                if (isWristOrTwist) detect.Add(b);
-                else if (name.StartsWith(side + " Forearm", System.StringComparison.Ordinal) ||
-                    name.StartsWith(side + " Arm ", System.StringComparison.Ordinal) ||
-                    name.StartsWith(side + "Hand.", System.StringComparison.Ordinal)) optional.Add(b);
-            }
+            SplitTransitionCurves(bindings, curves, side, out List<int> detect, out List<int> optional);
             if (detect.Count == 0) return 0;
             List<Vector2Int> windows = HumanoidFastTransitionDetector.FindRetimeWindows(
                 GroupSteps(detect.ConvertAll(b => curves[b]), source));
@@ -130,6 +118,25 @@ namespace Fbx2Vmd.FBXImporter
             bool repaired = RepairWindows(curves[b], windows, frameRate);
             changed[b] |= repaired;
             return repaired;
+        }
+
+        // 감지·항상 나눔: 손목·팔뚝 비틀림. 함께 크게 바뀔 때만 나눔: 위팔·팔꿈치 굽힘·손가락.
+        private static void SplitTransitionCurves(EditorCurveBinding[] bindings, AnimationCurve[] curves, string side,
+            out List<int> detect, out List<int> optional)
+        {
+            detect = new List<int>();
+            optional = new List<int>();
+            for (int b = 0; b < bindings.Length; b++)
+            {
+                string name = bindings[b].propertyName;
+                if (curves[b] == null) continue;
+                bool isWristOrTwist = name.StartsWith(side + " Hand ", System.StringComparison.Ordinal) ||
+                    name.StartsWith(side + " Forearm Twist", System.StringComparison.Ordinal);
+                if (isWristOrTwist) detect.Add(b);
+                else if (name.StartsWith(side + " Forearm", System.StringComparison.Ordinal) ||
+                    name.StartsWith(side + " Arm ", System.StringComparison.Ordinal) ||
+                    name.StartsWith(side + "Hand.", System.StringComparison.Ordinal)) optional.Add(b);
+            }
         }
 
         private static float MaximumStep(AnimationCurve curve, Vector2Int window, float frameRate)
