@@ -123,6 +123,108 @@ namespace Tests.Editor.FBXImporter
             }
         }
 
+        [Test]
+        public void Given_HelperBonesUnderHips_When_Resolving_Then_ClothHemStaysBodyAndLegDeformBecomesLimb()
+        {
+            // 골반 아래 상의 밑단 본은 몸 표면(손이 밑단 안으로 들어가는 회귀), 허벅지와 같은 자리의 다리 변형 본은 다리.
+            var root = new GameObject("rig");
+            try
+            {
+                Transform hips = CreateChild(root.transform, new Vector3(0f, 1f, 0f));
+                Transform upperLeg = CreateChild(hips, new Vector3(0.1f, -0.08f, 0f));
+                Transform hem = CreateChild(hips, new Vector3(0.12f, -0.02f, 0.08f));
+                Transform legDeform = CreateChild(hips, new Vector3(0.1f, -0.08f, 0.002f));
+                var bones = new[] { hips, upperLeg, hem, legDeform };
+                var bindposes = System.Array.ConvertAll(bones, bone => bone.worldToLocalMatrix);
+                var parts = new System.Collections.Generic.Dictionary<Transform, HumanoidContactPart>
+                {
+                    [hips] = HumanoidContactPart.Body,
+                    [upperLeg] = HumanoidContactPart.Limb,
+                };
+                HumanoidContactPart[] result = HumanoidContactBodyParts.Resolve(bones, bindposes, parts);
+                Assert.That(result[2], Is.EqualTo(HumanoidContactPart.Body), "상의·치마 밑단 본은 몸통 표면");
+                Assert.That(result[3], Is.EqualTo(HumanoidContactPart.Limb), "허벅지와 겹친 다리 변형 본은 다리");
+
+                // 골반이 이 메시 본 목록에 없어도(옷이 별도 메시) 밑단은 몸통으로 남아야 함.
+                var clothBones = new[] { upperLeg, hem };
+                var clothBindposes = System.Array.ConvertAll(clothBones, bone => bone.worldToLocalMatrix);
+                HumanoidContactPart[] cloth = HumanoidContactBodyParts.Resolve(clothBones, clothBindposes, parts);
+                Assert.That(cloth[1], Is.EqualTo(HumanoidContactPart.Body));
+                Assert.That(HumanoidContactBodyParts.Resolve(new[] { hem }, new[] { hem.worldToLocalMatrix }, parts)[0],
+                    Is.EqualTo(HumanoidContactPart.None), "Humanoid 본이 없는 별도 메시는 판정에서 뺌");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void Given_PointBehindSurface_When_FindingNearest_Then_ReportsDepthAlongNormalOnlyWithinReach()
+        {
+            // 법선 +Z 표면 뒤 10mm 점은 깊이 10mm, 앞쪽 점은 음수, 탐색 거리 밖은 판정 없음.
+            HumanoidContactSurfaceGrid grid = Plane(0f, Vector3.forward);
+            Assert.That(grid.TryFindNearest(new Vector3(0.001f, 0f, -0.01f), out HumanoidContactHit hit), Is.True);
+            Assert.That(hit.DepthOf(new Vector3(0.001f, 0f, -0.01f)), Is.EqualTo(0.01f).Within(1e-5f));
+            Assert.That(grid.TryFindNearest(new Vector3(0f, 0f, 0.01f), out HumanoidContactHit front), Is.True);
+            Assert.That(front.DepthOf(new Vector3(0f, 0f, 0.01f)), Is.LessThan(0f));
+            Assert.That(grid.TryFindNearest(new Vector3(0f, 0f, -0.1f), out _), Is.False);
+            grid.Clear();
+            Assert.That(grid.TryFindNearest(Vector3.zero, out _), Is.False, "비운 뒤에는 후보 없음");
+        }
+
+        [Test]
+        public void Given_HandInGapUnderHem_When_ResolvingLayers_Then_UsesClothDepth()
+        {
+            // 피부(z=0) 바깥 12mm, 피부를 덮은 옷 밑단(z=30mm) 안쪽 손 → 옷 바깥으로 밀 깊이 18mm(2026-12-01 밑단 묻힘 회귀).
+            Vector3 point = new Vector3(0f, 0f, 0.012f);
+            Resolve(point, Plane(0f, Vector3.forward), Plane(0.03f, Vector3.forward), out float depth, out Vector3 normal);
+            Assert.That(depth, Is.EqualTo(0.018f).Within(1e-4f));
+            Assert.That(normal, Is.EqualTo(Vector3.forward));
+        }
+
+        [Test]
+        public void Given_NoCoveringSkinOrOppositeCloth_When_ResolvingLayers_Then_KeepsNearestDepth()
+        {
+            Vector3 point = new Vector3(0f, 0f, 0.012f);
+            // 피부 없이 옷만 있으면(밑단 아래 허벅지) 최근접 기준만 씀.
+            Assert.That(HumanoidHandContactField.TryResolveLayeredDepth(point, false, default, true,
+                Hit(Plane(0.03f, Vector3.forward), point), out float clothOnly, out _), Is.True);
+            Assert.That(clothOnly, Is.EqualTo(0.018f).Within(1e-4f), "옷만 있으면 옷이 최근접");
+            // 옷이 피부와 다른 방향(가장자리·매듭 장식)이면 옷 깊이로 밀지 않음.
+            Resolve(point, Plane(0f, Vector3.forward), Plane(0.03f, Vector3.up), out float sideways, out _);
+            Assert.That(sideways, Is.LessThan(0f));
+            // 피부 안쪽으로 들어간 손은 그대로 피부 깊이.
+            Resolve(new Vector3(0f, 0f, -0.01f), Plane(0f, Vector3.forward), Plane(0.02f, Vector3.forward), out float inside, out _);
+            Assert.That(inside, Is.EqualTo(0.01f).Within(1e-4f));
+            // 옷 가장자리 아래로 비스듬히 벗어난 점(밑단 아래)은 덮이지 않았으므로 밀지 않음.
+            Vector3 belowEdge = new Vector3(0f, -0.04f, 0.02f);
+            Resolve(belowEdge, Plane(0f, Vector3.forward), Plane(0.03f, Vector3.forward), out float edge, out _);
+            Assert.That(edge, Is.LessThan(0f));
+        }
+
+        private static HumanoidContactSurfaceGrid Plane(float z, Vector3 normal)
+        {
+            var grid = new HumanoidContactSurfaceGrid(0.04f);
+            for (int x = -5; x <= 5; x++)
+            for (int y = -5; y <= 5; y++)
+                grid.Add(new Vector3(x * 0.005f, y * 0.005f, z), normal);
+            return grid;
+        }
+
+        private static HumanoidContactHit Hit(HumanoidContactSurfaceGrid grid, Vector3 point)
+        {
+            Assert.That(grid.TryFindNearest(point, out HumanoidContactHit hit), Is.True);
+            return hit;
+        }
+
+        private static void Resolve(Vector3 point, HumanoidContactSurfaceGrid skin, HumanoidContactSurfaceGrid cloth,
+            out float depth, out Vector3 normal)
+        {
+            Assert.That(HumanoidHandContactField.TryResolveLayeredDepth(point, true, Hit(skin, point), true, Hit(cloth, point),
+                out depth, out normal), Is.True);
+        }
+
         private static Transform CreateChild(Transform parent, Vector3 offset)
         {
             var child = new GameObject("bone").transform;

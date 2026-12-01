@@ -29,6 +29,8 @@ namespace Fbx2Vmd.FBXImporter
             internal Vector3[] Points;
             internal Vector3[] Normals;
             internal Bounds LocalBounds;
+            // Humanoid가 아닌 보조 본(상의 밑단·가슴 등)에 붙은 옷 층 여부.
+            internal bool IsCloth;
         }
 
         private sealed class HandSamples
@@ -41,13 +43,10 @@ namespace Fbx2Vmd.FBXImporter
         private readonly List<BodyBone> _body;
         private readonly HandSamples _left;
         private readonly HandSamples _right;
-        private readonly List<Vector3> _candidatePoints = new();
-        private readonly List<Vector3> _candidateNormals = new();
-        // 후보 정점 최근접 탐색 격자. 전수 탐색은 전 클립 준비가 545초 걸려 격자로 바꿈.
-        private const float CellMeters = 0.02f;
-        private static readonly int MaximumRing = Mathf.CeilToInt(ProbeReachMeters / CellMeters);
-        private readonly Dictionary<Vector3Int, List<int>> _cells = new();
-        private readonly Stack<List<int>> _freeCellLists = new();
+        // 피부와 옷을 따로 재야 퍼진 옷 밑단과 몸통 사이 틈에 들어간 손을 잡음.
+        // 한 층으로 합치면 틈 속 손은 몸통 피부가 더 가까워 바깥으로 판정됨(2026-12-01 f460-520 밑단 묻힘).
+        private readonly HumanoidContactSurfaceGrid _skin = new(ProbeReachMeters);
+        private readonly HumanoidContactSurfaceGrid _cloth = new(ProbeReachMeters);
 
         private HumanoidHandContactField(List<BodyBone> body, HandSamples left, HandSamples right)
         {
@@ -69,7 +68,7 @@ namespace Fbx2Vmd.FBXImporter
 
             var bodyBones = new List<BodyBone>();
             foreach (var pair in body)
-                bodyBones.Add(CreateBodyBone(pair.Key, pair.Value.points, pair.Value.normals));
+                bodyBones.Add(CreateBodyBone(pair.Key, pair.Value.points, pair.Value.normals, !parts.ContainsKey(pair.Key)));
             HandSamples left = CreateHandSamples(hands[0]), right = CreateHandSamples(hands[1]);
             return bodyBones.Count > 0 && left != null && right != null
                 ? new HumanoidHandContactField(bodyBones, left, right) : null;
@@ -85,7 +84,7 @@ namespace Fbx2Vmd.FBXImporter
             HandSamples hand = isRight ? _right : _left;
             Bounds handBounds = UpdateWorldPoints(hand);
             GatherCandidates(handBounds);
-            if (_candidatePoints.Count == 0)
+            if (_skin.Count == 0 && _cloth.Count == 0)
                 return Vector3.zero;
 
             int penetrating = 0;
@@ -165,11 +164,11 @@ namespace Fbx2Vmd.FBXImporter
             return value > 0f ? index : -1;
         }
 
-        private static BodyBone CreateBodyBone(Transform bone, List<Vector3> points, List<Vector3> normals)
+        private static BodyBone CreateBodyBone(Transform bone, List<Vector3> points, List<Vector3> normals, bool isCloth)
         {
             var bounds = new Bounds(points[0], Vector3.zero);
             foreach (Vector3 point in points) bounds.Encapsulate(point);
-            return new BodyBone { Bone = bone, Points = points.ToArray(), Normals = normals.ToArray(), LocalBounds = bounds };
+            return new BodyBone { Bone = bone, Points = points.ToArray(), Normals = normals.ToArray(), LocalBounds = bounds, IsCloth = isCloth };
         }
 
         // 손 정점을 고르게 솎아 표본 수를 제한함. 손가락 끝까지 남도록 간격 추출.
@@ -196,12 +195,11 @@ namespace Fbx2Vmd.FBXImporter
             return bounds;
         }
 
-        // 손 범위 + 탐색 거리 안의 몸 정점만 월드로 옮겨 후보로 모음. 손이 몸에서 멀면 본 단위로 바로 건너뜀.
+        // 손 범위 + 탐색 거리 안의 몸 정점만 월드로 옮겨 층별 후보로 모음. 손이 몸에서 멀면 본 단위로 바로 건너뜀.
         private void GatherCandidates(Bounds handBounds)
         {
-            _candidatePoints.Clear();
-            _candidateNormals.Clear();
-            ClearCells();
+            _skin.Clear();
+            _cloth.Clear();
             float worldRadius = handBounds.extents.magnitude + ProbeReachMeters;
             foreach (BodyBone body in _body)
             {
@@ -212,76 +210,57 @@ namespace Fbx2Vmd.FBXImporter
                 float localRadius = worldRadius / scale;
                 float squaredRadius = localRadius * localRadius;
                 if (body.LocalBounds.SqrDistance(localCenter) > squaredRadius) continue;
+                HumanoidContactSurfaceGrid grid = body.IsCloth ? _cloth : _skin;
                 for (int i = 0; i < body.Points.Length; i++)
-                {
-                    if ((body.Points[i] - localCenter).sqrMagnitude > squaredRadius) continue;
-                    Vector3 world = toWorld.MultiplyPoint3x4(body.Points[i]);
-                    AddToCell(CellOf(world), _candidatePoints.Count);
-                    _candidatePoints.Add(world);
-                    _candidateNormals.Add(toWorld.MultiplyVector(body.Normals[i]).normalized);
-                }
+                    if ((body.Points[i] - localCenter).sqrMagnitude <= squaredRadius)
+                        grid.Add(toWorld.MultiplyPoint3x4(body.Points[i]), toWorld.MultiplyVector(body.Normals[i]).normalized);
             }
         }
 
-        // 중심 셀에서 체비쇼프 거리가 ring인 껍질 셀만 훑음.
-        private void ScanRing(Vector3 point, Vector3Int center, int ring, ref int best, ref float bestDistance)
-        {
-            for (int x = -ring; x <= ring; x++)
-            for (int y = -ring; y <= ring; y++)
-            for (int z = -ring; z <= ring; z++)
-            {
-                bool isShell = Mathf.Max(Mathf.Abs(x), Mathf.Max(Mathf.Abs(y), Mathf.Abs(z))) == ring;
-                if (!isShell || !_cells.TryGetValue(new Vector3Int(center.x + x, center.y + y, center.z + z), out List<int> list))
-                    continue;
-                foreach (int i in list)
-                {
-                    float distance = (_candidatePoints[i] - point).sqrMagnitude;
-                    if (distance < bestDistance) { bestDistance = distance; best = i; }
-                }
-            }
-        }
-
-        private static Vector3Int CellOf(Vector3 point) => Vector3Int.FloorToInt(point / CellMeters);
-
-        private void AddToCell(Vector3Int cell, int index)
-        {
-            if (!_cells.TryGetValue(cell, out List<int> list))
-            {
-                list = _freeCellLists.Count > 0 ? _freeCellLists.Pop() : new List<int>();
-                _cells[cell] = list;
-            }
-            list.Add(index);
-        }
-
-        private void ClearCells()
-        {
-            foreach (List<int> list in _cells.Values)
-            {
-                list.Clear();
-                _freeCellLists.Push(list);
-            }
-            _cells.Clear();
-        }
-
-        // 최근접 몸 정점의 법선 반대쪽으로 들어간 거리를 깊이로 씀.
-        // 격자를 안쪽 껍질부터 넓혀 가며, 찾은 거리보다 다음 껍질이 멀면 멈춤.
         private bool TryFindDepth(Vector3 point, out float depth, out Vector3 normal)
+        {
+            bool hasSkin = _skin.TryFindNearest(point, out HumanoidContactHit skin);
+            bool hasCloth = _cloth.TryFindNearest(point, out HumanoidContactHit cloth);
+            return TryResolveLayeredDepth(point, hasSkin, skin, hasCloth, cloth, out depth, out normal);
+        }
+
+        // 옷이 피부를 같은 방향으로 덮는다고 볼 법선 일치 하한(약 60도 이내).
+        private const float CoveringNormalDot = 0.5f;
+
+        /// <summary>
+        /// 기본은 두 층을 합친 최근접 정점 기준 깊이(이전 판정). 손이 피부 바깥이면서 피부를 덮은 옷 표면 바로 아래(틈)에 있을 때만 옷 깊이를 씀.
+        /// 덮임 판정: 최근접 옷 정점까지 옆 방향 거리가 옷 깊이 이하(표면 위로 수직 투영됨). 밑단 가장자리 아래처럼 비스듬히 벗어난 점은 제외.
+        /// 피부가 없거나(밑단 아래 허벅지 등) 옷이 피부와 다른 방향(매듭 장식 등)이면 옷 깊이를 쓰지 않아 잘못 밀지 않음.
+        /// </summary>
+        internal static bool TryResolveLayeredDepth(Vector3 point, bool hasSkin, HumanoidContactHit skin,
+            bool hasCloth, HumanoidContactHit cloth, out float depth, out Vector3 normal)
         {
             depth = 0f;
             normal = Vector3.zero;
-            int best = -1;
-            float bestDistance = ProbeReachMeters * ProbeReachMeters;
-            Vector3Int center = CellOf(point);
-            for (int ring = 0; ring <= MaximumRing; ring++)
+            if (!hasSkin && !hasCloth) return false;
+            // 옷이 더 가까워도 가장자리에서 비스듬히 벗어난 점이면 덮이지 않았으므로 피부 기준을 씀.
+            bool useCloth = hasCloth && (!hasSkin || cloth.SquaredDistance < skin.SquaredDistance && IsCoveredBy(cloth, point));
+            HumanoidContactHit nearest = useCloth ? cloth : skin;
+            if (!useCloth && !hasSkin) nearest = cloth;
+            depth = nearest.DepthOf(point);
+            normal = nearest.Normal;
+            if (depth > MinimumDepthMeters || !hasSkin || !hasCloth) return true;
+            bool isUnderCoveringCloth = Vector3.Dot(point - skin.Point, skin.Normal) >= 0f &&
+                Vector3.Dot(cloth.Normal, skin.Normal) > CoveringNormalDot &&
+                cloth.DepthOf(point) > depth && IsCoveredBy(cloth, point);
+            if (isUnderCoveringCloth)
             {
-                float ringDistance = (ring - 1) * CellMeters;
-                if (best >= 0 && ring > 0 && ringDistance * ringDistance > bestDistance) break;
-                ScanRing(point, center, ring, ref best, ref bestDistance);
+                depth = cloth.DepthOf(point);
+                normal = cloth.Normal;
             }
-            if (best < 0) return false;
-            normal = _candidateNormals[best];
-            depth = -Vector3.Dot(point - _candidatePoints[best], normal);
             return true;
+        }
+
+        // 점이 표면 정점 바로 아래(수직 투영 안쪽)에 있는지. 옆 방향 거리가 깊이 이하일 때만 덮였다고 봄.
+        private static bool IsCoveredBy(HumanoidContactHit hit, Vector3 point)
+        {
+            float depth = hit.DepthOf(point);
+            return depth > 0f && Vector3.ProjectOnPlane(point - hit.Point, hit.Normal).magnitude <= depth;
         }
     }
 }
