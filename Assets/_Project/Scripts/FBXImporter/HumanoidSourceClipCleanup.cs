@@ -125,7 +125,7 @@ namespace Fbx2Vmd.FBXImporter
             return repaired;
         }
 
-        // 부위(좌우 다리·좌우 팔·몸통)별 근육 곡선 변화 합으로 한 프레임 멈춤을 찾아 그 부위 곡선만 앞뒤 사이로 채움.
+        // 부위(좌우 다리·좌우 팔·몸통)별 근육 곡선 최대 변화로 한 프레임 멈춤을 찾아 그 부위 곡선만 앞뒤 사이로 채움.
         private static int RepairFrozenFrames(AnimationClip source, EditorCurveBinding[] bindings, AnimationCurve[] curves, bool[] changed)
         {
             var groups = new Dictionary<string, List<int>>();

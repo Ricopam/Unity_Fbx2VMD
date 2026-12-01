@@ -95,6 +95,11 @@ namespace Tests.Editor.FBXImporter
             steps[80] = 0f;
             Assert.That(HumanoidFrozenFrameDetector.FindFrozenFrames(steps), Is.EqualTo(new[] { 50 }));
             Assert.That(HumanoidFrozenFrameDetector.FindFrozenFrames(new List<float> { 0f, 1f }), Is.Empty);
+            // 거의 정지한 클립의 측정 잡음(앞 1e-4, 멈춤 1e-6, 뒤 2e-4)은 멈춤으로 보지 않음.
+            var still = new List<float>();
+            for (int i = 0; i < 120; i++) still.Add(1e-5f);
+            still[49] = 1e-4f; still[50] = 1e-6f; still[51] = 2e-4f;
+            Assert.That(HumanoidFrozenFrameDetector.FindFrozenFrames(still), Is.Empty);
         }
 
         [Test]
