@@ -10,6 +10,7 @@ namespace Fbx2Vmd.FBXImporter
     /// 원본 Humanoid 클립에서 몸 위치 글리치 구간을 찾아, 모든 곡선의 그 구간 내부 키를 앞뒤 경계 사이 선형 보간한 사본을 만듦.
     /// 원본 에셋은 바꾸지 않음. 접지가 발을 고정하면 원본의 한 프레임 골반 튐이 무릎 흔들림으로 증폭되므로 보정 전에 제거함.
     /// 손·팔뚝 근육이 사람이 낼 수 없게 급전환하는 구간(팔뚝 비틀림 뒤집힘 등)은 그쪽 팔 곡선만 앞뒤 프레임에 나눠 회전시킴.
+    /// 부위별 한 프레임 멈춤(중복 프레임) 뒤 따라잡기는 그 부위 곡선의 멈춘 프레임을 앞뒤 사이로 채움.
     /// </summary>
     internal sealed class HumanoidSourceClipCleanup
     {
@@ -22,6 +23,8 @@ namespace Fbx2Vmd.FBXImporter
         internal int RepairedWindowCount { get; private set; }
         // 손·팔뚝 급전환을 앞뒤 프레임에 나눈 창 수(좌우 합).
         internal int RetimedTransitionCount { get; private set; }
+        // 부위별 한 프레임 멈춤(중복 프레임)을 앞뒤 사이로 채운 수.
+        internal int FrozenFrameCount { get; private set; }
         internal bool IsEnabled { get; set; } = true;
 
         /// <summary>정리할 구간이 있으면 정리 사본, 꺼져 있거나 없거나 곡선을 읽을 수 없으면 원본을 돌려줌.</summary>
@@ -31,9 +34,10 @@ namespace Fbx2Vmd.FBXImporter
             if (source == _source) return _cleaned != null ? _cleaned : source;
             Release();
             _source = source;
-            _cleaned = TryCreateCleaned(source, out int windows, out int retimed);
+            _cleaned = TryCreateCleaned(source, out int windows, out int retimed, out int frozen);
             RepairedWindowCount = windows;
             RetimedTransitionCount = retimed;
+            FrozenFrameCount = frozen;
             return _cleaned != null ? _cleaned : source;
         }
 
@@ -48,7 +52,7 @@ namespace Fbx2Vmd.FBXImporter
                 else Object.DestroyImmediate(_cleaned);
             }
             _source = _cleaned = null;
-            RepairedWindowCount = RetimedTransitionCount = 0;
+            RepairedWindowCount = RetimedTransitionCount = FrozenFrameCount = 0;
         }
 
 #if UNITY_EDITOR
@@ -56,9 +60,9 @@ namespace Fbx2Vmd.FBXImporter
 
         // 몸 위치 글리치 창은 모든 곡선에, 손·팔뚝 급전환 창은 그쪽 팔뚝·손·손가락 곡선에만 적용함.
         // 급전환은 몸 위치 보간 뒤의 곡선으로 재서 이미 고친 프레임을 다시 잡지 않음.
-        private static AnimationClip TryCreateCleaned(AnimationClip source, out int windowCount, out int retimedCount)
+        private static AnimationClip TryCreateCleaned(AnimationClip source, out int windowCount, out int retimedCount, out int frozenCount)
         {
-            windowCount = retimedCount = 0;
+            windowCount = retimedCount = frozenCount = 0;
             if (!source.humanMotion || source.frameRate <= 0f) return null;
             EditorCurveBinding[] bindings = AnimationUtility.GetCurveBindings(source);
             var curves = new AnimationCurve[bindings.Length];
@@ -73,7 +77,8 @@ namespace Fbx2Vmd.FBXImporter
             }
             foreach (string side in Sides)
                 retimedCount += RetimeFastTransitions(source, bindings, curves, changed, side);
-            if (windowCount + retimedCount == 0) return null;
+            frozenCount = RepairFrozenFrames(source, bindings, curves, changed);
+            if (windowCount + retimedCount + frozenCount == 0) return null;
             AnimationClip cleaned = Object.Instantiate(source);
             cleaned.name = source.name;
             cleaned.hideFlags = HideFlags.DontSave;
@@ -118,6 +123,48 @@ namespace Fbx2Vmd.FBXImporter
             bool repaired = RepairWindows(curves[b], windows, frameRate);
             changed[b] |= repaired;
             return repaired;
+        }
+
+        // 부위(좌우 다리·좌우 팔·몸통)별 근육 곡선 변화 합으로 한 프레임 멈춤을 찾아 그 부위 곡선만 앞뒤 사이로 채움.
+        private static int RepairFrozenFrames(AnimationClip source, EditorCurveBinding[] bindings, AnimationCurve[] curves, bool[] changed)
+        {
+            var groups = new Dictionary<string, List<int>>();
+            for (int b = 0; b < bindings.Length; b++)
+            {
+                string group = MuscleGroupOf(bindings[b].propertyName);
+                if (curves[b] == null || group == null) continue;
+                if (!groups.TryGetValue(group, out List<int> members)) groups[group] = members = new List<int>();
+                members.Add(b);
+            }
+            int repaired = 0;
+            foreach (List<int> members in groups.Values)
+            {
+                List<int> frozen = HumanoidFrozenFrameDetector.FindFrozenFrames(GroupSteps(members.ConvertAll(b => curves[b]), source));
+                foreach (int frame in frozen)
+                {
+                    var window = new List<Vector2Int> { new Vector2Int(frame - 1, frame + 1) };
+                    bool any = false;
+                    foreach (int b in members) any |= RetimeCurve(curves, changed, b, window, source.frameRate);
+                    if (any) repaired++;
+                }
+            }
+            return repaired;
+        }
+
+        // 근육 곡선의 부위 묶음 이름. 몸 위치·IK 목표(RootT.x, LeftFootQ.w 등)는 null로 뺌.
+        private static string MuscleGroupOf(string name)
+        {
+            bool isGoalChannel = name.Length > 2 && name[name.Length - 2] == '.' && "xyzw".IndexOf(name[name.Length - 1]) >= 0;
+            if (isGoalChannel) return null;
+            foreach (string side in Sides)
+            {
+                bool isSided = name.StartsWith(side + " ", System.StringComparison.Ordinal) ||
+                    name.StartsWith(side + "Hand.", System.StringComparison.Ordinal);
+                if (!isSided || name.Contains("Eye")) continue;
+                bool isLeg = name.Contains("Leg") || name.Contains("Foot") || name.Contains("Toes");
+                return side + (isLeg ? " Leg" : " Arm");
+            }
+            return "Body";
         }
 
         // 감지·항상 나눔: 손목·팔뚝 비틀림. 함께 크게 바뀔 때만 나눔: 위팔·팔꿈치 굽힘·손가락.
@@ -184,9 +231,9 @@ namespace Fbx2Vmd.FBXImporter
         }
 #else
         // ponytail: 빌드에는 곡선 편집 API가 없어 원본을 그대로 씀. 빌드 지원 시 임포트 단계 정리로 옮김.
-        private static AnimationClip TryCreateCleaned(AnimationClip source, out int windowCount, out int retimedCount)
+        private static AnimationClip TryCreateCleaned(AnimationClip source, out int windowCount, out int retimedCount, out int frozenCount)
         {
-            windowCount = retimedCount = 0;
+            windowCount = retimedCount = frozenCount = 0;
             return null;
         }
 #endif

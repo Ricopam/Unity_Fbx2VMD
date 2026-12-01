@@ -84,6 +84,41 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_DuplicateFrameThenCatchUp_When_FindingFrozenFrames_Then_ReturnsOnlyThatFrame()
+        {
+            // 평소 변화 0.3, 빠르게 움직이던(0.4) 중 f50에서 앞 프레임과 같아 0, f51이 두 배로 따라잡음 → f50만. 감속해 멈추는 경우(f80)는 아님.
+            var steps = new List<float>();
+            for (int i = 0; i < 120; i++) steps.Add(i < 70 ? 0.3f : 0.05f);
+            steps[49] = 0.4f;
+            steps[50] = 0f;
+            steps[51] = 0.8f;
+            steps[80] = 0f;
+            Assert.That(HumanoidFrozenFrameDetector.FindFrozenFrames(steps), Is.EqualTo(new[] { 50 }));
+            Assert.That(HumanoidFrozenFrameDetector.FindFrozenFrames(new List<float> { 0f, 1f }), Is.Empty);
+        }
+
+        [Test]
+        public void Given_LegFrozenFrame_When_Resolving_Then_FillsItBetweenNeighbors()
+        {
+            // satisfaction_2 f10990: 다리 곡선이 앞 프레임과 같았다가 f10991에 따라잡음(골반은 거의 안 움직여 몸 위치 감지에 안 걸림).
+            AnimationClip source = LoadClip();
+            var cleanup = new HumanoidSourceClipCleanup();
+            try
+            {
+                AnimationClip cleaned = cleanup.Resolve(source);
+                Assert.That(cleanup.FrozenFrameCount, Is.GreaterThanOrEqualTo(1));
+                EditorCurveBinding knee = FindBinding(source, "Left Lower Leg Stretch");
+                AnimationCurve after = AnimationUtility.GetEditorCurve(cleaned, knee);
+                float a = after.Evaluate(10989f / source.frameRate), b = after.Evaluate(10991f / source.frameRate);
+                Assert.That(after.Evaluate(10990f / source.frameRate), Is.EqualTo((a + b) * 0.5f).Within(0.0001f));
+            }
+            finally
+            {
+                cleanup.Release();
+            }
+        }
+
+        [Test]
         public void Given_ElbowFlipWithUpperArmTwist_When_Resolving_Then_SpreadsUpperArmTwistToo()
         {
             // juvenile f5338: 위팔 비틀림(약 1.93)·팔꿈치 굽힘·팔뚝 비틀림이 한 프레임에 함께 튐.
