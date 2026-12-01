@@ -39,12 +39,16 @@ namespace Fbx2Vmd.FBXImporter
 
         internal static HumanoidHandContactField TryCreate(HumanoidContactVertices vertices)
         {
-            HumanoidContactSurface body = CreateBodySurface(vertices);
+            HumanoidContactSurface body = HumanoidContactSurface.Create(vertices, IsHandObstacle);
             HandSamples left = CreateHandSamples(vertices.LeftHand), right = CreateHandSamples(vertices.RightHand);
             return body != null && left != null && right != null ? new HumanoidHandContactField(body, left, right) : null;
         }
 
-        /// <summary>몸통·머리 표면. 소매 날개 판정도 같은 기준을 씀.</summary>
+        // 손이 빠져나와야 할 표면: 몸통·머리와 다리(허벅지에 손을 짚을 때 파묻힘, 2026-11-30 손-허벅지 관통 정점 29,678).
+        private static bool IsHandObstacle(HumanoidContactVertices.BoneVertices bone) =>
+            bone.Part == HumanoidContactPart.Body || bone.Part == HumanoidContactPart.Leg;
+
+        /// <summary>몸통·머리 표면. 소매 날개 판정이 씀(늘어진 소매가 허벅지에 닿는 것은 보정하지 않음).</summary>
         internal static HumanoidContactSurface CreateBodySurface(HumanoidContactVertices vertices) =>
             HumanoidContactSurface.Create(vertices, bone => bone.Part == HumanoidContactPart.Body);
 

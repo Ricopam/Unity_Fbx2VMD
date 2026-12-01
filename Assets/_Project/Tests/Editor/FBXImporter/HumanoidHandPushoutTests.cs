@@ -139,11 +139,11 @@ namespace Tests.Editor.FBXImporter
                 var parts = new System.Collections.Generic.Dictionary<Transform, HumanoidContactPart>
                 {
                     [hips] = HumanoidContactPart.Body,
-                    [upperLeg] = HumanoidContactPart.Limb,
+                    [upperLeg] = HumanoidContactPart.Leg,
                 };
                 HumanoidContactPart[] result = HumanoidContactBodyParts.Resolve(bones, bindposes, parts);
                 Assert.That(result[2], Is.EqualTo(HumanoidContactPart.Body), "상의·치마 밑단 본은 몸통 표면");
-                Assert.That(result[3], Is.EqualTo(HumanoidContactPart.Limb), "허벅지와 겹친 다리 변형 본은 다리");
+                Assert.That(result[3], Is.EqualTo(HumanoidContactPart.Leg), "허벅지와 겹친 다리 변형 본은 다리");
 
                 // 골반이 이 메시 본 목록에 없어도(옷이 별도 메시) 밑단은 몸통으로 남아야 함.
                 var clothBones = new[] { upperLeg, hem };
@@ -201,6 +201,28 @@ namespace Tests.Editor.FBXImporter
             Vector3 belowEdge = new Vector3(0f, -0.04f, 0.02f);
             Resolve(belowEdge, Plane(0f, Vector3.forward), Plane(0.03f, Vector3.forward), out float edge, out _);
             Assert.That(edge, Is.LessThan(0f));
+        }
+
+        [Test]
+        public void Given_HumanoidModel_When_MappingParts_Then_SeparatesLegsFromArms()
+        {
+            // 손이 빠져나올 표면에 다리는 넣고 팔은 넣지 않으려면 팔·다리가 다른 부위여야 함.
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
+            if (asset == null) Assert.Ignore($"테스트 모델이 없음: {ModelPath}");
+            GameObject model = Object.Instantiate(asset);
+            try
+            {
+                Animator animator = model.GetComponentInChildren<Animator>(true);
+                var parts = HumanoidContactBodyParts.Map(animator);
+                Assert.That(parts[animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg)], Is.EqualTo(HumanoidContactPart.Leg));
+                Assert.That(parts[animator.GetBoneTransform(HumanBodyBones.RightFoot)], Is.EqualTo(HumanoidContactPart.Leg));
+                Assert.That(parts[animator.GetBoneTransform(HumanBodyBones.RightLowerArm)], Is.EqualTo(HumanoidContactPart.Arm));
+                Assert.That(parts[animator.GetBoneTransform(HumanBodyBones.Spine)], Is.EqualTo(HumanoidContactPart.Body));
+            }
+            finally
+            {
+                Object.DestroyImmediate(model);
+            }
         }
 
         [Test]

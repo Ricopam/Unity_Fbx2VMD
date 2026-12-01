@@ -3,13 +3,13 @@ using UnityEngine;
 
 namespace Fbx2Vmd.FBXImporter
 {
-    /// <summary>손 접촉 판정에 쓰는 몸 부위. Body는 몸통·머리, Limb는 팔·다리.</summary>
-    internal enum HumanoidContactPart { None, Body, LeftHand, RightHand, Limb }
+    /// <summary>손 접촉 판정에 쓰는 몸 부위. Body는 몸통·머리, Arm은 위팔·팔뚝, Leg는 허벅지부터 발가락.</summary>
+    internal enum HumanoidContactPart { None, Body, LeftHand, RightHand, Arm, Leg }
 
     /// <summary>스키닝 본을 손 접촉 판정 부위로 나눔. 보조 본은 부모 쪽 Humanoid 본을 따르고, 다른 Humanoid 본과 겹치면 그 본을 따름.</summary>
     internal static class HumanoidContactBodyParts
     {
-        // 모든 Humanoid 본을 부위로 나눔. 몸통·머리 외 팔·다리는 Limb, 손가락은 해당 손.
+        // 모든 Humanoid 본을 부위로 나눔. 몸통·머리 외 팔은 Arm, 다리는 Leg, 손가락은 해당 손.
         internal static Dictionary<Transform, HumanoidContactPart> Map(Animator animator)
         {
             var parts = new Dictionary<Transform, HumanoidContactPart>();
@@ -34,7 +34,7 @@ namespace Fbx2Vmd.FBXImporter
             }
             if (bone >= HumanBodyBones.LeftThumbProximal && bone <= HumanBodyBones.LeftLittleDistal) return HumanoidContactPart.LeftHand;
             if (bone >= HumanBodyBones.RightThumbProximal && bone <= HumanBodyBones.RightLittleDistal) return HumanoidContactPart.RightHand;
-            return HumanoidContactPart.Limb;
+            return IsLeg(bone) ? HumanoidContactPart.Leg : HumanoidContactPart.Arm;
         }
 
         // 보조 본이 부모 Humanoid 본보다 이 비율 이상 다른 Humanoid 본에 가까우면 그 본과 겹친 변형 본으로 봄.
@@ -90,7 +90,14 @@ namespace Fbx2Vmd.FBXImporter
             if (part != HumanoidContactPart.LeftHand && part != HumanoidContactPart.RightHand) return part;
             for (Transform current = bone.parent; current != null; current = current.parent)
                 if (parts.TryGetValue(current, out HumanoidContactPart ancestor) && ancestor == part) return part;
-            return HumanoidContactPart.Limb;
+            return HumanoidContactPart.Arm;
         }
+
+        private static bool IsLeg(HumanBodyBones bone) => bone switch
+        {
+            HumanBodyBones.LeftUpperLeg or HumanBodyBones.RightUpperLeg or HumanBodyBones.LeftLowerLeg or HumanBodyBones.RightLowerLeg or
+                HumanBodyBones.LeftFoot or HumanBodyBones.RightFoot or HumanBodyBones.LeftToes or HumanBodyBones.RightToes => true,
+            _ => false,
+        };
     }
 }
