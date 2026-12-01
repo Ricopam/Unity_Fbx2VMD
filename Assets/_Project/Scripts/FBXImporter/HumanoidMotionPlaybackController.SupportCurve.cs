@@ -24,7 +24,7 @@ namespace Fbx2Vmd.FBXImporter
         internal string GetNativePoseCacheIdentity()
         {
             string curveIdentity = GetSupportCurveCacheIdentity() + GetPelvisLoweringEnvelopeCacheIdentity() +
-                GetHandPushoutCacheIdentity();
+                GetHandPushoutCacheIdentity() + GetSleeveFlapCacheIdentity();
             HumanoidFootContactIntentLabelSet labels = _footContactStabilizer.IntentLabels;
             if (labels.RowCount == 0) return curveIdentity;
 

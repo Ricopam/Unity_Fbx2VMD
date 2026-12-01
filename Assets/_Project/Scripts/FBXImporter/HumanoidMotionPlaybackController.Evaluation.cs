@@ -7,12 +7,20 @@ namespace Fbx2Vmd.FBXImporter
 {
     internal sealed partial class HumanoidMotionPlaybackController
     {
-        private bool EvaluateCurrentPoseWithCorrection(bool applyFootStabilization = true)
+        // 직전 프레임 보정이 남긴 골반·발·소매 날개를 되돌림.
+        // 날개는 재생이 쓰지 않는 본이라 보정이 중간에 실패한 프레임에서도 직전 회전이 남지 않게 먼저 되돌림.
+        private void RestoreCorrectedBones()
         {
-            // 원본 자세와 상체 보정 뒤에 발 접촉을 마지막으로 고정함.
             RestorePelvisCorrectionPoses();
             _footGrounding?.RestoreAppliedPose();
             RestoreFootRotationBindings();
+            _sleeveFlapField?.ResetToRest();
+        }
+
+        private bool EvaluateCurrentPoseWithCorrection(bool applyFootStabilization = true)
+        {
+            // 원본 자세와 상체 보정 뒤에 발 접촉을 마지막으로 고정함.
+            RestoreCorrectedBones();
             if (!TrySamplePoseAndBendNormals( out Vector3 leftBendNormal, out Vector3 rightBendNormal))
             {
                 return false;
@@ -112,6 +120,8 @@ namespace Fbx2Vmd.FBXImporter
             }
             // 골반까지 정해진 최종 자세 위에서 손 관통만 마지막으로 뺌. 발 결과와 무관하게 적용해 실패 프레임에서 손이 되돌아가 튀지 않게 함.
             ApplyHandContactPushout(CurrentTimeSeconds * ClipFrameRate);
+            // 손 밀기로 정해진 팔 위에서 소매 날개만 몸 밖으로 돌림.
+            ApplySleeveFlapPushout(CurrentTimeSeconds * ClipFrameRate);
             return isApplied;
         }
 

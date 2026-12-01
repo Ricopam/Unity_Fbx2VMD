@@ -50,7 +50,7 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         // 접지가 적용되지 않은 프레임은 낮춤 없음(0)으로 기록해 이웃 프레임을 끌어내리지 않게 함.
-        // 손 밀어내기 공유 준비 중이면 같은 자세에서 손도 잼(골반 값을 먼저 읽은 뒤 팔을 움직임).
+        // 손·소매 밀어내기 공유 준비 중이면 같은 자세에서 손·소매도 잼(골반 값을 먼저 읽은 뒤 팔을 움직임).
         private float[] RecordPelvisOffsets()
         {
             var offsets = new float[LastFrameIndex + 1];
@@ -59,7 +59,7 @@ namespace Fbx2Vmd.FBXImporter
                 bool isEvaluated = SeekFrame(frame);
                 bool isGrounded = isEvaluated && LastGroundingStatus == HumanoidFootGroundingStatus.Applied;
                 offsets[frame] = isGrounded ? LastGroundingGate.pelvis_offset_m : 0f;
-                if (isEvaluated) _recordHandFrame?.Invoke(frame);
+                if (isEvaluated) _recordContactFrame?.Invoke(frame);
             }
             return offsets;
         }

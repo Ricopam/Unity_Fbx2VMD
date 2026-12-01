@@ -15,8 +15,6 @@ namespace Fbx2Vmd.FBXImporter
         private Transform[] _leftArm;
         private Transform[] _rightArm;
         private bool _isPreparingHandPushout;
-        // 골반 포락선 기록 순회가 프레임마다 부르는 손 측정. 공유 준비 중에만 설정됨.
-        private Action<int> _recordHandFrame;
 
         /// <summary>손 밀어내기 사용 여부. 끄면 다음 준비부터 기록·적용하지 않음.</summary>
         internal bool UseHandContactPushout { get; set; } = true;
@@ -24,75 +22,6 @@ namespace Fbx2Vmd.FBXImporter
         // 기록은 프레임 편집 없는 자세 기준이라 편집이 생기면 적용하지 않음.
         private bool CanUseHandPushout => !_isPreparingHandPushout && _handContactField != null &&
             (_poseCorrectionDocument == null || _poseCorrectionDocument.FrameCount == 0);
-
-        /// <summary>
-        /// 골반 낮춤 포락선과 손 밀어내기를 준비함. 포락선 기록 순회에서 손도 함께 재서 전 프레임 순회를 한 번 줄임.
-        /// 포락선의 골반 이동은 상체를 통째로 옮겨 손·몸통 상대 위치를 바꾸지 않으므로 포락선 적용 전 자세에서 재도 같음.
-        /// 포락선을 준비하지 않는 설정이면 손만 따로 순회함.
-        /// </summary>
-        internal void PreparePelvisEnvelopeAndHandPushout(Animator animator)
-        {
-            HumanoidHandContactField field = BeginHandContactPushout(animator);
-            if (field == null)
-            {
-                PreparePelvisLoweringEnvelope(animator);
-                return;
-            }
-            var left = new Vector3[LastFrameIndex + 1];
-            var right = new Vector3[left.Length];
-            bool isRecorded = false;
-            _recordHandFrame = frame => { RecordHandFrame(field, frame, left, right); isRecorded = true; };
-            try
-            {
-                PreparePelvisLoweringEnvelope(animator);
-            }
-            finally
-            {
-                _recordHandFrame = null;
-            }
-            FinishHandContactPushout(field, left, right, isRecorded);
-        }
-
-        /// <summary>클립 전 프레임의 최종 자세에서 손이 몸통·머리에 파묻힌 만큼 밀어낼 벡터를 기록하고 시간 평활함.</summary>
-        internal void PrepareHandContactPushout(Animator animator)
-        {
-            HumanoidHandContactField field = BeginHandContactPushout(animator);
-            if (field != null)
-                FinishHandContactPushout(field, new Vector3[LastFrameIndex + 1], new Vector3[LastFrameIndex + 1], false);
-        }
-
-        private HumanoidHandContactField BeginHandContactPushout(Animator animator)
-        {
-            ClearHandContactPushout();
-            bool canPrepare = UseHandContactPushout && State == HumanoidMotionPlaybackState.Ready && animator != null &&
-                (_poseCorrectionDocument == null || _poseCorrectionDocument.FrameCount == 0);
-            HumanoidHandContactField field = canPrepare ? HumanoidHandContactField.TryCreate(animator) : null;
-            if (field == null)
-                return null;
-            _leftArm = ArmBones(animator, false);
-            _rightArm = ArmBones(animator, true);
-            return field;
-        }
-
-        // 공유 순회에서 기록하지 못했으면 손만 따로 순회한 뒤 궤적을 만들고 되감아 현재 프레임에도 적용함.
-        private void FinishHandContactPushout(HumanoidHandContactField field, Vector3[] left, Vector3[] right, bool isRecorded)
-        {
-            float savedTime = CurrentTimeSeconds;
-            _isPreparingHandPushout = true;
-            try
-            {
-                for (int frame = 0; !isRecorded && frame < left.Length; frame++)
-                    if (SeekFrame(frame)) RecordHandFrame(field, frame, left, right);
-                _leftHandPushout = HumanoidHandPushoutTrack.Build(left);
-                _rightHandPushout = HumanoidHandPushoutTrack.Build(right);
-                _handContactField = _leftHandPushout != null || _rightHandPushout != null ? field : null;
-            }
-            finally
-            {
-                _isPreparingHandPushout = false;
-                Seek(savedTime);
-            }
-        }
 
         private void RecordHandFrame(HumanoidHandContactField field, int frame, Vector3[] left, Vector3[] right)
         {
@@ -162,6 +91,7 @@ namespace Fbx2Vmd.FBXImporter
         private void ClearPreparedClipCorrections()
         {
             ClearHandContactPushout();
+            ClearSleeveFlapPushout();
             ClearPelvisLoweringEnvelope();
             ClearSupportCurves();
         }

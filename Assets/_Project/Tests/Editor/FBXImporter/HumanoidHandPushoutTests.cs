@@ -188,7 +188,7 @@ namespace Tests.Editor.FBXImporter
         {
             Vector3 point = new Vector3(0f, 0f, 0.012f);
             // 피부 없이 옷만 있으면(밑단 아래 허벅지) 최근접 기준만 씀.
-            Assert.That(HumanoidHandContactField.TryResolveLayeredDepth(point, false, default, true,
+            Assert.That(HumanoidContactSurface.TryResolveLayeredDepth(point, false, default, true,
                 Hit(Plane(0.03f, Vector3.forward), point), out float clothOnly, out _), Is.True);
             Assert.That(clothOnly, Is.EqualTo(0.018f).Within(1e-4f), "옷만 있으면 옷이 최근접");
             // 옷이 피부와 다른 방향(가장자리·매듭 장식)이면 옷 깊이로 밀지 않음.
@@ -221,7 +221,7 @@ namespace Tests.Editor.FBXImporter
         private static void Resolve(Vector3 point, HumanoidContactSurfaceGrid skin, HumanoidContactSurfaceGrid cloth,
             out float depth, out Vector3 normal)
         {
-            Assert.That(HumanoidHandContactField.TryResolveLayeredDepth(point, true, Hit(skin, point), true, Hit(cloth, point),
+            Assert.That(HumanoidContactSurface.TryResolveLayeredDepth(point, true, Hit(skin, point), true, Hit(cloth, point),
                 out depth, out normal), Is.True);
         }
 
