@@ -228,10 +228,10 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_MaterialNames_When_ResolvingExclusion_Then_KeepsPelvisFollowingSkirtParts()
         {
-            // 머리카락은 늘 빼고, 치마는 물리 보조 본 정점만 뺌(골반을 따르는 허리띠·끈은 손이 파고들지 않게 몸 표면으로 둠).
+            // 머리카락은 늘 빼고, 치마는 몸통 본(골반) 지배 정점만 남김(허리띠·끈은 손이 파고들지 않게 몸 표면으로 둠).
             Assert.That(HumanoidContactVertices.ExclusionOf("18.hair01"), Is.EqualTo(HumanoidContactVertices.MaterialExclusion.Always));
-            Assert.That(HumanoidContactVertices.ExclusionOf("33.skirt01"), Is.EqualTo(HumanoidContactVertices.MaterialExclusion.WhenHelper));
-            Assert.That(HumanoidContactVertices.ExclusionOf("39.Skirt-L"), Is.EqualTo(HumanoidContactVertices.MaterialExclusion.WhenHelper));
+            Assert.That(HumanoidContactVertices.ExclusionOf("33.skirt01"), Is.EqualTo(HumanoidContactVertices.MaterialExclusion.UnlessBodyBone));
+            Assert.That(HumanoidContactVertices.ExclusionOf("39.Skirt-L"), Is.EqualTo(HumanoidContactVertices.MaterialExclusion.UnlessBodyBone));
             Assert.That(HumanoidContactVertices.ExclusionOf("46.clothes01"), Is.EqualTo(HumanoidContactVertices.MaterialExclusion.None));
         }
 

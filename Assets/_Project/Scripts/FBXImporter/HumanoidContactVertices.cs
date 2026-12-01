@@ -12,11 +12,11 @@ namespace Fbx2Vmd.FBXImporter
     {
         // 머리카락은 다른 부위가 자연스럽게 겹칠 수 있는 머리 다발이라 늘 뺌.
         private static readonly string[] HairMaterialKeywords = { "hair", "髪" };
-        // 치마는 물리 보조 본에 붙은 흔들리는 천만 뺌. 골반 본을 따르는 허리띠·끈은 몸 표면으로 둠
+        // 치마는 몸통 본(골반)을 따르는 허리띠·끈만 몸 표면으로 두고, 물리 보조 본·다리 본에 붙은 천은 뺌
         // (2026-12-01 f486-500 손가락이 skirt01·skirt-L 재질 중 골반 지배 정점 뒤로 지나감).
         private static readonly string[] SkirtMaterialKeywords = { "skirt", "スカート" };
 
-        internal enum MaterialExclusion : byte { None, Always, WhenHelper }
+        internal enum MaterialExclusion : byte { None, Always, UnlessBodyBone }
 
         internal sealed class BoneVertices
         {
@@ -65,7 +65,9 @@ namespace Fbx2Vmd.FBXImporter
                     bones[boneIndex] == null || boneParts[boneIndex] == HumanoidContactPart.None)
                     continue;
                 bool isHelper = !parts.ContainsKey(bones[boneIndex]);
-                bool isExcluded = exclusions[i] == MaterialExclusion.Always || exclusions[i] == MaterialExclusion.WhenHelper && isHelper;
+                // 치마는 몸통 Humanoid 본(골반 등) 지배 정점만 남김. 허벅지에 직접 스키닝된 치마는 다리를 들 때 늘어나 손을 잘못 밀어냄.
+                bool keepsSkirt = !isHelper && boneParts[boneIndex] == HumanoidContactPart.Body;
+                bool isExcluded = exclusions[i] == MaterialExclusion.Always || exclusions[i] == MaterialExclusion.UnlessBodyBone && !keepsSkirt;
                 if (isExcluded) continue;
                 Add(bones[boneIndex], boneParts[boneIndex], isHelper, byBone,
                     bindposes[boneIndex].MultiplyPoint3x4(vertices[i]), bindposes[boneIndex].MultiplyVector(normals[i]).normalized);
@@ -102,12 +104,12 @@ namespace Fbx2Vmd.FBXImporter
             return exclusions;
         }
 
-        /// <summary>재질 이름별 제외 규칙: 머리카락은 늘, 치마는 보조 본 지배 정점만.</summary>
+        /// <summary>재질 이름별 제외 규칙: 머리카락은 늘, 치마는 몸통 Humanoid 본 지배 정점이 아니면.</summary>
         internal static MaterialExclusion ExclusionOf(string materialName)
         {
             string name = materialName.ToLowerInvariant();
             if (ContainsAny(name, HairMaterialKeywords)) return MaterialExclusion.Always;
-            return ContainsAny(name, SkirtMaterialKeywords) ? MaterialExclusion.WhenHelper : MaterialExclusion.None;
+            return ContainsAny(name, SkirtMaterialKeywords) ? MaterialExclusion.UnlessBodyBone : MaterialExclusion.None;
         }
 
         private static bool ContainsAny(string name, string[] keywords)
