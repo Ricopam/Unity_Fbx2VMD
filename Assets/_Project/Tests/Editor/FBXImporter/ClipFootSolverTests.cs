@@ -120,6 +120,38 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_PlantedRunWithBrieflyLiftedSole_When_Solving_Then_DoesNotPullLiftedFramesToFloor()
+        {
+            // 발끝은 멈춰 있어 다수결이 접지로 채우지만 밑창은 두 프레임 동안 8cm 떠 있는 원본(이착지 경계·지면 탐색 실패).
+            ClipFootSolveInput input = Input(_ => Vector3.zero, frame => frame == 100 || frame == 101 ? 0.08f : 0f);
+
+            ClipFootPlan plan = ClipFootSolver.Solve(input);
+
+            Assert.That(plan.Contact[0][100], Is.True);
+            Assert.That(plan.FootOffsets[0][100].y, Is.GreaterThan(-0.005f));
+        }
+
+        [Test]
+        public void Given_CoupledFrames_When_SolvingOffsets_Then_MatchesHandSolvedMinimum()
+        {
+            // d0² + (d1−3)² + (d1−d0)² 의 최소: 2d0−d1=0, 2d1−d0=3 → d0=1, d1=2.
+            double[] solved = ClipFootSolver.SolveOffsets(new[] { 0d, 1d }, new[] { 0d, 0d }, new[] { 1d, 1d }, new[] { 0d, 3d });
+
+            Assert.That(solved, Is.EqualTo(new[] { 1d, 2d }).Within(1e-12));
+        }
+
+        [Test]
+        public void Given_MovedAnkleBeyondReach_When_CalculatingPelvisDrop_Then_ReturnsShortfall()
+        {
+            // 다리를 다 편 0.8m에서 발목을 10cm 더 내리면 골반이 10cm 내려와야 닿음. 닿는 목표는 0.
+            double drop = ClipFootSolver.RequiredPelvisDrop(Vector3.up, new Vector3(0f, 0.2f, 0f), Vector3.down * 0.1f, 0.8f);
+            double none = ClipFootSolver.RequiredPelvisDrop(Vector3.up, new Vector3(0f, 0.4f, 0f), Vector3.down * 0.1f, 0.8f);
+
+            Assert.That(drop, Is.EqualTo(0.1d).Within(1e-6));
+            Assert.That(none, Is.EqualTo(0d));
+        }
+
+        [Test]
         public void Given_OnlyPointGoals_When_SolvingOffsets_Then_ReturnsGoals()
         {
             double[] zero = new double[4], one = { 1d, 1d, 1d, 1d }, goals = { 3d, -1d, 2d, 5d };

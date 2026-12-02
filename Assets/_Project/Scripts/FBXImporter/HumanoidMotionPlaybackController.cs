@@ -280,7 +280,8 @@ namespace Fbx2Vmd.FBXImporter
             // goal 경로(evaluation_stage=="ik_goal_drive")는 TryEvaluate로 지면·앵커·
             // 가중치를 프레임별 갱신하되 gate 판정(핀 보정 목표·통과 여부)은 평가하지
             // 않으므로 gate 진단 열 해석은 stage로 구분해야 함.
-            return IsPrepared &&
+            // 클립 전체 발 계획 경로는 프레임별 접지 평가를 하지 않아 표면 값이 준비 시점에 멈춰 있으므로 내주지 않음.
+            return IsPrepared && !IsClipFootPlanActive &&
                 (LastGroundingStatus == HumanoidFootGroundingStatus.Applied ||
                  LastGroundingStatus == HumanoidFootGroundingStatus.NoGround ||
                  LastGroundingStatus == HumanoidFootGroundingStatus.Fallback) &&

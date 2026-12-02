@@ -16,6 +16,7 @@ namespace Fbx2Vmd.FBXImporter
         private sealed class PlanLeg
         {
             internal Transform Upper, Lower, Foot, Toes;
+            internal float Length;
         }
 
         private ClipFootPlan _clipFootPlan;
@@ -29,7 +30,8 @@ namespace Fbx2Vmd.FBXImporter
         /// </summary>
         internal bool UseClipFootPlan { get; set; }
 
-        internal bool IsClipFootPlanActive => UseClipFootPlan && _clipFootPlan != null &&
+        // 하체 보정을 끄면(접지 반응 끔) 계획도 적용하지 않아 끔/켬 비교 장면이 보정 전 다리로 나옴.
+        internal bool IsClipFootPlanActive => UseClipFootPlan && _clipFootPlan != null && _isGroundResponseEnabled &&
             (_poseCorrectionDocument == null || _poseCorrectionDocument.FrameCount == 0);
 
         /// <summary>
@@ -39,14 +41,14 @@ namespace Fbx2Vmd.FBXImporter
         internal void PrepareClipFootPlan(Animator animator)
         {
             ClearClipFootPlan();
-            bool canPrepare = UseClipFootPlan && State == HumanoidMotionPlaybackState.Ready &&
+            bool canPrepare = State == HumanoidMotionPlaybackState.Ready && _isGroundResponseEnabled &&
                 animator != null && animator.isHuman &&
                 (_poseCorrectionDocument == null || _poseCorrectionDocument.FrameCount == 0);
             if (!UseClipFootPlan)
                 return;
             if (!canPrepare || !TryResolvePlanLegs(animator))
             {
-                Debug.LogWarning("클립 전체 발 계획을 준비할 수 없어 기존 접지 경로로 재생합니다(준비 상태·프레임 편집·다리 본 확인).");
+                Debug.LogWarning("클립 전체 발 계획을 준비할 수 없어 기존 접지 경로로 재생합니다(준비 상태·접지 반응·프레임 편집·다리 본 확인).");
                 return;
             }
 
@@ -93,10 +95,14 @@ namespace Fbx2Vmd.FBXImporter
                 Foot = animator.GetBoneTransform(foot), Toes = animator.GetBoneTransform(toes),
             };
             bool isComplete = leg.Upper != null && leg.Lower != null && leg.Foot != null && leg.Toes != null;
-            return isComplete ? leg : null;
+            if (!isComplete)
+                return null;
+            leg.Length = Vector3.Distance(leg.Upper.position, leg.Lower.position) +
+                Vector3.Distance(leg.Lower.position, leg.Foot.position);
+            return leg;
         }
 
-        // 한 프레임이라도 자세 평가나 밑창 측정에 실패하면 null을 돌려 기존 접지 경로로 남김.
+        // 한 프레임이라도 자세 평가나 밑창 측정에 실패하거나 지면이 전혀 없으면 null을 돌려 기존 접지 경로로 남김.
         private ClipFootSolveInput RecordClipFootInput(Animator animator, HumanoidFootSoleSampler[] soles)
         {
             int count = LastFrameIndex + 1;
@@ -113,6 +119,7 @@ namespace Fbx2Vmd.FBXImporter
             SkinnedMeshRenderer[] renderers = animator.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             // 지면 탐색이 캐릭터 본 이동을 따라가도록 물리 변환을 한 번 맞춤(지면은 정지해 있음).
             Physics.SyncTransforms();
+            bool hasAnyGround = false;
             for (int frame = 0; frame < count; frame++)
             {
                 CurrentTimeSeconds = HumanoidMotionFrameCalculator.CalculateTimeSeconds(
@@ -125,29 +132,31 @@ namespace Fbx2Vmd.FBXImporter
                     // 밑창 점은 첫 프레임의 보정 전 자세에서 골라 클립 내내 같은 정점을 씀.
                     if (frame == 0 && !HumanoidFootSoleSampler.TryCreate(leg.Foot, leg.Toes, renderers, Vector3.up, out soles[side]))
                         return null;
-                    if (!TryMeasureSoleHeight(soles[side], out input.SoleHeights[side][frame]))
+                    if (!TryMeasureSoleHeight(soles[side], out input.SoleHeights[side][frame], out bool hasGround))
                         return null;
+                    hasAnyGround |= hasGround;
                     input.UpperLegs[side][frame] = leg.Upper.position;
                     input.Ankles[side][frame] = leg.Foot.position;
                     input.Toes[side][frame] = leg.Toes.position;
-                    if (frame == 0)
-                        input.LegLengths[side] = Vector3.Distance(leg.Upper.position, leg.Lower.position) +
-                            Vector3.Distance(leg.Lower.position, leg.Foot.position);
+                    input.LegLengths[side] = leg.Length;
                 }
             }
-            return input;
+            // 지면이 한 번도 잡히지 않은 씬에서는 계획이 아무것도 하지 않으므로 기존 경로(지면 없음 처리)에 맡김.
+            return hasAnyGround ? input : null;
         }
 
         // 가장 낮은 밑창 점이 그 아래 지면에서 떨어진 높이(m). 음수면 관통.
-        private bool TryMeasureSoleHeight(HumanoidFootSoleSampler sole, out float height)
+        private bool TryMeasureSoleHeight(HumanoidFootSoleSampler sole, out float height, out bool hasGround)
         {
+            hasGround = false;
             // 지면 탐색 거리 밖까지 든 발은 접지도 관통도 아니므로 공중 높이로 기록함.
             height = AirborneSoleHeightMeters;
             if (!sole.TrySample() || !sole.TrySelectContact(false, Vector3.up, out _, out Vector3 rear) ||
                 !sole.TrySelectContact(true, Vector3.up, out _, out Vector3 front))
                 return false;
             Vector3 lowest = rear.y <= front.y ? rear : front;
-            if (_groundResponse.TryFindGround(lowest, out RaycastHit ground))
+            hasGround = _groundResponse.TryFindGround(lowest, out RaycastHit ground);
+            if (hasGround)
                 height = Vector3.Dot(lowest - ground.point, ground.normal);
             return true;
         }
@@ -180,6 +189,13 @@ namespace Fbx2Vmd.FBXImporter
             // 거의 펴진 다리는 원본 평가 직후 잡아 둔 굽힘 방향을, 그것도 없으면 캐릭터 오른쪽 축을 씀.
             if (!isPoseNormalStable)
                 bendNormal = capturedBendNormal.sqrMagnitude > 0.00000001f ? capturedBendNormal : _planRoot.right;
+            // 골반 하강 상한 때문에 닿지 않는 목표는 다리가 닿는 데까지만 가고 남는 거리는 발 미끄럼으로 둠.
+            // 원본보다 더 펴지 않아 무릎이 완전히 펴지며 튀는 것을 막음.
+            Vector3 toTarget = target - leg.Upper.position;
+            float reach = Mathf.Max(ClipFootSolver.MaximumLegExtension * leg.Length,
+                (leg.Foot.position - leg.Upper.position).magnitude);
+            if (toTarget.magnitude > reach)
+                target = leg.Upper.position + toTarget.normalized * reach;
             Quaternion footRotation = leg.Foot.rotation;
             IKSolverTrigonometric.Solve(leg.Upper, leg.Lower, leg.Foot, target, bendNormal, 1f);
             leg.Foot.rotation = footRotation;
