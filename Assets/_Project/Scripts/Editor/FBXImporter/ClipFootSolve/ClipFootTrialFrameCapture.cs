@@ -30,13 +30,8 @@ namespace Fbx2Vmd.FBXImporter
         /// <summary>ranges는 "300-660,2200-2560"처럼 시작-끝 프레임을 쉼표로 이은 문자열임.</summary>
         internal ClipFootTrialFrameCapture(string ranges, string directory, float bodyScale)
         {
-            foreach (string range in ranges.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
-            {
-                string[] ends = range.Split('-');
-                if (ends.Length != 2 || !int.TryParse(ends[0], out int start) || !int.TryParse(ends[1], out int end) || end < start)
-                    throw new ArgumentException($"프레임 구간 형식이 잘못되었습니다: {range}");
-                _ranges.Add(new Vector2Int(start, end));
-            }
+            if (!TryParseRanges(ranges, _ranges, out string error))
+                throw new ArgumentException(error);
             Camera source = Camera.main != null ? Camera.main : UnityEngine.Object.FindFirstObjectByType<Camera>();
             if (source == null) throw new InvalidOperationException("구도를 가져올 카메라가 씬에 없습니다.");
             _directory = directory;
@@ -55,6 +50,28 @@ namespace Fbx2Vmd.FBXImporter
             _camera.clearFlags = CameraClearFlags.SolidColor;
             _camera.backgroundColor = new Color(0.12f, 0.12f, 0.14f);
             _camera.targetTexture = _target;
+        }
+
+        internal IReadOnlyList<Vector2Int> Ranges => _ranges;
+
+        /// <summary>"300-660,2200-2560" 형식을 (시작, 끝) 목록으로 바꿈. 형식이 틀리거나 구간이 없으면 false와 이유를 돌려줌.</summary>
+        internal static bool TryParseRanges(string ranges, List<Vector2Int> parsed, out string error)
+        {
+            error = null;
+            foreach (string range in (ranges ?? string.Empty).Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                string[] ends = range.Split('-');
+                bool isValid = ends.Length == 2 && int.TryParse(ends[0], out int start) &&
+                    int.TryParse(ends[1], out int end) && start >= 0 && end >= start;
+                if (!isValid)
+                {
+                    error = $"프레임 구간 형식이 잘못되었습니다: {range}";
+                    return false;
+                }
+                parsed.Add(new Vector2Int(int.Parse(ends[0]), int.Parse(ends[1])));
+            }
+            if (parsed.Count == 0) error = "캡처할 프레임 구간이 없습니다.";
+            return parsed.Count > 0;
         }
 
         internal bool Includes(int frame)

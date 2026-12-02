@@ -108,7 +108,8 @@ namespace Fbx2Vmd.FBXImporter
 
         private static string StartBlocker(FBXVmdPipeline pipeline, string clip)
         {
-            if (_active != null || MotionQualityCheckRunner.IsRunning) return "다른 검사가 진행 중입니다.";
+            if (_active != null || MotionQualityCheckRunner.IsRunning || ClipFootProductCaptureRunner.IsRunning)
+                return "다른 검사가 진행 중입니다.";
             if (!EditorApplication.isPlaying || SceneManager.GetActiveScene().path != MainRecordingScenePath)
                 return "Main_Recoding 씬을 Play 상태로 연 뒤 실행해 주세요.";
             if (pipeline == null || pipeline.targetCharacter == null) return "캐릭터가 불러와진 파이프라인이 없습니다.";
