@@ -9,6 +9,8 @@ namespace Fbx2Vmd.FBXImporter
     /// 2026-12-01 YYB 계측: 소매 관통 정점의 대부분이 날개 본(joint_*suri^bu1~5) 지배, 10프레임 표본 중 1~2.4%.
     /// 팔 교차로 반대쪽 팔·소매 속에 들어간 날개도 뺌. 양쪽을 서로 쉬는 자세 기준으로 동시에 재면 둘 다 돌아 다시 겹쳐
     /// (관통 프레임 34→30) 왼쪽을 먼저 돌린 뒤 오른쪽을 그 돌린 왼쪽 기준으로 잼.
+    /// 한쪽 날개는 모두 같은 회전으로 돌림. 날개마다 다른 각도로 돌리면 날개 사이 혼합 정점의 면이 접힘
+    /// (2026-12-02 tetoris 436표본: 120° 초과 접힘 263 → 같은 회전 53, 같은 회전 + 접힘 상한 0. 관통 남은 프레임 144 → 163, 끔 178).
     /// </summary>
     internal sealed class HumanoidSleeveFlapField
     {
@@ -50,19 +52,41 @@ namespace Fbx2Vmd.FBXImporter
             internal Vector3[] WorldPoints;
         }
 
+        /// <summary>기록·적용 값의 개수: 왼쪽(0)·오른쪽(1).</summary>
+        internal const int SideCount = 2;
+        // 접힘 상한 이분 탐색 횟수. 1/64 단위라 프레임 사이 비율 차이로 생기는 날개 끝 흔들림을 1mm 안팎으로 둠.
+        private const int CreaseSearchSteps = 6;
+
+        /// <summary>재생 결과를 바꾸는 접힘 판정 기준 묶음(자세 캐시 키용).</summary>
+        internal static string CreaseLimitIdentity =>
+            $"side-crease+{HumanoidSleeveFlapCreaseLimit.MaximumCreaseIncreaseDegrees}/rest{HumanoidSleeveFlapCreaseLimit.MaximumRestAngleDegrees}/steps{CreaseSearchSteps}";
+
         private readonly List<Flap> _flaps;
+        // 쪽별 회전 값의 기준 공간(팔뚝)과 끝 이동 거리 환산 길이(그쪽 가장 긴 날개).
+        private readonly Transform[] _sideSpaces;
+        private readonly float[] _sideLengths = new float[SideCount];
+        private readonly Vector3[] _flapArcs;
         private readonly HumanoidContactSurface _body;
         private readonly HumanoidContactSurface _leftArm;
         private readonly HumanoidContactSurface _rightArm;
+        private readonly HumanoidSleeveFlapCreaseLimit _leftCrease;
+        private readonly HumanoidSleeveFlapCreaseLimit _rightCrease;
         private readonly List<Hit> _hits = new();
 
         private HumanoidSleeveFlapField(List<Flap> flaps, HumanoidContactSurface body,
-            HumanoidContactSurface leftArm, HumanoidContactSurface rightArm)
+            HumanoidContactSurface leftArm, HumanoidContactSurface rightArm,
+            HumanoidSleeveFlapCreaseLimit leftCrease, HumanoidSleeveFlapCreaseLimit rightCrease, Transform[] sideSpaces)
         {
             _flaps = flaps;
+            _sideSpaces = sideSpaces;
+            _flapArcs = new Vector3[flaps.Count];
+            foreach (Flap flap in flaps)
+                _sideLengths[Side(flap.IsRight)] = Mathf.Max(_sideLengths[Side(flap.IsRight)], flap.Length);
             _body = body;
             _leftArm = leftArm;
             _rightArm = rightArm;
+            _leftCrease = leftCrease;
+            _rightCrease = rightCrease;
         }
 
         internal int FlapCount => _flaps.Count;
@@ -78,8 +102,18 @@ namespace Fbx2Vmd.FBXImporter
             HumanoidContactSurface body = HumanoidHandContactField.CreateBodySurface(vertices);
             if (flaps.Count == 0 || body == null)
                 return null;
-            return new HumanoidSleeveFlapField(flaps, body, CreateArmSurface(animator, vertices, false), CreateArmSurface(animator, vertices, true));
+            var sideSpaces = new[]
+            {
+                animator.GetBoneTransform(HumanBodyBones.LeftLowerArm), animator.GetBoneTransform(HumanBodyBones.RightLowerArm),
+            };
+            return new HumanoidSleeveFlapField(flaps, body, CreateArmSurface(animator, vertices, false), CreateArmSurface(animator, vertices, true),
+                CreateCreaseLimit(animator, flaps, false), CreateCreaseLimit(animator, flaps, true), sideSpaces);
         }
+
+        private static int Side(bool isRight) => isRight ? 1 : 0;
+
+        private static HumanoidSleeveFlapCreaseLimit CreateCreaseLimit(Animator animator, List<Flap> flaps, bool isRight) =>
+            HumanoidSleeveFlapCreaseLimit.TryCreate(animator, new HashSet<Transform>(flaps.FindAll(flap => flap.IsRight == isRight).ConvertAll(flap => flap.Bone)));
 
         // 날개 본: 팔뚝 아래(손 아래 제외) Humanoid가 아닌 본 중 자식(끝 본)이 있고 정점을 지배하는 본.
         // 팔뚝 비틀림 보조 본은 자식이 없어 빠짐(YYB HandTwist 0~3 확인). 손을 자식으로 둔 비틀림 본(MMD 손목 비틀림)도 빼야 손이 같이 돌지 않음.
@@ -134,18 +168,52 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         /// <summary>
-        /// 현재 자세에서 날개별로 밖으로 뺄 회전을 잼. 값 = 부모(팔뚝) 공간 회전축 × 날개 끝 이동 거리(m).
-        /// 끝 이동 거리로 두면 손 밀어내기와 같은 궤적 평활(프레임당 8mm)을 그대로 쓸 수 있음. 측정 뒤 날개는 쉬는 회전으로 돌아감.
+        /// 현재 자세에서 쪽별로 날개를 밖으로 뺄 회전을 잼. 값 = 팔뚝 공간 회전축 × 그쪽 가장 긴 날개 끝 이동 거리(m), [왼쪽, 오른쪽].
+        /// 날개마다 잰 회전 중 각도가 가장 큰 것을 그쪽 모든 날개의 회전으로 씀. 끝 이동 거리로 두면 손 밀어내기와 같은
+        /// 궤적 평활(프레임당 8mm)을 그대로 쓸 수 있음. 측정 뒤 날개는 쉬는 회전으로 돌아감.
+        /// 접힘 상한도 여기서 미리 걸어 둠. 재생 때만 걸면 상한이 켜지고 꺼지는 프레임에서 날개 끝이 튐
+        /// (2026-12-02 tetoris f2000~4000: 프레임당 8mm 초과 34회, 최대 19.5mm).
+        /// 상한에 걸려 줄인 쪽은 줄인 크기를 천장으로 돌려줌(걸리지 않으면 무한대). 궤적 평활이 이웃 프레임의 큰 값을
+        /// 끌어와 상한을 다시 넘지 않게 궤적 크기를 이 천장 아래로 묶음.
         /// </summary>
-        internal void Measure(Vector3[] result)
+        internal void Measure(Vector3[] sideArcs, float[] sideCeilings)
         {
             ResetToRest();
-            System.Array.Clear(result, 0, result.Length);
-            MeasureSide(false, result, _rightArm);
-            for (int i = 0; i < _flaps.Count; i++)
-                if (!_flaps[i].IsRight) Apply(i, result[i]);
-            MeasureSide(true, result, _leftArm);
+            System.Array.Clear(sideArcs, 0, sideArcs.Length);
+            System.Array.Clear(_flapArcs, 0, _flapArcs.Length);
+            MeasureSide(false, _flapArcs, _rightArm);
+            MeasureLimitedSide(false, _leftCrease, sideArcs, sideCeilings);
+            MeasureSide(true, _flapArcs, _leftArm);
+            MeasureLimitedSide(true, _rightCrease, sideArcs, sideCeilings);
             ResetToRest();
+        }
+
+        // 날개별 측정값을 쪽 회전으로 합치고 접힘 상한을 걸어 적용해 둠(오른쪽 측정이 줄인 왼쪽 기준으로 재게).
+        private void MeasureLimitedSide(bool isRight, HumanoidSleeveFlapCreaseLimit crease, Vector3[] sideArcs, float[] sideCeilings)
+        {
+            int side = Side(isRight);
+            Vector3 arc = CombineSide(isRight);
+            float scale = ApplySideLimited(isRight, arc, crease);
+            sideArcs[side] = arc * scale;
+            sideCeilings[side] = scale < 1f ? sideArcs[side].magnitude : float.PositiveInfinity;
+        }
+
+        // 날개별 부모 공간 값 중 각도가 가장 큰 것을 팔뚝 공간·쪽 기준 길이로 옮김.
+        private Vector3 CombineSide(bool isRight)
+        {
+            int side = Side(isRight);
+            Transform space = _sideSpaces[side];
+            float bestAngle = 0f;
+            Vector3 best = Vector3.zero;
+            for (int i = 0; i < _flaps.Count; i++)
+            {
+                Flap flap = _flaps[i];
+                float arc = _flapArcs[i].magnitude;
+                if (flap.IsRight != isRight || arc <= 0f || flap.Bone.parent == null || arc / flap.Length <= bestAngle) continue;
+                bestAngle = arc / flap.Length;
+                best = space.InverseTransformDirection(flap.Bone.parent.TransformDirection(_flapArcs[i] / arc));
+            }
+            return best * (bestAngle * _sideLengths[side]);
         }
 
         /// <summary>
@@ -163,15 +231,70 @@ namespace Fbx2Vmd.FBXImporter
             }
         }
 
-        /// <summary>표본 회전값을 날개에 적용함. 0이면 쉬는 회전.</summary>
-        internal void Apply(int index, Vector3 parentSpaceArc)
+        /// <summary>재지 않은 사이 프레임 천장은 앞뒤로 잰 값 중 작은 값(더 엄격한 쪽)으로 채움.</summary>
+        internal static void FillSkippedCeilings(float[] ceilings)
         {
-            Flap flap = _flaps[index];
-            if (flap.Bone == null) return;
-            flap.Bone.localRotation = flap.RestLocalRotation;
-            float arc = parentSpaceArc.magnitude;
-            if (arc <= 0f || flap.Bone.parent == null) return;
-            Rotate(flap.Bone, flap.Bone.parent.TransformDirection(parentSpaceArc / arc) * (arc / flap.Length));
+            for (int frame = 0; frame < ceilings.Length; frame++)
+            {
+                if (frame % MeasureFrameStride == 0) continue;
+                int previous = frame - frame % MeasureFrameStride;
+                int next = previous + MeasureFrameStride;
+                ceilings[frame] = next < ceilings.Length ? Mathf.Min(ceilings[previous], ceilings[next]) : ceilings[previous];
+            }
+        }
+
+        /// <summary>
+        /// 재생용 적용. 쪽마다 회전을 적용한 뒤 소매 면 꺾임이 상한을 넘으면 그쪽 회전 각도를 줄임.
+        /// 비율은 상한을 지키는 최대값을 이분 탐색함. 꺾임은 날개 쉬는 회전 대비 늘어난 양으로 잼.
+        /// 측정 때 이미 상한을 걸었으므로 여기서는 평활 궤적이 이웃 프레임 값을 끌어와 넘는 경우만 잡는 안전장치임.
+        /// </summary>
+        internal void ApplyLimited(Vector3[] sideArcs)
+        {
+            ApplySideLimited(false, sideArcs[0], _leftCrease);
+            ApplySideLimited(true, sideArcs[1], _rightCrease);
+        }
+
+        // 적용한 비율(0~1)을 돌려줌. 날개는 그 비율로 돌아간 채 남음.
+        private float ApplySideLimited(bool isRight, Vector3 arc, HumanoidSleeveFlapCreaseLimit crease)
+        {
+            // 돌리지 않으면 접힘이 생기지 않으므로 측정을 건너뜀.
+            if (crease == null || arc == Vector3.zero)
+            {
+                ApplySide(isRight, arc, 1f);
+                return 1f;
+            }
+            ApplySide(isRight, arc, 0f);
+            crease.CaptureBaseline();
+            ApplySide(isRight, arc, 1f);
+            if (!crease.ExceedsCreaseLimit())
+                return 1f;
+            float allowed = 0f, rejected = 1f;
+            for (int step = 0; step < CreaseSearchSteps; step++)
+            {
+                float scale = (allowed + rejected) * 0.5f;
+                ApplySide(isRight, arc, scale);
+                if (crease.ExceedsCreaseLimit()) rejected = scale;
+                else allowed = scale;
+            }
+            ApplySide(isRight, arc, allowed);
+            return allowed;
+        }
+
+        /// <summary>쪽 회전 값을 그쪽 모든 날개에 각 뿌리 기준으로 같게 적용함. 0이면 쉬는 회전.</summary>
+        internal void ApplySide(bool isRight, Vector3 sideArc, float scale)
+        {
+            int side = Side(isRight);
+            float arc = sideArc.magnitude * scale;
+            Transform space = _sideSpaces[side];
+            Vector3 worldRotation = arc > 0f && space != null
+                ? space.TransformDirection(sideArc.normalized) * (arc / _sideLengths[side])
+                : Vector3.zero;
+            foreach (Flap flap in _flaps)
+            {
+                if (flap.IsRight != isRight || flap.Bone == null) continue;
+                flap.Bone.localRotation = flap.RestLocalRotation;
+                Rotate(flap.Bone, worldRotation);
+            }
         }
 
         private void MeasureSide(bool isRight, Vector3[] result, HumanoidContactSurface otherArm)

@@ -52,6 +52,23 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_CeilingInsidePushWindow_When_BuildingTrack_Then_StaysUnderCeilingAndChangesAtMostLimitPerFrame()
+        {
+            // 소매 날개 접힘 상한: 40프레임은 10mm까지만 허용. 이웃의 큰 값을 끌어와도 넘지 않고, 천장 앞뒤로 서서히 풀림.
+            var raw = new Vector3[80];
+            for (int frame = 30; frame < 50; frame++) raw[frame] = new Vector3(0f, 0f, 0.08f);
+            var ceilings = new float[80];
+            for (int frame = 0; frame < ceilings.Length; frame++) ceilings[frame] = float.PositiveInfinity;
+            ceilings[40] = 0.01f;
+            HumanoidHandPushoutTrack track = HumanoidHandPushoutTrack.Build(raw, ceilings);
+            Assert.That(track.Sample(40).magnitude, Is.LessThanOrEqualTo(0.0101f));
+            Assert.That(track.Sample(41).magnitude, Is.LessThanOrEqualTo(0.0181f), "천장은 프레임당 8mm씩만 풀림");
+            for (int frame = 1; frame < raw.Length; frame++)
+                Assert.That((track.Sample(frame) - track.Sample(frame - 1)).magnitude, Is.LessThanOrEqualTo(0.0081f), $"프레임 {frame}");
+            Assert.That(track.Sample(32).z, Is.GreaterThan(0.07f), "천장에서 먼 프레임은 그대로 밀어냄");
+        }
+
+        [Test]
         public void Given_NoPenetration_When_BuildingTrack_Then_ReturnsNull()
         {
             Assert.That(HumanoidHandPushoutTrack.Build(new Vector3[20]), Is.Null);

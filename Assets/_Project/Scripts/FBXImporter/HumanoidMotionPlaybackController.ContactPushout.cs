@@ -42,6 +42,8 @@ namespace Fbx2Vmd.FBXImporter
             internal HumanoidSleeveFlapField Sleeves;
             internal Vector3[][] Flaps;
             internal Vector3[] FlapRow;
+            internal float[][] FlapCeilings;
+            internal float[] FlapCeilingRow;
             internal bool IsRecorded;
         }
 
@@ -68,9 +70,17 @@ namespace Fbx2Vmd.FBXImporter
             }
             if (sleeves != null)
             {
-                recording.Flaps = new Vector3[sleeves.FlapCount][];
+                recording.Flaps = new Vector3[HumanoidSleeveFlapField.SideCount][];
                 for (int i = 0; i < recording.Flaps.Length; i++) recording.Flaps[i] = new Vector3[frames];
-                recording.FlapRow = new Vector3[sleeves.FlapCount];
+                recording.FlapRow = new Vector3[HumanoidSleeveFlapField.SideCount];
+                recording.FlapCeilings = new float[HumanoidSleeveFlapField.SideCount][];
+                // 평가에 실패해 기록하지 못한 프레임이 0 천장으로 이웃 밀어내기를 누르지 않게 무제한으로 시작함.
+                for (int i = 0; i < recording.FlapCeilings.Length; i++)
+                {
+                    recording.FlapCeilings[i] = new float[frames];
+                    Array.Fill(recording.FlapCeilings[i], float.PositiveInfinity);
+                }
+                recording.FlapCeilingRow = new float[HumanoidSleeveFlapField.SideCount];
             }
             return recording;
         }
@@ -91,7 +101,7 @@ namespace Fbx2Vmd.FBXImporter
                     _handContactField = _leftHandPushout != null || _rightHandPushout != null ? recording.Hands : null;
                 }
                 if (recording.Sleeves != null)
-                    FinishSleeveFlapPushout(recording.Sleeves, recording.Flaps);
+                    FinishSleeveFlapPushout(recording.Sleeves, recording.Flaps, recording.FlapCeilings);
             }
             finally
             {
@@ -107,8 +117,12 @@ namespace Fbx2Vmd.FBXImporter
             recording.IsRecorded = true;
             if (recording.Hands != null) RecordHandFrame(recording.Hands, frame, recording.Left, recording.Right);
             if (recording.Sleeves == null || frame % HumanoidSleeveFlapField.MeasureFrameStride != 0) return;
-            recording.Sleeves.Measure(recording.FlapRow);
-            for (int i = 0; i < recording.FlapRow.Length; i++) recording.Flaps[i][frame] = recording.FlapRow[i];
+            recording.Sleeves.Measure(recording.FlapRow, recording.FlapCeilingRow);
+            for (int i = 0; i < recording.FlapRow.Length; i++)
+            {
+                recording.Flaps[i][frame] = recording.FlapRow[i];
+                recording.FlapCeilings[i][frame] = recording.FlapCeilingRow[i];
+            }
         }
     }
 }

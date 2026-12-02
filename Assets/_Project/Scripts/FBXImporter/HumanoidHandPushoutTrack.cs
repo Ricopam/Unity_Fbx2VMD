@@ -26,13 +26,17 @@ namespace Fbx2Vmd.FBXImporter
 
         internal int FrameCount => _pushes.Length;
 
-        /// <summary>원시 벡터를 평활함. 밀어낼 프레임이 하나도 없으면 null.</summary>
-        internal static HumanoidHandPushoutTrack Build(Vector3[] raw)
+        /// <summary>
+        /// 원시 벡터를 평활함. 밀어낼 프레임이 하나도 없으면 null.
+        /// ceilings가 있으면 프레임별 크기 상한으로 씀(소매 날개 접힘 상한). 상한도 프레임당 변화 상한 이내로 깎아 크기가 튀지 않게 함.
+        /// </summary>
+        internal static HumanoidHandPushoutTrack Build(Vector3[] raw, float[] ceilings = null)
         {
             if (raw == null || Array.TrueForAll(raw, push => push.sqrMagnitude <= NegligibleSquaredLength))
                 return null;
             float[] envelope = SmoothMagnitudes(raw);
             DilateMagnitudes(envelope);
+            if (ceilings != null) ApplyCeilings(envelope, ceilings);
             Vector3[] firstDirections = SmoothDirections(raw, null);
             Vector3[] directions = SmoothDirections(raw, firstDirections);
             FillMissingDirections(directions);
@@ -50,6 +54,18 @@ namespace Fbx2Vmd.FBXImporter
                 magnitudes[i] = Mathf.Max(magnitudes[i], magnitudes[i - 1] - MaximumChangePerFrameMeters);
             for (int i = magnitudes.Length - 2; i >= 0; i--)
                 magnitudes[i] = Mathf.Max(magnitudes[i], magnitudes[i + 1] - MaximumChangePerFrameMeters);
+        }
+
+        // 상한을 앞뒤로 변화 상한만큼만 풀리게 깎은 뒤 크기를 그 아래로 묶음. 두 값 모두 프레임당 변화가 상한 이내라 결과도 그러함.
+        private static void ApplyCeilings(float[] magnitudes, float[] ceilings)
+        {
+            var eroded = (float[])ceilings.Clone();
+            for (int i = 1; i < eroded.Length; i++)
+                eroded[i] = Mathf.Min(eroded[i], eroded[i - 1] + MaximumChangePerFrameMeters);
+            for (int i = eroded.Length - 2; i >= 0; i--)
+                eroded[i] = Mathf.Min(eroded[i], eroded[i + 1] + MaximumChangePerFrameMeters);
+            for (int i = 0; i < magnitudes.Length && i < eroded.Length; i++)
+                magnitudes[i] = Mathf.Min(magnitudes[i], eroded[i]);
         }
 
         // 팽창으로 크기가 생긴 앞뒤 프레임은 방향 평균 창 밖이라 방향이 0이므로 가장 가까운 방향을 이어 씀.
