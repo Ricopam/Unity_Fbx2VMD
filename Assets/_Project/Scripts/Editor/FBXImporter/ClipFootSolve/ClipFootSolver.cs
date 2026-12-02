@@ -1,0 +1,180 @@
+using System;
+using UnityEngine;
+
+namespace Fbx2Vmd.FBXImporter
+{
+    /// <summary>보정 전 자세에서 읽은 클립 전체의 다리 궤적. 배열은 [0=왼쪽, 1=오른쪽][프레임] 순서임.</summary>
+    internal sealed class ClipFootSolveInput
+    {
+        internal Vector3[][] UpperLegs;
+        internal Vector3[][] Ankles;
+        internal Vector3[][] Toes;
+        // 가장 낮은 밑창 점의 바닥 기준 높이(m). 음수면 관통.
+        internal float[][] SoleHeights;
+        internal float[] LegLengths;
+        internal float FrameRate;
+        internal float BodyScale;
+
+        internal int FrameCount => Ankles[0].Length;
+    }
+
+    /// <summary>프레임별 발 이동량과 골반 하강량. 발 회전은 바꾸지 않음.</summary>
+    internal sealed class ClipFootPlan
+    {
+        internal bool[][] Contact;
+        internal Vector3[][] FootOffsets;
+        internal float[] PelvisDrop;
+        // 필요한 골반 하강이 상한을 넘어, 남는 거리를 발 미끄럼으로 흘린 프레임 수.
+        internal int PelvisCappedFrames;
+    }
+
+    /// <summary>
+    /// 클립 전체의 발 이동량을 한 번에 풂. 접지 중에는 발끝이 움직이지 않게, 그 밖에는 원본 움직임과
+    /// 원본 궤적을 유지하게 하는 최소제곱 문제이며, 프레임 순서 상태가 없어 어느 프레임을 먼저 봐도 결과가 같음.
+    /// </summary>
+    internal static class ClipFootSolver
+    {
+        // 수평: 접지 중 발끝 고정 / 원본 프레임 간 이동 유지 / 원본 위치로 복귀. 비율이 전환 길이를 정함
+        // (복귀 sqrt(1/0.001)≈32프레임, 접지 고정 유지 sqrt(1000/0.001)=1000프레임).
+        internal const double ContactHoldWeight = 1000d;
+        internal const double MotionKeepWeight = 1d;
+        internal const double ReturnWeight = 0.001d;
+        // 수직: 접지 중 밑창을 바닥에 맞춤 / 프레임 간 변화 억제 / 공중에서는 원본 높이로 복귀.
+        internal const double FloorMatchWeight = 1d;
+        internal const double HeightSmoothWeight = 4d;
+        internal const double HeightReturnWeight = 0.02d;
+        // 골반: 원본 자세 우선이라 하강은 이 범위까지만 허용하고 나머지는 다리가 닿는 데까지만 감.
+        internal const float PelvisDropLimitPerBodyScale = 0.03f;
+        internal const double PelvisSmoothWeight = 2d;
+        // 다리를 완전히 펴면 무릎이 튀므로 원본이 더 펴져 있지 않은 한 이 비율까지만 폄.
+        internal const float MaximumLegExtension = 0.995f;
+
+        internal static ClipFootPlan Solve(ClipFootSolveInput input)
+        {
+            if (input == null) throw new ArgumentNullException(nameof(input));
+            var plan = new ClipFootPlan { Contact = new bool[2][], FootOffsets = new Vector3[2][] };
+            for (int side = 0; side < 2; side++)
+            {
+                plan.Contact[side] = ClipFootContactLabeler.Label(input.Toes[side], input.SoleHeights[side],
+                    input.FrameRate, input.BodyScale);
+                plan.FootOffsets[side] = SolveFootOffsets(input.Toes[side], input.SoleHeights[side], plan.Contact[side]);
+            }
+            plan.PelvisDrop = SolvePelvisDrop(input, plan.FootOffsets, out plan.PelvisCappedFrames);
+            return plan;
+        }
+
+        private static Vector3[] SolveFootOffsets(Vector3[] toes, float[] soleHeights, bool[] contact)
+        {
+            int count = toes.Length;
+            double[] x = SolveHorizontal(toes, contact, 0), z = SolveHorizontal(toes, contact, 2);
+            double[] y = SolveVertical(soleHeights, contact);
+            var offsets = new Vector3[count];
+            for (int frame = 0; frame < count; frame++)
+            {
+                // 풀이가 부드럽게 만든 높이가 바닥 아래로 내려가면 관통이므로 바닥까지 올림.
+                float lift = Mathf.Max((float)y[frame], -soleHeights[frame]);
+                offsets[frame] = new Vector3((float)x[frame], lift, (float)z[frame]);
+            }
+            return offsets;
+        }
+
+        private static double[] SolveHorizontal(Vector3[] toes, bool[] contact, int axis)
+        {
+            int count = toes.Length;
+            double[] stepWeights = new double[count], stepGoals = new double[count];
+            double[] pointWeights = new double[count], pointGoals = new double[count];
+            for (int frame = 0; frame < count; frame++)
+            {
+                pointWeights[frame] = ReturnWeight;
+                bool isHeld = frame > 0 && contact[frame] && contact[frame - 1];
+                stepWeights[frame] = isHeld ? ContactHoldWeight : MotionKeepWeight;
+                // 접지 중에는 원본이 움직인 만큼 되돌려 발끝이 제자리에 있게 함.
+                stepGoals[frame] = isHeld ? -(double)(toes[frame][axis] - toes[frame - 1][axis]) : 0d;
+            }
+            return SolveOffsets(stepWeights, stepGoals, pointWeights, pointGoals);
+        }
+
+        private static double[] SolveVertical(float[] soleHeights, bool[] contact)
+        {
+            int count = soleHeights.Length;
+            double[] stepWeights = new double[count], stepGoals = new double[count];
+            double[] pointWeights = new double[count], pointGoals = new double[count];
+            for (int frame = 0; frame < count; frame++)
+            {
+                stepWeights[frame] = HeightSmoothWeight;
+                pointWeights[frame] = contact[frame] ? FloorMatchWeight : HeightReturnWeight;
+                pointGoals[frame] = contact[frame] ? -soleHeights[frame] : 0d;
+            }
+            return SolveOffsets(stepWeights, stepGoals, pointWeights, pointGoals);
+        }
+
+        private static float[] SolvePelvisDrop(ClipFootSolveInput input, Vector3[][] footOffsets, out int cappedFrames)
+        {
+            int count = input.FrameCount;
+            double limit = PelvisDropLimitPerBodyScale * input.BodyScale;
+            double[] stepWeights = new double[count], stepGoals = new double[count];
+            double[] pointWeights = new double[count], pointGoals = new double[count];
+            cappedFrames = 0;
+            for (int frame = 0; frame < count; frame++)
+            {
+                double required = 0d;
+                for (int side = 0; side < 2; side++)
+                    required = Math.Max(required, RequiredPelvisDrop(input.UpperLegs[side][frame],
+                        input.Ankles[side][frame], footOffsets[side][frame], input.LegLengths[side]));
+                if (required > limit) cappedFrames++;
+                stepWeights[frame] = PelvisSmoothWeight;
+                pointWeights[frame] = 1d;
+                pointGoals[frame] = Math.Min(required, limit);
+            }
+            double[] solved = SolveOffsets(stepWeights, stepGoals, pointWeights, pointGoals);
+            return Array.ConvertAll(solved, drop => (float)Math.Max(0d, drop));
+        }
+
+        // 옮긴 발목에 다리가 닿도록 골반을 내려야 하는 최소 거리. 닿으면 0.
+        internal static double RequiredPelvisDrop(Vector3 upperLeg, Vector3 ankle, Vector3 footOffset, float legLength)
+        {
+            Vector3 original = ankle - upperLeg, moved = original + footOffset;
+            double reach = Math.Max(MaximumLegExtension * (double)legLength, original.magnitude);
+            double horizontalSquared = (double)moved.x * moved.x + (double)moved.z * moved.z;
+            double verticalReach = Math.Sqrt(Math.Max(0d, reach * reach - horizontalSquared));
+            return Math.Max(0d, -moved.y - verticalReach);
+        }
+
+        /// <summary>
+        /// Σ stepWeights[f]·(d[f]−d[f−1]−stepGoals[f])² + Σ pointWeights[f]·(d[f]−pointGoals[f])² 를 최소로 하는 d를 구함.
+        /// 삼중대각 연립방정식이라 프레임 수에 비례하는 시간에 정확히 풀림. stepWeights[0]은 쓰지 않음.
+        /// </summary>
+        internal static double[] SolveOffsets(double[] stepWeights, double[] stepGoals,
+            double[] pointWeights, double[] pointGoals)
+        {
+            int count = pointWeights.Length;
+            if (stepWeights.Length != count || stepGoals.Length != count || pointGoals.Length != count)
+                throw new ArgumentException("가중치와 목표의 프레임 수가 다릅니다.");
+            double[] diagonal = new double[count], right = new double[count];
+            for (int frame = 0; frame < count; frame++)
+            {
+                double before = frame > 0 ? stepWeights[frame] : 0d;
+                double after = frame < count - 1 ? stepWeights[frame + 1] : 0d;
+                diagonal[frame] = pointWeights[frame] + before + after;
+                right[frame] = pointWeights[frame] * pointGoals[frame] +
+                    (frame > 0 ? before * stepGoals[frame] : 0d) -
+                    (frame < count - 1 ? after * stepGoals[frame + 1] : 0d);
+                if (diagonal[frame] <= 0d) throw new ArgumentException("모든 프레임에 양수 가중치가 필요합니다.");
+            }
+            // 전진 소거 뒤 후진 대입. 이웃 프레임 결합 계수는 -stepWeights임.
+            for (int frame = 1; frame < count; frame++)
+            {
+                double factor = -stepWeights[frame] / diagonal[frame - 1];
+                diagonal[frame] += factor * stepWeights[frame];
+                right[frame] -= factor * right[frame - 1];
+            }
+            var solution = new double[count];
+            for (int frame = count - 1; frame >= 0; frame--)
+            {
+                double next = frame < count - 1 ? stepWeights[frame + 1] * solution[frame + 1] : 0d;
+                solution[frame] = (right[frame] + next) / diagonal[frame];
+            }
+            return solution;
+        }
+    }
+}
