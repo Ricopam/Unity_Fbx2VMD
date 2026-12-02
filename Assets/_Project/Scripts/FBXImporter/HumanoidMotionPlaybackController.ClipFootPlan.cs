@@ -1,0 +1,218 @@
+using System;
+using System.IO;
+using System.Security.Cryptography;
+using RootMotion.FinalIK;
+using UnityEngine;
+
+namespace Fbx2Vmd.FBXImporter
+{
+    internal sealed partial class HumanoidMotionPlaybackController
+    {
+        // 다리가 거의 펴져 자세에서 구한 굽힘면이 불안정해지는 기준(사인값) — 기존 다리 풀이와 같은 값.
+        private const float MinimumStablePlanBendSine = 0.0175f;
+        // 지면을 찾지 못한 밑창에 기록하는 높이. 접지 판정 상한(체형 배율 × 0.05m)보다 충분히 큼.
+        private const float AirborneSoleHeightMeters = 10f;
+
+        private sealed class PlanLeg
+        {
+            internal Transform Upper, Lower, Foot, Toes;
+        }
+
+        private ClipFootPlan _clipFootPlan;
+        private string _clipFootPlanCacheIdentity = string.Empty;
+        private Transform _planRoot, _planHips;
+        private PlanLeg[] _planLegs;
+
+        /// <summary>
+        /// 발 접지를 프레임 단위 보정 대신 클립 전체 풀이(ClipFootSolver)로 처리할지 여부. 준비 전에 설정함.
+        /// 켜도 계획을 만들지 못하면(본 누락·지면 없음·프레임 편집 중) 기존 접지 경로가 그대로 동작함.
+        /// </summary>
+        internal bool UseClipFootPlan { get; set; }
+
+        internal bool IsClipFootPlanActive => UseClipFootPlan && _clipFootPlan != null &&
+            (_poseCorrectionDocument == null || _poseCorrectionDocument.FrameCount == 0);
+
+        /// <summary>
+        /// 클립 전 프레임의 보정 전 다리 궤적과 밑창 높이를 기록해 발 이동량·골반 하강 계획을 만듦.
+        /// 계획은 프레임 번호로만 조회하므로 탐색·역재생에서도 결과가 같음.
+        /// </summary>
+        internal void PrepareClipFootPlan(Animator animator)
+        {
+            ClearClipFootPlan();
+            bool canPrepare = UseClipFootPlan && State == HumanoidMotionPlaybackState.Ready &&
+                animator != null && animator.isHuman &&
+                (_poseCorrectionDocument == null || _poseCorrectionDocument.FrameCount == 0);
+            if (!UseClipFootPlan)
+                return;
+            if (!canPrepare || !TryResolvePlanLegs(animator))
+            {
+                Debug.LogWarning("클립 전체 발 계획을 준비할 수 없어 기존 접지 경로로 재생합니다(준비 상태·프레임 편집·다리 본 확인).");
+                return;
+            }
+
+            float savedTime = CurrentTimeSeconds;
+            var soles = new HumanoidFootSoleSampler[2];
+            try
+            {
+                ClipFootSolveInput input = RecordClipFootInput(animator, soles);
+                if (input == null)
+                {
+                    Debug.LogWarning("클립 전체 발 계획용 자세·밑창 측정에 실패해 기존 접지 경로로 재생합니다.");
+                    return;
+                }
+                _clipFootPlan = ClipFootSolver.Solve(input);
+                _clipFootPlanCacheIdentity = HashClipFootPlan(_clipFootPlan);
+            }
+            finally
+            {
+                foreach (HumanoidFootSoleSampler sole in soles) sole?.Dispose();
+                Seek(savedTime);
+            }
+        }
+
+        private bool TryResolvePlanLegs(Animator animator)
+        {
+            _planRoot = animator.transform;
+            _planHips = animator.GetBoneTransform(HumanBodyBones.Hips);
+            _planLegs = new[]
+            {
+                ResolvePlanLeg(animator, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg,
+                    HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes),
+                ResolvePlanLeg(animator, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg,
+                    HumanBodyBones.RightFoot, HumanBodyBones.RightToes),
+            };
+            return _planHips != null && _planLegs[0] != null && _planLegs[1] != null;
+        }
+
+        private static PlanLeg ResolvePlanLeg(Animator animator, HumanBodyBones upper, HumanBodyBones lower,
+            HumanBodyBones foot, HumanBodyBones toes)
+        {
+            var leg = new PlanLeg
+            {
+                Upper = animator.GetBoneTransform(upper), Lower = animator.GetBoneTransform(lower),
+                Foot = animator.GetBoneTransform(foot), Toes = animator.GetBoneTransform(toes),
+            };
+            bool isComplete = leg.Upper != null && leg.Lower != null && leg.Foot != null && leg.Toes != null;
+            return isComplete ? leg : null;
+        }
+
+        // 한 프레임이라도 자세 평가나 밑창 측정에 실패하면 null을 돌려 기존 접지 경로로 남김.
+        private ClipFootSolveInput RecordClipFootInput(Animator animator, HumanoidFootSoleSampler[] soles)
+        {
+            int count = LastFrameIndex + 1;
+            var input = new ClipFootSolveInput
+            {
+                UpperLegs = new[] { new Vector3[count], new Vector3[count] },
+                Ankles = new[] { new Vector3[count], new Vector3[count] },
+                Toes = new[] { new Vector3[count], new Vector3[count] },
+                SoleHeights = new[] { new float[count], new float[count] },
+                LegLengths = new float[2],
+                FrameRate = ClipFrameRate,
+                BodyScale = animator.humanScale,
+            };
+            SkinnedMeshRenderer[] renderers = animator.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            // 지면 탐색이 캐릭터 본 이동을 따라가도록 물리 변환을 한 번 맞춤(지면은 정지해 있음).
+            Physics.SyncTransforms();
+            for (int frame = 0; frame < count; frame++)
+            {
+                CurrentTimeSeconds = HumanoidMotionFrameCalculator.CalculateTimeSeconds(
+                    frame, ClipLengthSeconds, ClipFrameRate);
+                if (!EvaluateCurrentPoseWithCorrection(applyFootStabilization: false))
+                    return null;
+                for (int side = 0; side < 2; side++)
+                {
+                    PlanLeg leg = _planLegs[side];
+                    // 밑창 점은 첫 프레임의 보정 전 자세에서 골라 클립 내내 같은 정점을 씀.
+                    if (frame == 0 && !HumanoidFootSoleSampler.TryCreate(leg.Foot, leg.Toes, renderers, Vector3.up, out soles[side]))
+                        return null;
+                    if (!TryMeasureSoleHeight(soles[side], out input.SoleHeights[side][frame]))
+                        return null;
+                    input.UpperLegs[side][frame] = leg.Upper.position;
+                    input.Ankles[side][frame] = leg.Foot.position;
+                    input.Toes[side][frame] = leg.Toes.position;
+                    if (frame == 0)
+                        input.LegLengths[side] = Vector3.Distance(leg.Upper.position, leg.Lower.position) +
+                            Vector3.Distance(leg.Lower.position, leg.Foot.position);
+                }
+            }
+            return input;
+        }
+
+        // 가장 낮은 밑창 점이 그 아래 지면에서 떨어진 높이(m). 음수면 관통.
+        private bool TryMeasureSoleHeight(HumanoidFootSoleSampler sole, out float height)
+        {
+            // 지면 탐색 거리 밖까지 든 발은 접지도 관통도 아니므로 공중 높이로 기록함.
+            height = AirborneSoleHeightMeters;
+            if (!sole.TrySample() || !sole.TrySelectContact(false, Vector3.up, out _, out Vector3 rear) ||
+                !sole.TrySelectContact(true, Vector3.up, out _, out Vector3 front))
+                return false;
+            Vector3 lowest = rear.y <= front.y ? rear : front;
+            if (_groundResponse.TryFindGround(lowest, out RaycastHit ground))
+                height = Vector3.Dot(lowest - ground.point, ground.normal);
+            return true;
+        }
+
+        // 보정 전 자세의 발목에 계획된 이동량을 더한 곳으로 다리를 풀고, 발 회전은 원본 그대로 둠.
+        private void ApplyClipFootPlan(Vector3 leftBendNormal, Vector3 rightBendNormal)
+        {
+            float frame = CurrentTimeSeconds * ClipFrameRate;
+            int last = _clipFootPlan.PelvisDrop.Length - 1;
+            int before = Mathf.Clamp(Mathf.FloorToInt(frame), 0, last), after = Mathf.Min(before + 1, last);
+            float blend = Mathf.Clamp01(frame - before);
+            // 골반을 내리기 전의 발목 위치가 목표의 기준임.
+            Vector3 leftTarget = _planLegs[0].Foot.position + Vector3.Lerp(
+                _clipFootPlan.FootOffsets[0][before], _clipFootPlan.FootOffsets[0][after], blend);
+            Vector3 rightTarget = _planLegs[1].Foot.position + Vector3.Lerp(
+                _clipFootPlan.FootOffsets[1][before], _clipFootPlan.FootOffsets[1][after], blend);
+            _planHips.position += Vector3.down *
+                Mathf.Lerp(_clipFootPlan.PelvisDrop[before], _clipFootPlan.PelvisDrop[after], blend);
+            MovePlanFoot(_planLegs[0], leftTarget, leftBendNormal);
+            MovePlanFoot(_planLegs[1], rightTarget, rightBendNormal);
+            LastGroundingStatus = HumanoidFootGroundingStatus.Applied;
+            LastGroundingGate.evaluation_stage = "clip_foot_plan";
+        }
+
+        private void MovePlanFoot(PlanLeg leg, Vector3 target, Vector3 capturedBendNormal)
+        {
+            Vector3 upper = leg.Lower.position - leg.Upper.position, lower = leg.Foot.position - leg.Lower.position;
+            Vector3 bendNormal = Vector3.Cross(upper, lower);
+            bool isPoseNormalStable = bendNormal.magnitude >= upper.magnitude * lower.magnitude * MinimumStablePlanBendSine;
+            // 거의 펴진 다리는 원본 평가 직후 잡아 둔 굽힘 방향을, 그것도 없으면 캐릭터 오른쪽 축을 씀.
+            if (!isPoseNormalStable)
+                bendNormal = capturedBendNormal.sqrMagnitude > 0.00000001f ? capturedBendNormal : _planRoot.right;
+            Quaternion footRotation = leg.Foot.rotation;
+            IKSolverTrigonometric.Solve(leg.Upper, leg.Lower, leg.Foot, target, bendNormal, 1f);
+            leg.Foot.rotation = footRotation;
+        }
+
+        // 표면 보정 캐시가 다른 하체 자세의 결과를 재사용하지 않도록 계획 내용을 키에 넣음.
+        internal string GetClipFootPlanCacheIdentity() =>
+            IsClipFootPlanActive ? _clipFootPlanCacheIdentity : string.Empty;
+
+        private static string HashClipFootPlan(ClipFootPlan plan)
+        {
+            using var stream = new MemoryStream();
+            using var writer = new BinaryWriter(stream);
+            foreach (float drop in plan.PelvisDrop) writer.Write(drop);
+            foreach (Vector3[] offsets in plan.FootOffsets)
+                foreach (Vector3 offset in offsets)
+                {
+                    writer.Write(offset.x);
+                    writer.Write(offset.y);
+                    writer.Write(offset.z);
+                }
+            writer.Flush();
+            stream.Position = 0;
+            using var hash = SHA256.Create();
+            return "\nclip-foot-plan:" + BitConverter.ToString(hash.ComputeHash(stream));
+        }
+
+        private void ClearClipFootPlan()
+        {
+            _clipFootPlan = null;
+            _clipFootPlanCacheIdentity = string.Empty;
+            _planLegs = null;
+            _planRoot = _planHips = null;
+        }
+    }
+}

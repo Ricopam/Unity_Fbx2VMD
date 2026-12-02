@@ -107,7 +107,7 @@ namespace Fbx2Vmd.FBXImporter
             bool isApplied = TryApplyFootContactStabilizationCore(
                 leftBendNormal, rightBendNormal);
             // 발 계층 최종 출력의 단발 순간이동을 확산 — 모든 경로 반환부를 감쌈.
-            if (_useFootStepDiffusion)
+            if (_useFootStepDiffusion && !IsClipFootPlanActive)
                 using (PerfScope.Measure("PlaybackController.FootStabilization.StepDiffusion"))
                     _footStepDiffuser.TryApply(CurrentTimeSeconds, ClipFrameRate,
                         _isGroundResponseEnabled ? _groundResponse : null, _footGrounding);
@@ -130,6 +130,12 @@ namespace Fbx2Vmd.FBXImporter
             Vector3 rightBendNormal)
         {
             ResetGroundingGateStatus();
+            // 클립 전체 발 계획이 준비됐으면 프레임 단위 접지 보정(게이트·고정·목표 구동) 대신 계획만 적용함.
+            if (IsClipFootPlanActive)
+            {
+                ApplyClipFootPlan(leftBendNormal, rightBendNormal);
+                return true;
+            }
             bool goalDriverActive = IsIkGoalFootDriveActive;
             if (goalDriverActive) _footGoalDriver.CaptureValidatedSupport(false, false);
             // 주장 여부는 weight 갱신 전 상태로 판정해 gate가 stabilizer 이전 자세를

@@ -94,6 +94,7 @@ namespace Fbx2Vmd.FBXImporter
             ClearSleeveFlapPushout();
             ClearPelvisLoweringEnvelope();
             ClearSupportCurves();
+            ClearClipFootPlan();
         }
     }
 }
