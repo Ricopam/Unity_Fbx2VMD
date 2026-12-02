@@ -36,6 +36,9 @@ namespace Fbx2Vmd.FBXImporter
         private readonly FBXVmdPipeline _pipeline;
         private readonly Queue<string> _clips;
         private readonly int _frameLimit;
+        // 표면(Native 스키닝) 보정은 메시만 바꾸고 본 회전·위치는 그대로라, 끄면 이 검사 지표는 같고 표면 보정 실패 클립도 측정할 수 있음.
+        private readonly bool _useSurfaceCorrection;
+        private readonly bool _initialSurfaceCorrection;
         private readonly MotionQualityReportWriter _report;
         private readonly Stopwatch _clipWatch = new Stopwatch();
         private readonly List<MotionQualityPose> _pre = new List<MotionQualityPose>();
@@ -50,24 +53,37 @@ namespace Fbx2Vmd.FBXImporter
         private int _lastFrame;
         private double _preparationSeconds;
 
-        private MotionQualityCheckRunner(FBXVmdPipeline pipeline, IEnumerable<string> clips, int frameLimit, string directory)
+        private MotionQualityCheckRunner(FBXVmdPipeline pipeline, IEnumerable<string> clips, int frameLimit,
+            bool useSurfaceCorrection, string directory)
         {
             _pipeline = pipeline;
             _clips = new Queue<string>(clips);
             _frameLimit = frameLimit;
-            _report = new MotionQualityReportWriter(directory);
+            _useSurfaceCorrection = useSurfaceCorrection;
+            _initialSurfaceCorrection = pipeline.IsNativeSkinningCorrectionEnabled;
+            _report = new MotionQualityReportWriter(directory, useSurfaceCorrection);
         }
 
         internal static bool IsRunning => _active != null;
 
         [MenuItem("Tools/FBXImporter/보정 품질 일괄 검사")]
-        private static void RunDefault()
+        private static void RunDefault() => RunFromMenu(true);
+
+        [MenuItem("Tools/FBXImporter/보정 품질 일괄 검사 (표면 보정 끔)")]
+        private static void RunWithoutSurfaceCorrection() => RunFromMenu(false);
+
+        private static void RunFromMenu(bool useSurfaceCorrection)
         {
-            if (!TryStart(DefaultClips, 0, out string message)) EditorUtility.DisplayDialog("보정 품질 일괄 검사", message, "확인");
+            if (!TryStart(DefaultClips, 0, out string message, useSurfaceCorrection))
+                EditorUtility.DisplayDialog("보정 품질 일괄 검사", message, "확인");
         }
 
-        /// <summary>frameLimit 0이면 클립 전체, 양수면 앞에서 그 프레임 수만 검사(시간 실측용).</summary>
-        internal static bool TryStart(IReadOnlyList<string> clips, int frameLimit, out string message)
+        /// <summary>
+        /// frameLimit 0이면 클립 전체, 양수면 앞에서 그 프레임 수만 검사(시간 실측용).
+        /// useSurfaceCorrection false면 표면 보정을 끄고 검사한 뒤 끝나면 원래 설정으로 되돌림.
+        /// </summary>
+        internal static bool TryStart(IReadOnlyList<string> clips, int frameLimit, out string message,
+            bool useSurfaceCorrection = true)
         {
             FBXVmdPipeline pipeline = UnityEngine.Object.FindFirstObjectByType<FBXVmdPipeline>();
             message = StartBlocker(pipeline, clips);
@@ -75,7 +91,7 @@ namespace Fbx2Vmd.FBXImporter
             string root = Directory.GetParent(Application.dataPath)?.FullName ?? Application.dataPath;
             string directory = Path.Combine(root, "Docs", "Workflow", "Local", "evidence", "quality-check",
                 DateTime.Now.ToString("yyyy-MM-dd_HHmmss") + "_motion-quality-check");
-            _active = new MotionQualityCheckRunner(pipeline, clips, frameLimit, directory);
+            _active = new MotionQualityCheckRunner(pipeline, clips, frameLimit, useSurfaceCorrection, directory);
             EditorApplication.update += _active.Poll;
             message = directory;
             Debug.Log($"보정 품질 일괄 검사 시작: {clips.Count}개 클립 → {directory}");
@@ -156,10 +172,20 @@ namespace Fbx2Vmd.FBXImporter
         private void WaitImport()
         {
             if (!_isImportCompleted || _pipeline.IsProcessing || !_pipeline.HasPreparedImportedMotion ||
-                _pipeline.SessionState != FBXVmdPipeline.FBXSessionState.Ready) return;
+                !IsWaitingForPlay(_pipeline.SessionState)) return;
+            // 앞 클립보다 짧으면 재생 막대가 범위를 줄이며 끝 프레임 일시정지로 바뀌므로 처음으로 되돌림.
+            if (_pipeline.SessionState == FBXVmdPipeline.FBXSessionState.PreviewPaused &&
+                !_pipeline.TrySeekImportedMotionFrame(0))
+                throw new InvalidOperationException("첫 프레임으로 되돌리지 못했습니다.");
+            if (_pipeline.IsNativeSkinningCorrectionEnabled != _useSurfaceCorrection &&
+                !_pipeline.TrySetNativeSkinningCorrectionEnabled(_useSurfaceCorrection))
+                throw new InvalidOperationException("표면 보정 설정을 바꾸지 못했습니다.");
             if (!_pipeline.TryPlayImportedMotion()) throw new InvalidOperationException("재생 시작 실패: " + _pipeline.LastSessionMessage);
             _phase = Phase.Preparing;
         }
+
+        private static bool IsWaitingForPlay(FBXVmdPipeline.FBXSessionState state) =>
+            state == FBXVmdPipeline.FBXSessionState.Ready || state == FBXVmdPipeline.FBXSessionState.PreviewPaused;
 
         private void WaitPreparation()
         {
@@ -227,6 +253,11 @@ namespace Fbx2Vmd.FBXImporter
         {
             EditorApplication.update -= Poll;
             EndClip();
+            if (EditorApplication.isPlaying && _pipeline != null &&
+                _pipeline.IsNativeSkinningCorrectionEnabled != _initialSurfaceCorrection &&
+                !_pipeline.TrySetNativeSkinningCorrectionEnabled(_initialSurfaceCorrection))
+                Debug.LogWarning($"검사 후 표면 보정을 원래 설정({(_initialSurfaceCorrection ? "켬" : "끔")})으로 되돌리지 못했습니다. " +
+                    "FBX를 다시 불러온 뒤 설정에서 직접 바꿔 주세요.");
             _active = null;
             Debug.Log(message);
         }

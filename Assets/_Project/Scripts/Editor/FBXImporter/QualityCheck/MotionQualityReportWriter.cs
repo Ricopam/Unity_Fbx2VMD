@@ -16,10 +16,12 @@ namespace Fbx2Vmd.FBXImporter
         private readonly string _directory;
         private readonly List<string> _summaryRows = new List<string>();
         private readonly List<string> _clipLines = new List<string>();
+        private readonly bool _useSurfaceCorrection;
 
-        internal MotionQualityReportWriter(string directory)
+        internal MotionQualityReportWriter(string directory, bool useSurfaceCorrection = true)
         {
             _directory = directory;
+            _useSurfaceCorrection = useSurfaceCorrection;
             Directory.CreateDirectory(directory);
         }
 
@@ -68,6 +70,9 @@ namespace Fbx2Vmd.FBXImporter
                 "# 보정 품질 일괄 검사",
                 "",
                 "- 도구: Tools/FBXImporter/보정 품질 일괄 검사 (`MotionQualityCheckRunner`)",
+                _useSurfaceCorrection
+                    ? "- 표면 보정: 켬(제품 기본)"
+                    : "- 표면 보정: 끔(메시만 바꾸고 본에는 쓰지 않음 — 2026-12-02 satisfaction_2 켬/끔 본 지표 일치). 준비 시간은 켬 결과와 비교하지 않음.",
                 "- 보정 전 = 접지·접촉 보정 직전 자세(원본 정리·팔 방향 참조는 이미 적용됨), 보정 후 = 제품 최종 자세.",
                 $"- 항상 문제: RotationFlip(프레임당 {MotionQualityAnalyzer.FlipDegrees}도 초과), MuscleOutOfRange(몸통·팔다리·머리 근육 절대값 {MotionQualityAnalyzer.MuscleLimit} 초과, 손가락 제외). 시작 {MotionQualityAnalyzer.StartSettleFrames}프레임 제외.",
                 $"- 악화만 문제: AddedAcceleration(+{MotionQualityAnalyzer.AddedAccelerationDegrees}도), AnkleJump(+{MotionQualityAnalyzer.AnkleJumpAddedMillimeters}mm), FootSlide(접지 중 +{MotionQualityAnalyzer.FootSlideAddedMillimeters}mm).",
