@@ -92,7 +92,9 @@ namespace Fbx2Vmd.FBXImporter
             _isPreparingHandPushout = true;
             try
             {
-                for (int frame = 0; !recording.IsRecorded && frame <= LastFrameIndex; frame++)
+                // 기록 여부는 순회 전에 한 번만 판단함. 순회 중 첫 기록이 조건을 바꿔 한 프레임만 재고 멈추면 안 됨.
+                bool needsOwnPass = !recording.IsRecorded;
+                for (int frame = 0; needsOwnPass && frame <= LastFrameIndex; frame++)
                     if (SeekFrame(frame)) RecordContactFrame(recording, frame);
                 if (recording.Hands != null)
                 {
