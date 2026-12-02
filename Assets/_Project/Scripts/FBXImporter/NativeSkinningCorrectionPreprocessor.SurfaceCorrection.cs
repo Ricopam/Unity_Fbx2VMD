@@ -158,10 +158,17 @@ namespace Fbx2Vmd.FBXImporter
             return detail;
         }
 
-        // 수집 모드 완료 시 누적된 실패 목록을 로그 파일로 남긴다.
+        // 건너뛴 프레임은 앞 몇 건을 경고로 남기고, 진단 수집 모드에서만 전체 목록을 파일로 남긴다.
         private void WriteCollectedFailures()
         {
             if (_collectedFailures.Count == 0)
+            {
+                return;
+            }
+            Debug.LogWarning(
+                $"[NativePrep] 품질 기준을 넘지 못한 {_collectedFailures.Count}건은 해당 프레임만 표면 보정 없이 표시합니다. " +
+                string.Join(" / ", _collectedFailures.Take(SkippedFrameLogLimit)));
+            if (!_collectModeEnabled)
             {
                 return;
             }

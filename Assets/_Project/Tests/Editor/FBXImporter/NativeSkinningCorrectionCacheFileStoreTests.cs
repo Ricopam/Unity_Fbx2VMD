@@ -57,6 +57,8 @@ namespace Tests.Editor.FBXImporter
             Assert.That(
                 ReadField<int>(loaded, "CorrectionEntryCount"),
                 Is.EqualTo(ReadField<int>(document, "CorrectionEntryCount")));
+            Assert.That(ReadField<int>(loaded, "SkippedFrameCount"), Is.EqualTo(1),
+                "캐시 재사용 때도 건너뛴 프레임 경고를 남기려면 건너뜀 수가 보존돼야 합니다.");
 
             Array loadedRenderers = ReadField<Array>(loaded, "Renderers");
             Array originalRenderers = ReadField<Array>(document, "Renderers");
@@ -371,6 +373,7 @@ namespace Tests.Editor.FBXImporter
             WriteField(document, "CorrectedFrameCount", 2);
             WriteField(document, "FallbackFrameCount", 0);
             WriteField(document, "CorrectionEntryCount", 3);
+            WriteField(document, "SkippedFrameCount", 1);
             WriteField(document, "Renderers", renderers);
             return document;
         }

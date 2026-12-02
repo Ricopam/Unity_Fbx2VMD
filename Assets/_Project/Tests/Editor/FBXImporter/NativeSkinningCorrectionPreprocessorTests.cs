@@ -314,6 +314,56 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_FrameFailingQuality_When_Processing_Then_SkipsOnlyThatFrameAndCompletes()
+        {
+            // 한 프레임이 품질 기준을 못 넘어도 클립 전체를 막지 않고 그 프레임만 보정 없이 넘김.
+            GameObject target = InstantiateTarget();
+            var bakedMesh = new Mesh();
+
+            try
+            {
+                object selection = FindFixtureSelection(RequireHumanoidAnimator(target));
+                SkinnedMeshRenderer renderer = ReadProperty<SkinnedMeshRenderer>(selection, "Renderer");
+                Array contracts = CreateContractArray(BuildSurfaceContract(selection));
+                NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
+                Vector3[] restVertices = bakedMesh.vertices;
+                // 정점을 고정 난수로 크게 흔들어 날카로운 접힘을 대량으로 만들어 보정이 기준을 넘지 못하게 함.
+                var random = new System.Random(7);
+                Vector3[] foldedVertices = restVertices.Select(vertex => vertex + new Vector3(
+                    (float)random.NextDouble() - 0.5f, (float)random.NextDouble() - 0.5f,
+                    (float)random.NextDouble() - 0.5f) * 0.2f).ToArray();
+                Func<int, SkinnedMeshRenderer, Vector3[]> frameReader =
+                    (frameIndex, _) => (frameIndex == 1 ? foldedVertices : restVertices).ToArray();
+                object session = CreateSession(2, contracts, frameReader);
+
+                Assert.That((bool)Invoke(session, "TryProcessNextFrame"), Is.True);
+                Assert.That((bool)Invoke(session, "TryProcessNextFrame"), Is.True,
+                    ReadProperty<string>(session, "FailureMessage"));
+
+                Assert.That(ReadProperty<bool>(session, "IsComplete"), Is.True);
+                object result = ReadProperty<object>(session, "Result");
+                Assert.That(ReadProperty<int>(result, "FrameCount"), Is.EqualTo(2));
+                Assert.That(ReadProperty<int>(result, "CollectedFailureCount"), Is.EqualTo(1));
+                var reasons = (System.Collections.Generic.List<string>)session.GetType()
+                    .GetField("_collectedFailures", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(session);
+                Assert.That(reasons.Single(), Does.Contain("frame 1").And.Contain("품질"),
+                    "본 자세 오류가 아니라 품질 기준 실패로 건너뛰어야 합니다.");
+                foreach (object correction in ReadProperty<Array>(result, "RendererCorrections"))
+                {
+                    var cache = ReadProperty<NativeSkinningCorrectionCache>(correction, "Cache");
+                    Vector3[] skipped = foldedVertices.ToArray();
+                    Assert.That(cache.TryApply(1, skipped, out int applied), Is.True);
+                    Assert.That(applied, Is.Zero, "건너뛴 프레임은 보정 없이 표시해야 합니다.");
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(bakedMesh);
+                UnityEngine.Object.DestroyImmediate(target);
+            }
+        }
+
+        [Test]
         public void Given_ActiveSession_When_Canceling_Then_DoesNotExposeResult()
         {
             GameObject target = InstantiateTarget();

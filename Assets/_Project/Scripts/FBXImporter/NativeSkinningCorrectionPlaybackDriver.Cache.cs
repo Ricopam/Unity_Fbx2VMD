@@ -32,7 +32,8 @@ namespace Fbx2Vmd.FBXImporter
                 document.CorrectedFrameCount,
                 document.FallbackFrameCount,
                 document.CorrectionEntryCount,
-                corrections);
+                corrections,
+                document.SkippedFrameCount);
             _resultFromCache = true;
             Debug.Log(
                 $"[NativePrepCache] 캐시 히트 — 렌더러 {corrections.Length}개, " + $"보정 프레임 {document.CorrectedFrameCount}개를 복원했습니다.", this);
@@ -210,19 +211,19 @@ namespace Fbx2Vmd.FBXImporter
                 bound.Add(new NativeSkinningRendererCorrection( renderer, new NativeSkinningCorrectionCache( entry.VertexCount, frames))); }
             return true; }
 
-        // 계산 결과를 캐시 파일로 기록 — 부분 결과·수집 모드·캐시 재사용분은 제외.
+        // 계산 결과를 캐시 파일로 기록 — 수집 모드·캐시 재사용분은 제외. 건너뛴 프레임은 캐시에도 보정 없음으로 남음.
         private void TrySaveResultToCache(
             NativeSkinningCorrectionPreprocessResult result)
         {
             try
             {
-                if (_resultFromCache || result == null || result.CollectedFailureCount > 0 || NativeSkinningCorrectionPreprocessor .IsFailureCollectionRequested() || !ComputeCacheKey()) {
+                if (_resultFromCache || result == null || NativeSkinningCorrectionPreprocessor .IsFailureCollectionRequested() || !ComputeCacheKey()) {
                     return;
                 }
                 var document = new NativeSkinningCorrectionCacheDocument
                 {
                     FrameCount = result.FrameCount, CorrectedFrameCount = result.CorrectedFrameCount, FallbackFrameCount = result.FallbackFrameCount,
-                    CorrectionEntryCount = result.CorrectionEntryCount, Renderers = result.RendererCorrections .Select(BuildRendererEntry) .ToArray()
+                    CorrectionEntryCount = result.CorrectionEntryCount, SkippedFrameCount = result.CollectedFailureCount, Renderers = result.RendererCorrections .Select(BuildRendererEntry) .ToArray()
                 };
                 string path = NativeSkinningCorrectionCacheFileStore .GetCachePath(_cacheKeyHash);
                 if (NativeSkinningCorrectionCacheFileStore.TrySave( path, _cacheKeyHash, document, out string errorMessage))

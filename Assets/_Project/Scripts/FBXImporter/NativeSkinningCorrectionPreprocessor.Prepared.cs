@@ -127,14 +127,14 @@ namespace Fbx2Vmd.FBXImporter
                 {
                     outcome.FatalMessage = fatalMessage;
                     return outcome; }
-                if (!TryCalculateRendererFrameCore( frameIndex, baselineVertices, CreateBoneTransformsProvider(skinningMatrices), work, out NativeSkinningCorrectionFrame frame, out bool usedFallback, out string errorMessage))
+                if (!TryCalculateRendererFrameCore( frameIndex, baselineVertices, CreateBoneTransformsProvider(skinningMatrices), work, out NativeSkinningCorrectionFrame frame, out bool usedFallback, out string errorMessage, out string skippedReason))
                 {
-                    if (_collectModeEnabled)
-                    {
-                        outcome.WorkFailures.Add( $"renderer={work.RendererName} {errorMessage}");
-                        continue; }
                     outcome.FatalMessage = errorMessage;
                     return outcome; }
+                if (skippedReason != null)
+                {
+                    outcome.WorkFailures.Add( $"renderer={work.RendererName} {skippedReason}");
+                    continue; }
                 outcome.UsedFallback |= usedFallback;
                 if (frame != null)
                 {

@@ -91,16 +91,15 @@ namespace Fbx2Vmd.FBXImporter
                         work,
                         out NativeSkinningCorrectionFrame frame,
                         out bool rendererUsedFallback,
-                        out string errorMessage))
+                        out string errorMessage,
+                        out string skippedReason))
                 {
-                    // 수집 모드에서는 실패 프레임을 기록하고 보정 없이 계속 진행한다.
-                    if (_collectModeEnabled)
-                    {
-                        _collectedFailures.Add(
-                            $"renderer={work.RendererName} {errorMessage}");
-                        continue; }
                     Fail(errorMessage);
                     return false; }
+                if (skippedReason != null)
+                {
+                    _collectedFailures.Add($"renderer={work.RendererName} {skippedReason}");
+                    continue; }
                 usedFallback |= rendererUsedFallback;
                 if (frame == null)
                 {
@@ -115,7 +114,7 @@ namespace Fbx2Vmd.FBXImporter
     /// </summary>
     internal static class NativeSkinningCorrectionPreprocessor
     {
-        // 진단용: 플래그 파일이 있으면 세션을 실패 수집 모드로 생성해야 함을 나타낸다.
+        // 진단용: 플래그 파일이 있으면 건너뛴 프레임 목록을 파일로 남기고 캐시를 쓰지 않는다.
         internal static bool IsFailureCollectionRequested()
         {
             return File.Exists(Path.Combine(
@@ -124,7 +123,7 @@ namespace Fbx2Vmd.FBXImporter
                 "native-prep-collect.flag"));
         }
 
-        // 진단용: 첫 실패에서 멈추지 않고 실패 프레임 전체를 수집하는 세션.
+        // 진단용: 건너뛴 프레임 목록을 파일로 남기는 세션.
         internal static bool TryCreateFailureCollectingSession(
             int frameCount,
             NativeSkinningSurfaceContract[] contracts,

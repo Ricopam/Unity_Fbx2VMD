@@ -16,6 +16,8 @@ namespace Fbx2Vmd.FBXImporter
         internal int CorrectedFrameCount;
         internal int FallbackFrameCount;
         internal int CorrectionEntryCount;
+        // 품질 기준을 못 넘어 보정 없이 넘긴 프레임 수 — 캐시 재사용 때도 경고를 남기기 위해 보관함.
+        internal int SkippedFrameCount;
         internal NativeSkinningCorrectionCacheRendererEntry[] Renderers;
     }
 
@@ -43,7 +45,8 @@ namespace Fbx2Vmd.FBXImporter
     {
         private static readonly byte[] Magic =
             { (byte)'N', (byte)'S', (byte)'C', (byte)'C' };
-        private const int FormatVersion = 1;
+        // 2: 건너뛴 프레임 수 추가. 이전 형식 파일은 미스로 처리돼 재계산함.
+        private const int FormatVersion = 2;
         internal const int KeyHashLength = 16;
 
         internal static string GetCacheDirectory()
@@ -291,6 +294,7 @@ namespace Fbx2Vmd.FBXImporter
                 writer.Write(document.CorrectedFrameCount);
                 writer.Write(document.FallbackFrameCount);
                 writer.Write(document.CorrectionEntryCount);
+                writer.Write(document.SkippedFrameCount);
                 writer.Write(document.Renderers.Length);
                 foreach (NativeSkinningCorrectionCacheRendererEntry entry in document.Renderers) {
                     writer.Write(entry.RendererPath ?? string.Empty);
@@ -321,7 +325,8 @@ namespace Fbx2Vmd.FBXImporter
                     FrameCount = reader.ReadInt32(),
                     CorrectedFrameCount = reader.ReadInt32(),
                     FallbackFrameCount = reader.ReadInt32(),
-                    CorrectionEntryCount = reader.ReadInt32()
+                    CorrectionEntryCount = reader.ReadInt32(),
+                    SkippedFrameCount = reader.ReadInt32()
                 };
                 int rendererCount = reader.ReadInt32();
                 if (rendererCount < 0 ||

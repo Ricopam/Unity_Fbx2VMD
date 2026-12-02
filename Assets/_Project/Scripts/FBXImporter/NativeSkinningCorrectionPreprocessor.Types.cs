@@ -52,7 +52,7 @@ namespace Fbx2Vmd.FBXImporter
         internal NativeSkinningRendererCorrection[] RendererCorrections { get; }
 
         /// <summary>
-        /// 수집 모드에서 보정 없이 건너뛴 실패 수입니다. 0보다 크면 결과는 부분 보정입니다.
+        /// 품질 기준을 못 넘어 보정 없이 건너뛴 렌더러 프레임 수입니다. 0보다 크면 결과는 부분 보정입니다.
         /// </summary>
         internal int CollectedFailureCount { get; }
     }

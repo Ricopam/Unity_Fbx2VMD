@@ -304,7 +304,7 @@ namespace Fbx2Vmd.FBXImporter
             Result = result;
             if (result != null && result.CollectedFailureCount > 0)
             {
-                Debug.LogWarning( "[NativePrepDump] 수집 모드 결과가 부분 보정입니다. " + $"건너뛴 실패 {result.CollectedFailureCount}건 — " + "native-prep-failures-*.log를 확인하세요.", this);
+                Debug.LogWarning( $"[NativePrep] 표면 보정 일부 프레임 건너뜀: {result.CollectedFailureCount}건(해당 프레임은 보정 없이 표시).", this);
             }
             try
             {

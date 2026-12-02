@@ -10,8 +10,9 @@ namespace Fbx2Vmd.FBXImporter
         private int _fallbackFrameCount;
 
         private int _correctionEntryCount;
-        // 진단용: 수집 모드에서 실패한 프레임의 오류 메시지 누적.
+        // 품질 기준을 못 넘어 보정 없이 넘긴 프레임의 사유 누적.
         private readonly List<string> _collectedFailures = new List<string>();
+        private const int SkippedFrameLogLimit = 3;
 
         private readonly bool _collectModeEnabled;
         // 병렬 솔버 커밋과 취소/실패가 겹칠 때 상태 쓰기를 직렬화한다.

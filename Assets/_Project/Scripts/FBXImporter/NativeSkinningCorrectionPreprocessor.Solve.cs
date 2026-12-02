@@ -54,10 +54,12 @@ namespace Fbx2Vmd.FBXImporter
             RendererWork work,
             out NativeSkinningCorrectionFrame frame,
             out bool usedFallback,
-            out string errorMessage)
+            out string errorMessage,
+            out string skippedReason)
         {
             frame = null;
             usedFallback = false;
+            skippedReason = null;
             errorMessage = string.Empty;
             if (work.Renderer == null ||
                 work.Renderer.sharedMesh == null ||
@@ -76,15 +78,18 @@ namespace Fbx2Vmd.FBXImporter
                 work,
                 out frame,
                 out usedFallback,
-                out errorMessage); }
+                out errorMessage,
+                out skippedReason); }
 
         // 프레임 독립 계산부. Unity API에 접근하지 않아 워커 스레드에서도 실행 가능하다.
         // 입력은 렌더러 로컬(스케일 제외)이고, 솔버는 미터 공간에서 풀며, 보정량은 로컬로 되돌려 저장한다.
-        private bool TryCalculateRendererFrameCore( int frameIndex, Vector3[] localBaselineVertices, Func<NativeSkinningDualQuaternionTransform[]> localBoneTransformsProvider, RendererWork work, out NativeSkinningCorrectionFrame frame, out bool usedFallback, out string errorMessage)
+        // 구조 오류(정점 수·비정상 값)는 false, 품질 기준만 못 넘은 프레임은 true + skippedReason으로 보정 없이 넘김.
+        private bool TryCalculateRendererFrameCore( int frameIndex, Vector3[] localBaselineVertices, Func<NativeSkinningDualQuaternionTransform[]> localBoneTransformsProvider, RendererWork work, out NativeSkinningCorrectionFrame frame, out bool usedFallback, out string errorMessage, out string skippedReason)
         {
             frame = null;
             usedFallback = false;
             errorMessage = string.Empty;
+            skippedReason = null;
             float metersPerLocalUnit = work.MetersPerLocalUnit;
             Vector3[] baselineVertices = NativeSkinningMeterSpace.ToMeters( localBaselineVertices, metersPerLocalUnit);
             Func<NativeSkinningDualQuaternionTransform[]> boneTransformsProvider = localBoneTransformsProvider == null
@@ -99,16 +104,25 @@ namespace Fbx2Vmd.FBXImporter
                 return false; }
             var deltaByVertex = new Dictionary<int, Vector3>();
             var surfaceDeltaByVertex = new Dictionary<int, Vector3>();
-            if (!TryCalculateSurfaceCorrections( frameIndex, baselineVertices, work, boneTransformsProvider, out NativeSkinningSurfaceCorrectionResult[] surfaceCorrections, out bool surfaceUsedFallback, out NativeSkinningDualQuaternionTransform[] boneTransforms, out errorMessage))
+            // 원본 모션 뒤집힘 등으로 한 프레임이 기준을 못 넘어도 클립 전체 재생을 막지 않고 그 프레임만 보정 없이 표시함.
+            if (!TryCalculateSurfaceCorrections( frameIndex, baselineVertices, work, boneTransformsProvider, out NativeSkinningSurfaceCorrectionResult[] surfaceCorrections, out bool surfaceUsedFallback, out NativeSkinningDualQuaternionTransform[] boneTransforms, out skippedReason))
             {
-                return false; }
+                return true; }
+            if (!AccumulateContractCorrections(frameIndex, baselineVertices, work, surfaceCorrections, boneTransformsProvider, ref boneTransforms, deltaByVertex, surfaceDeltaByVertex, out string accumulateMessage))
+            {
+                // 본 자세를 못 얻은 경우는 입력 오류라 건너뛰지 않고 실패시킴.
+                if (boneTransforms == null)
+                {
+                    errorMessage = accumulateMessage;
+                    return false; }
+                skippedReason = accumulateMessage;
+                return true; }
+            if (!TryValidateCombinedQuality(frameIndex, baselineVertices, ref deltaByVertex, surfaceDeltaByVertex, work.Contracts, ref usedFallback, out skippedReason))
+            {
+                usedFallback = false;
+                return true; }
+            skippedReason = null;
             usedFallback |= surfaceUsedFallback;
-            if (!AccumulateContractCorrections(frameIndex, baselineVertices, work, surfaceCorrections, boneTransformsProvider, ref boneTransforms, deltaByVertex, surfaceDeltaByVertex, out errorMessage))
-            {
-                return false; }
-            if (!TryValidateCombinedQuality(frameIndex, baselineVertices, ref deltaByVertex, surfaceDeltaByVertex, work.Contracts, ref usedFallback, out errorMessage))
-            {
-                return false; }
             frame = BuildCorrectionFrame(frameIndex, deltaByVertex, metersPerLocalUnit);
             return true; }
 
