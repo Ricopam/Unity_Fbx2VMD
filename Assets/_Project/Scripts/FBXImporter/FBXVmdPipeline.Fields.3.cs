@@ -365,8 +365,8 @@ namespace Fbx2Vmd.FBXImporter
             _humanoidMotionPlaybackController?.ClipName ?? string.Empty;
         public int ImportedMotionPoseCorrectionFrameCount =>
             _poseCorrectionDocument?.FrameCount ?? 0;
-        // 다음 FBX 준비부터 발 접지를 클립 전체 풀이로 처리함. 기본은 끔(기존 접지 경로)이며 켬/끔 비교와 롤백에 씀.
-        internal bool UseClipFootPlan { get; set; }
+        // 다음 FBX 준비부터 발 접지를 클립 전체 풀이로 처리함. 기본은 켬이며, 끄면 기존 접지 경로로 돌아가 비교와 롤백에 씀.
+        internal bool UseClipFootPlan { get; set; } = true;
         internal bool IsImportedMotionClipFootPlanActive =>
             _humanoidMotionPlaybackController?.IsClipFootPlanActive ?? false;
         // evidence 캡처처럼 준비된 재생 세션에 goal IK 실험 경로를 켤 때 사용한다.

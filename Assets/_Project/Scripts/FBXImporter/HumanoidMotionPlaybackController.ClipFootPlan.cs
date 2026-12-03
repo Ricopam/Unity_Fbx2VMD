@@ -17,6 +17,8 @@ namespace Fbx2Vmd.FBXImporter
         {
             internal Transform Upper, Lower, Foot, Toes;
             internal float Length;
+            // 허벅지 로컬 공간의 해부학 기준 굽힘 법선. 구하지 못하면 0이며 자세에서 구한 방향만 씀.
+            internal Vector3 BendReference;
         }
 
         private ClipFootPlan _clipFootPlan;
@@ -83,7 +85,16 @@ namespace Fbx2Vmd.FBXImporter
                 ResolvePlanLeg(animator, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg,
                     HumanBodyBones.RightFoot, HumanBodyBones.RightToes),
             };
-            return _planHips != null && _planLegs[0] != null && _planLegs[1] != null;
+            if (_planHips == null || _planLegs[0] == null || _planLegs[1] == null)
+                return false;
+            if (HumanoidLegBendCalibration.TryCapture(animator, out Vector3 leftReference, out Vector3 rightReference))
+            {
+                _planLegs[0].BendReference = leftReference;
+                _planLegs[1].BendReference = rightReference;
+            }
+            else
+                Debug.LogWarning("무릎 기준 굽힘 방향을 구하지 못해 클립 전체 발 계획이 자세에서 구한 방향만 씁니다(뒤로 꺾인 무릎이 보정되지 않을 수 있음).");
+            return true;
         }
 
         private static PlanLeg ResolvePlanLeg(Animator animator, HumanBodyBones upper, HumanBodyBones lower,
@@ -196,6 +207,14 @@ namespace Fbx2Vmd.FBXImporter
                 (leg.Foot.position - leg.Upper.position).magnitude);
             if (toTarget.magnitude > reach)
                 target = leg.Upper.position + toTarget.normalized * reach;
+            // 보정 전 자세의 무릎이 뒤로 꺾여 있으면(YYB/satisfaction_2 f870~894 오른쪽) 그 방향 그대로 풀 때 발을 올릴수록
+            // 더 뒤로 꺾이므로, 기존 접지 경로와 같은 해부학 기준 정합으로 굽힘면을 무릎 앞쪽에 맞춤.
+            Vector3 alignedBendNormal = Vector3.zero;
+            bool isAligned = leg.BendReference != Vector3.zero && HumanoidLegPoseSolver.TryCalculateBendNormal(
+                upper, lower, target - leg.Upper.position, leg.Upper.rotation * leg.BendReference,
+                out alignedBendNormal, out _);
+            if (isAligned)
+                bendNormal = alignedBendNormal;
             Quaternion footRotation = leg.Foot.rotation;
             IKSolverTrigonometric.Solve(leg.Upper, leg.Lower, leg.Foot, target, bendNormal, 1f);
             leg.Foot.rotation = footRotation;
@@ -220,7 +239,8 @@ namespace Fbx2Vmd.FBXImporter
             writer.Flush();
             stream.Position = 0;
             using var hash = SHA256.Create();
-            return "\nclip-foot-plan:" + BitConverter.ToString(hash.ComputeHash(stream));
+            // 계획 값이 같아도 다리 풀이 방식이 바뀌면 하체 자세가 달라지므로 적용 방식 판 번호를 함께 넣음(2: 해부학 기준 굽힘 정합).
+            return "\nclip-foot-plan:2:" + BitConverter.ToString(hash.ComputeHash(stream));
         }
 
         private void ClearClipFootPlan()

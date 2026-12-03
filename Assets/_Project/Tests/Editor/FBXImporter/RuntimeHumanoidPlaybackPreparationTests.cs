@@ -13,6 +13,8 @@ namespace Tests.Editor.FBXImporter
     /// 빌드 재생 경로(PrepareRuntimeHumanoidPlayback)가 에디터 의존 없이
     /// 재생 컨트롤러와 하체 보정 스택을 준비하는지 검증한다.
     /// </summary>
+    // 지면이 있는 기존 접지 경로 준비는 12,468프레임 클립에서 4분을 넘겨(실측 257초) 기본 제한 180초로는 판정 전에 실패함.
+    [Timeout(600000)]
     public class RuntimeHumanoidPlaybackPreparationTests
     {
         private const BindingFlags Flags = BindingFlags.Instance |
@@ -126,6 +128,8 @@ namespace Tests.Editor.FBXImporter
                 Animator animator = target.GetComponentInChildren<Animator>(true);
                 animator.enabled = true;
                 pipeline.targetCharacter = target;
+                // 게이트·표면 계측은 기존 접지 경로의 기능이라 그 경로를 명시함(기본은 클립 전체 발 계획).
+                pipeline.UseClipFootPlan = false;
 
                 Invoke(pipeline, "PrepareRuntimeHumanoidPlayback",
                     animator, clip, "runtime-motion", imported, ClipPath);
@@ -197,6 +201,8 @@ namespace Tests.Editor.FBXImporter
                 Animator animator = target.GetComponentInChildren<Animator>(true);
                 animator.enabled = true;
                 pipeline.targetCharacter = target;
+                // 게이트·표면 계측은 기존 접지 경로의 기능이라 그 경로를 명시함(기본은 클립 전체 발 계획).
+                pipeline.UseClipFootPlan = false;
 
                 Invoke(pipeline, "PrepareRuntimeHumanoidPlayback",
                     animator, clip, "runtime-motion", imported, ClipPath);
@@ -294,6 +300,8 @@ namespace Tests.Editor.FBXImporter
                 Animator animator = target.GetComponentInChildren<Animator>(true);
                 animator.enabled = true;
                 pipeline.targetCharacter = target;
+                // 게이트·표면 계측은 기존 접지 경로의 기능이라 그 경로를 명시함(기본은 클립 전체 발 계획).
+                pipeline.UseClipFootPlan = false;
 
                 Invoke(pipeline, "PrepareRuntimeHumanoidPlayback",
                     animator, clip, "runtime-motion", imported, ClipPath);
@@ -380,8 +388,10 @@ namespace Tests.Editor.FBXImporter
             }
         }
 
-        [Test]
-        public void Given_GoalDrive_When_SeekingAcrossBendMarginSpan_Then_RightKneeKeepsForwardSide()
+        // 기본 경로(클립 전체 발 계획)와 롤백용 기존 접지 경로 모두 같은 구간에서 무릎 방향을 지켜야 함.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Given_GoalDrive_When_SeekingAcrossBendMarginSpan_Then_RightKneeKeepsForwardSide(bool useClipFootPlan)
         {
             // Phase 6 회귀 — 원시 자세의 부호반전 굽힘 법선이 goal 경로의 지면
             // 상승 IK에 전달되면 발 하단 상승 시 무릎이 반대편에 배치된다.
@@ -427,6 +437,7 @@ namespace Tests.Editor.FBXImporter
                 Animator animator = target.GetComponentInChildren<Animator>(true);
                 animator.enabled = true;
                 pipeline.targetCharacter = target;
+                pipeline.UseClipFootPlan = useClipFootPlan;
 
                 Invoke(pipeline, "PrepareRuntimeHumanoidPlayback",
                     animator, clip, "runtime-motion", imported, ClipPath);
@@ -434,6 +445,8 @@ namespace Tests.Editor.FBXImporter
                     "_humanoidMotionPlaybackController");
                 Invoke(controller, "SetGroundResponseEnabled", true);
                 Invoke(controller, "SetIkGoalFootDrive", true, 1f);
+                Assert.That((bool)Property(controller, "IsClipFootPlanActive"),
+                    Is.EqualTo(useClipFootPlan), "검증하려는 접지 경로가 실제로 쓰여야 함");
 
                 Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
                 Transform rightUpper =
