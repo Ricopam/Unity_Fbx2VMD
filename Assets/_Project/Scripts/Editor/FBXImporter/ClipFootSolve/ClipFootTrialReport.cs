@@ -28,7 +28,7 @@ namespace Fbx2Vmd.FBXImporter
             var text = new StringBuilder();
             text.AppendLine($"# 전체 클립 발 풀이 시제품 비교 — {clip}").AppendLine();
             text.AppendLine($"- 프레임 {source.Poses.Count}개, {input.FrameRate:F0}fps, 체형 배율 {input.BodyScale:F3}, 표면 보정 끔");
-            text.AppendLine($"- 접지 프레임(속도 기반 판정, 도착 구간 포함): 왼발 {plan.Contact[0].Count(c => c)}, 오른발 {plan.Contact[1].Count(c => c)}");
+            text.AppendLine($"- 접지 프레임(속도 기반 판정, 도착 구간·느린 미끄럼 포함): 왼발 {plan.Contact[0].Count(c => c)}, 오른발 {plan.Contact[1].Count(c => c)}");
             text.AppendLine($"- 골반 하강: 최대 {plan.PelvisDrop.Max() * 1000f:F1}mm, 상한에 걸린 프레임 {plan.PelvisCappedFrames}");
             text.AppendLine($"- 소요 시간: {timing}").AppendLine();
             AppendMetricTable(text, source, current, trial, plan.Contact, boneNames);
@@ -45,7 +45,7 @@ namespace Fbx2Vmd.FBXImporter
             double[] before = ClipFootTrialMetrics.Compute(source, source, contact, boneNames);
             double[] product = ClipFootTrialMetrics.Compute(source, current, contact, boneNames);
             double[] prototype = ClipFootTrialMetrics.Compute(source, trial, contact, boneNames);
-            text.AppendLine("## 하체 지표 (접지 구간은 세 방식 모두 같은 속도 기반 판정, 도착 구간 포함)").AppendLine();
+            text.AppendLine("## 하체 지표 (접지 구간은 세 방식 모두 같은 속도 기반 판정, 도착 구간·느린 미끄럼 포함)").AppendLine();
             text.AppendLine("| 지표 | 보정 전 | 현재 제품 | 시제품 |").AppendLine("|---|---:|---:|---:|");
             for (int index = 0; index < ClipFootTrialMetrics.Names.Length; index++)
                 text.AppendLine($"| {ClipFootTrialMetrics.Names[index]} | {Number(before[index])} | " +

@@ -90,6 +90,74 @@ namespace Tests.Editor.FBXImporter
             Assert.That(contact.Skip(22), Is.All.False);
         }
 
+        // 프레임당 6mm = 0.36m/s. 접지 속도 상한(0.25)보다 빠르고 미끄럼 상한(0.5)보다 느림.
+        private static float SlideBetween(int frame, int start, int end) => (Mathf.Clamp(frame, start, end) - start) * 0.006f;
+
+        [Test]
+        public void Given_PlantedToeSlidesSlowlyBetweenStillRuns_When_Labeling_Then_ContactIsNotSplit()
+        {
+            // 멈춤 → 10프레임 느린 미끄럼 → 멈춤. 미끄럼에서 접지가 끊기면 발이 잡혔다 미끄러지기를 반복함.
+            bool[] contact = ClipFootContactLabeler.Label(
+                Toes(60, frame => SlideBetween(frame, 20, 30)), Heights(60, 0.02f), FrameRate, 1f);
+
+            Assert.That(contact, Is.All.True);
+        }
+
+        [Test]
+        public void Given_ToeSlidesSlowlyBeforeFirstStillFrame_When_Labeling_Then_ContactCoversTheSlide()
+        {
+            bool[] contact = ClipFootContactLabeler.Label(
+                Toes(60, frame => SlideBetween(frame, 0, 12)), Heights(60, 0.02f), FrameRate, 1f);
+
+            Assert.That(contact, Is.All.True);
+        }
+
+        [Test]
+        public void Given_PlantedToeDragsSlowlyForLong_When_Labeling_Then_ContactStopsAtDistanceLimit()
+        {
+            // 멈춘 뒤 40프레임 동안 240mm를 끄는 원본 — 통째로 고정하면 의도된 발 이동이 사라지므로 100mm까지만 이어 붙임.
+            bool[] contact = ClipFootContactLabeler.Label(
+                Toes(80, frame => SlideBetween(frame, 20, 60)), Heights(80, 0.02f), FrameRate, 1f);
+
+            // 앞 접지에서 100mm(약 16프레임), 끌기가 끝나는 뒤 접지에서도 거꾸로 100mm가 붙으므로 가운데만 접지에서 빠짐.
+            Assert.That(contact.Take(30), Is.All.True);
+            Assert.That(contact.Skip(38).Take(5), Is.All.False);
+            Assert.That(contact.Skip(50), Is.All.True);
+        }
+
+        [Test]
+        public void Given_ToeSlidesSlowlyAboveContactHeight_When_Labeling_Then_SlideIsNotAttached()
+        {
+            // 멈춘 접지 뒤 6cm로 든 채 느리게 움직이는 발은 미끄럼이 아니라 든 발.
+            float[] heights = Enumerable.Range(0, 60).Select(frame => frame < 20 ? 0.02f : 0.06f).ToArray();
+            bool[] contact = ClipFootContactLabeler.Label(
+                Toes(60, frame => SlideBetween(frame, 20, 40)), heights, FrameRate, 1f);
+
+            Assert.That(contact.Take(18), Is.All.True);
+            Assert.That(contact.Skip(23).Take(15), Is.All.False);
+        }
+
+        [Test]
+        public void Given_ToeSlidesSlowlyWithoutEverStopping_When_Labeling_Then_NoFrameIsContact()
+        {
+            // 멈춘 적이 없는 끌기는 이어 붙일 접지가 없어 원본대로 둠(변경 전에도 통과하는 보호 테스트).
+            bool[] contact = ClipFootContactLabeler.Label(
+                Toes(60, frame => frame * 0.006f), Heights(60, 0.02f), FrameRate, 1f);
+
+            Assert.That(contact, Is.All.False);
+        }
+
+        [Test]
+        public void Given_PlantedToeLeavesFasterThanSlideLimit_When_Labeling_Then_ContactEndsAtRelease()
+        {
+            // 프레임당 10mm = 0.6m/s 는 미끄럼 상한을 넘는 실제 이동(변경 전에도 통과하는 보호 테스트).
+            bool[] contact = ClipFootContactLabeler.Label(
+                Toes(60, frame => Mathf.Max(frame - 30, 0) * 0.01f), Heights(60, 0.02f), FrameRate, 1f);
+
+            Assert.That(contact.Take(28), Is.All.True);
+            Assert.That(contact.Skip(33), Is.All.False);
+        }
+
         [Test]
         public void Given_SmallerBody_When_Labeling_Then_SpeedLimitScalesDown()
         {
