@@ -121,8 +121,8 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_TargetBeyondLegReach_When_Solving_Then_DropsPelvisWithinLimit()
         {
-            // 다리를 거의 편 채(0.795m) 접지한 밑창이 바닥 위 4cm에 떠 있어, 내리려면 다리 길이를 넘음.
-            ClipFootSolveInput input = Input(_ => Vector3.zero, _ => 0.04f, ankleDepth: 0.795f);
+            // 다리를 거의 편 채(0.795m) 도착한 밑창이 바닥 위 7cm에 떠 있다 4cm로 내려와, 내리려면 다리 길이와 골반 상한을 넘음.
+            ClipFootSolveInput input = Input(_ => Vector3.zero, frame => frame < 120 ? 0.07f : 0.04f, ankleDepth: 0.795f);
 
             ClipFootPlan plan = ClipFootSolver.Solve(input);
 

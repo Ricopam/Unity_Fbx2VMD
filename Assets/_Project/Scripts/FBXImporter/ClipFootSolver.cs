@@ -44,7 +44,8 @@ namespace Fbx2Vmd.FBXImporter
         internal const double HeightSmoothWeight = 4d;
         internal const double HeightReturnWeight = 0.02d;
         // 골반: 원본 자세 우선이라 하강은 이 범위까지만 허용하고 나머지는 다리가 닿는 데까지만 감.
-        internal const float PelvisDropLimitPerBodyScale = 0.03f;
+        // 0.03에서는 뻗어 놓은 발끝이 2~9mm 떠서(YYB/satisfaction_2 f4550~4700) 기존 접지 경로의 최대 하강(59mm) 수준으로 올림.
+        internal const float PelvisDropLimitPerBodyScale = 0.06f;
         internal const double PelvisSmoothWeight = 2d;
         // 다리를 완전히 펴면 무릎이 튀므로 원본이 더 펴져 있지 않은 한 이 비율까지만 폄.
         internal const float MaximumLegExtension = 0.995f;
