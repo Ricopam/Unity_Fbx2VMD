@@ -54,6 +54,19 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_StillSoleHoversJustAboveLimitThenSettles_When_Solving_Then_SoleIsOnFloorFromArrival()
+        {
+            // 6cm에 떠 있다가 120번 프레임부터 4cm로 내려오는 멈춘 발 — 도착한 때부터 바닥에 닿아야 함.
+            ClipFootSolveInput input = Input(_ => Vector3.zero, frame => frame < 120 ? 0.06f : 0.04f);
+
+            ClipFootPlan plan = ClipFootSolver.Solve(input);
+
+            Assert.That(input.SoleHeights[0][60] + plan.FootOffsets[0][60].y, Is.LessThan(0.002f));
+            Assert.That(Mathf.Abs(plan.FootOffsets[0][110].y - plan.FootOffsets[0][90].y), Is.LessThan(0.002f),
+                "접지 시작 직전에 발이 뒤늦게 가라앉으면 안 됨");
+        }
+
+        [Test]
         public void Given_FootNeverPlants_When_Solving_Then_LeavesSourceUnchanged()
         {
             ClipFootSolveInput input = Input(frame => new Vector3(0f, 0.3f, frame * 0.02f), _ => 0.3f);
@@ -122,8 +135,8 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_PlantedRunWithBrieflyLiftedSole_When_Solving_Then_DoesNotPullLiftedFramesToFloor()
         {
-            // 발끝은 멈춰 있어 다수결이 접지로 채우지만 밑창은 두 프레임 동안 8cm 떠 있는 원본(이착지 경계·지면 탐색 실패).
-            ClipFootSolveInput input = Input(_ => Vector3.zero, frame => frame == 100 || frame == 101 ? 0.08f : 0f);
+            // 발끝은 멈춰 있어 다수결이 접지로 채우지만 밑창은 두 프레임 동안 7cm 떠 있는 원본(이착지 경계·지면 탐색 실패).
+            ClipFootSolveInput input = Input(_ => Vector3.zero, frame => frame == 100 || frame == 101 ? 0.07f : 0f);
 
             ClipFootPlan plan = ClipFootSolver.Solve(input);
 

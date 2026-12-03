@@ -10,7 +10,7 @@ namespace Fbx2Vmd.FBXImporter
     {
         // 다리가 거의 펴져 자세에서 구한 굽힘면이 불안정해지는 기준(사인값) — 기존 다리 풀이와 같은 값.
         private const float MinimumStablePlanBendSine = 0.0175f;
-        // 지면을 찾지 못한 밑창에 기록하는 높이. 접지 판정 상한(체형 배율 × 0.05m)보다 충분히 큼.
+        // 지면을 찾지 못한 밑창에 기록하는 높이. 접지로 넣는 가장 높은 높이(체형 배율 × 0.08m)보다 충분히 큼.
         private const float AirborneSoleHeightMeters = 10f;
 
         private sealed class PlanLeg
