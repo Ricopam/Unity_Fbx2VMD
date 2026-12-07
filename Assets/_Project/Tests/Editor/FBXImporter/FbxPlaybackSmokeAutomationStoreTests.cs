@@ -76,9 +76,8 @@ namespace Tests.Editor.FBXImporter
             Assert.DoesNotThrow(() => Invoke(store, "DeleteRequest"));
         }
 
-        [TestCase(0f)]
-        [TestCase(1f)]
-        public void Given_PlaybackCase_When_SavingAndReading_Then_PreservesSceneAndInput(float alpha)
+        [Test]
+        public void Given_PlaybackCase_When_SavingAndReading_Then_PreservesSceneAndInput()
         {
             object store = CreateStore();
             object request = CreateEnvelope(
@@ -87,7 +86,6 @@ namespace Tests.Editor.FBXImporter
                 ("command", "capture_playback_seek_evidence"),
                 ("scene_path", "Assets/_Project/Scene/Main_Recoding.unity"),
                 ("fbx_file", "tetoris_001.fbx"),
-                ("ik_goal_alpha", alpha),
                 ("capture_frames", new[] { 216, 3858 }),
                 ("side_capture_frames", new[] { 238, 3870 }));
 
@@ -97,7 +95,6 @@ namespace Tests.Editor.FBXImporter
             Assert.That(ReadField<string>(loaded, "scene_path"),
                 Is.EqualTo("Assets/_Project/Scene/Main_Recoding.unity"));
             Assert.That(ReadField<string>(loaded, "fbx_file"), Is.EqualTo("tetoris_001.fbx"));
-            Assert.That(ReadField<float>(loaded, "ik_goal_alpha"), Is.EqualTo(alpha));
             CollectionAssert.AreEqual(new[] { 216, 3858 }, ReadField<int[]>(loaded, "capture_frames"));
             CollectionAssert.AreEqual(new[] { 238, 3870 }, ReadField<int[]>(loaded, "side_capture_frames"));
         }

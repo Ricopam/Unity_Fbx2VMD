@@ -235,9 +235,7 @@ namespace Fbx2Vmd.FBXImporter
         private static void SamplePlayback()
         {
             _report.playback_samples++;
-            // 녹화 중에는 발 표면 스냅샷은 건너뛰지만 접지 상태 값은 그대로 채워짐.
-            _pipeline.TryCaptureImportedMotionFootSurface(out _, out _, out HumanoidFootGroundingStatus status, out _);
-            if (status == HumanoidFootGroundingStatus.Applied)
+            if (_pipeline.ImportedMotionFootGroundingStatus == nameof(HumanoidFootGroundingStatus.Applied))
                 _report.grounded_samples++;
             var thumbGuard = _character.GetComponent<HumanoidThumbDeformationGuard>();
             _report.thumb_guard_enabled = thumbGuard != null && thumbGuard.isActiveAndEnabled;

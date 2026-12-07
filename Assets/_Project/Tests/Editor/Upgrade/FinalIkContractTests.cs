@@ -49,7 +49,7 @@ namespace Tests.Editor.Upgrade
             Vector3 before = _bone3.position;
             float distanceBefore = Vector3.Distance(before, target);
 
-            // 프로젝트 코드와 같은 정적 호출 — HumanoidGroundResponse가 이 경로를 쓴다.
+            // 프로젝트 코드와 같은 정적 호출 — 클립 전체 발 계획의 다리 풀이가 이 경로를 쓴다.
             IKSolverTrigonometric.Solve(
                 _bone1, _bone2, _bone3, target, Vector3.back, 1f);
 

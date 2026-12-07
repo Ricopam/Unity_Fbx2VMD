@@ -161,7 +161,6 @@ namespace Fbx2Vmd.FBXImporter
         {
             _humanoidMotionPlaybackController ??=
                 new HumanoidMotionPlaybackController();
-            _humanoidMotionPlaybackController.UseClipFootPlan = UseClipFootPlan;
             if (referenceModel == null)
             {
                 _humanoidMotionPlaybackController.Prepare(targetAnimator, clip);
@@ -174,16 +173,9 @@ namespace Fbx2Vmd.FBXImporter
                     referenceModel);
             }
             _humanoidMotionPlaybackController.SetGroundResponseEnabled(true);
-            // goal IK 경로 기본 활성 — 발 모임 등 근육 리타겟 왜곡을 소스 목표로 직접 구동해 차단한다.
-            _humanoidMotionPlaybackController.SetIkGoalFootDrive(true, 1f);
-            // 정지 발 순간이동 확산 기본 활성 — 소스 클립의 단발 불연속이 지지 발을
-            // 순간이동시키는 스냅을 수 프레임에 걸쳐 완화한다.
-            _humanoidMotionPlaybackController.SetFootStepDiffusion(true);
-            // 켜져 있으면 지지 커브·골반 포락선보다 먼저 준비해 그 둘이 겹쳐 준비되지 않게 함.
             _humanoidMotionPlaybackController.PrepareClipFootPlan(targetAnimator);
-            _humanoidMotionPlaybackController.PrepareSupportCurves(targetAnimator);
-            // 모든 보정 설정이 정해진 뒤 클립 전체 골반 낮춤과 손 관통을 한 순회로 기록해야 재생 결과와 같은 기준이 됨.
-            _humanoidMotionPlaybackController.PreparePelvisEnvelopeAndHandPushout(targetAnimator);
+            // 하체 계획까지 정해진 뒤에 손·소매 관통을 재야 재생 결과와 같은 기준이 됨.
+            _humanoidMotionPlaybackController.PrepareContactPushout(targetAnimator);
         }
 
         private bool TryAttachSkinningDriverOrFail(Animator targetAnimator)

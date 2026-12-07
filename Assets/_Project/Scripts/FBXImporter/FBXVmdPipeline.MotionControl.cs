@@ -183,20 +183,6 @@ namespace Fbx2Vmd.FBXImporter
                 _humanoidMotionPlaybackController.TryCaptureCurrentPose(out pose);
         }
 
-        internal bool TryCaptureImportedMotionFootSurface(out HumanoidFootGroundingSnapshot left,
-            out HumanoidFootGroundingSnapshot right, out HumanoidFootGroundingStatus status,
-            out HumanoidFootGroundingGate gate)
-        {
-            left = null;
-            right = null;
-            status = _humanoidMotionPlaybackController?.LastGroundingStatus ??
-                HumanoidFootGroundingStatus.Unavailable;
-            gate = _humanoidMotionPlaybackController?.LastGroundingGate;
-            return !IsImportedMotionRecording && !IsPreparingImportedMotionCorrection &&
-                _humanoidMotionPlaybackController != null &&
-                _humanoidMotionPlaybackController.TryCaptureCurrentFootSurface(out left, out right);
-        }
-
         public bool TryApplyImportedMotionMuscleDelta(
             string muscleName,
             float delta)

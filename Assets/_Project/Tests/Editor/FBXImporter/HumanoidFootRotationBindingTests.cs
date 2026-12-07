@@ -115,10 +115,7 @@ namespace Tests.Editor.FBXImporter
                     float time = frame / clip.frameRate;
                     Invoke(Field(reference, "_animationPlayer"), "EvaluateAt", time);
                     Quaternion[] expected = sourceFeet.Select((f, i) => placement * f.rotation * sourceBases[i]).ToArray();
-                    Invoke(controller, "EvaluateEditorContactReference", time);
-                    for (int i = 0; i < feet.Length; i++) AssertAxes(feet[i].rotation * targetBases[i], expected[i]);
                     Assert.That(Invoke(controller, "Seek", time), Is.True);
-                    Assert.That(Property(controller, "LastGroundingStatus").ToString(), Is.EqualTo("NoGround"));
                     for (int i = 0; i < feet.Length; i++) AssertAxes(feet[i].rotation * targetBases[i], expected[i]);
                     Assert.That(Invoke(controller, "RestoreCurrentPose"), Is.True);
                     for (int i = 0; i < feet.Length; i++) AssertAxes(feet[i].rotation * targetBases[i], expected[i]);

@@ -26,14 +26,8 @@ namespace Fbx2Vmd.FBXImporter
         private HumanoidPoseCorrectionDocument _poseCorrectionDocument;
         private readonly HumanoidPoseReferencePlayer _poseReferencePlayer =
             new HumanoidPoseReferencePlayer();
-        private readonly HumanoidFootContactStabilizer _footContactStabilizer =
-            new HumanoidFootContactStabilizer();
         private readonly HumanoidGroundResponse _groundResponse =
             new HumanoidGroundResponse();
-        private readonly HumanoidFootGoalDriver _footGoalDriver =
-            new HumanoidFootGoalDriver();
-        private readonly HumanoidFootStepDiffuser _footStepDiffuser =
-            new HumanoidFootStepDiffuser();
         private readonly HumanoidShoeFlexWeights _shoeFlexWeights = new HumanoidShoeFlexWeights();
         private readonly HumanoidSourceClipCleanup _sourceClipCleanup = new HumanoidSourceClipCleanup();
 
@@ -49,9 +43,6 @@ namespace Fbx2Vmd.FBXImporter
             _rightFootRotation != null && _poseReferencePlayer.HasFootRotationReference;
         internal HumanoidFootGroundingStatus LastGroundingStatus { get; private set; } =
             HumanoidFootGroundingStatus.Disabled;
-        // 마지막 프레임의 게이트 입력 수치. 계측 경로가 교정 실패 원인을 프레임별로 재현함.
-        internal HumanoidFootGroundingGate LastGroundingGate { get; } =
-            new HumanoidFootGroundingGate();
 
         internal HumanoidMotionPlaybackState State { get; private set; } =
             HumanoidMotionPlaybackState.Empty;
@@ -84,34 +75,12 @@ namespace Fbx2Vmd.FBXImporter
             PrepareCore(targetAnimator, clip, null);
         }
 
-        // 시연 녹화 전 하체 보정이 모두 켜졌는지 확인하는 읽기 전용 상태.
+        // 시연 녹화 전 하체 보정이 켜졌는지 확인하는 읽기 전용 상태.
         internal bool IsGroundResponseEnabled => _isGroundResponseEnabled;
-        internal bool IsFootStepDiffusionEnabled => _useFootStepDiffusion;
 
         internal void SetGroundResponseEnabled(bool isEnabled)
         {
             _isGroundResponseEnabled = isEnabled;
-            if (IsPrepared)
-                EvaluateCurrentPoseWithCorrection();
-        }
-
-        // goal IK 경로 스위치. alpha=0 또는 데이터 부족이면 기존 접지 경로가 그대로 동작함. 클립 전체 발 계획을 쓰면 영향 없음.
-        internal void SetIkGoalFootDrive(bool isEnabled, float alpha)
-        {
-            _useIkGoalFootDrive = isEnabled;
-            _footGoalAlpha = Mathf.Clamp01(alpha);
-            if (IsPrepared)
-                EvaluateCurrentPoseWithCorrection();
-        }
-
-        internal bool IsIkGoalFootDriveActive =>
-            _useIkGoalFootDrive && _footGoalAlpha > 0f && _footGoalDriver.IsInitialized;
-
-        // 정지 발 순간이동 확산 스위치 — 파이프라인 준비 경로가 기본 활성하고
-        // A/B 비교나 롤백 시 해제함.
-        internal void SetFootStepDiffusion(bool isEnabled)
-        {
-            _useFootStepDiffusion = isEnabled;
             if (IsPrepared)
                 EvaluateCurrentPoseWithCorrection();
         }
@@ -129,10 +98,7 @@ namespace Fbx2Vmd.FBXImporter
             PrepareCore(
                 targetAnimator,
                 clip,
-                prepared => InitializeEditorReferenceCorrections(
-                    targetAnimator,
-                    prepared,
-                    sourceModelAsset));
+                prepared => InitializeEditorReferenceCorrections(prepared, sourceModelAsset));
         }
 
         private void PrepareCore(
@@ -146,12 +112,12 @@ namespace Fbx2Vmd.FBXImporter
             }
 
             Dispose();
-            // 이전 재생 그래프를 해제한 뒤 정리 클립으로 바꿔, 재생·접촉 계획·참조 모델 평가가 같은 클립을 씀.
+            // 이전 재생 그래프를 해제한 뒤 정리 클립으로 바꿔, 재생·발 계획·참조 모델 평가가 같은 클립을 씀.
             clip = _sourceClipCleanup.Resolve(clip);
 
             try
             {
-                // 밑창 표본·접지·스키닝 보정이 메시를 읽기 전에 신발 가중치 사본으로 교체함.
+                // 밑창 표본·스키닝 보정이 메시를 읽기 전에 신발 가중치 사본으로 교체함.
                 if (UseShoeFlexWeights)
                     _shoeFlexWeights.Apply(targetAnimator);
                 InitializePlayback(targetAnimator, clip, initializeCanonicalPoseReference == null
@@ -164,27 +130,23 @@ namespace Fbx2Vmd.FBXImporter
             }
         }
 
-        // 최초 원본 평가 전에 기준 밑창과 Avatar 굽힘 방향을 확보함.
+        // 재생 그래프를 만들고 원본 첫 프레임을 평가해 재생 준비 상태로 둠.
         private void InitializePlayback(
             Animator targetAnimator, AnimationClip clip,
             Action initializeCanonicalPoseReference)
         {
             if (initializeCanonicalPoseReference != null)
-            {
                 InitializeFootRotationBindings(targetAnimator);
-                HumanoidFootGrounding.TryCreate(targetAnimator, out _footGrounding);
-            }
             _armSupportPoseApplier.Initialize(targetAnimator, clip);
             _player.Initialize(targetAnimator, clip, _sourceClipCleanup.AssetOf(clip));
             _groundResponse.Initialize(targetAnimator);
-            _footStepDiffuser.Initialize(targetAnimator);
             ClipLengthSeconds = Mathf.Max(0f, clip.length);
             ClipFrameRate = HumanoidMotionFrameCalculator.NormalizeFrameRate(
                 clip.frameRate);
             ClipName = clip.name;
             PreparedClip = clip;
             CurrentTimeSeconds = 0f;
-            // 접점·목표 준비보다 먼저, 리타깃 비율 차이로 바닥 아래로 내려간 만큼 몸 높이를 클립 단위로 맞춤.
+            // 리타깃 비율 차이로 바닥 아래로 내려간 만큼 몸 높이를 클립 단위로 맞춤.
             _player.ApplyVerticalOffset(HumanoidPlaybackFloorOffset.Resolve(targetAnimator, _player.EvaluateAt,
                 ClipLengthSeconds, ClipFrameRate, _groundResponse));
             _player.EvaluateAt(CurrentTimeSeconds);
@@ -270,24 +232,6 @@ namespace Fbx2Vmd.FBXImporter
             return IsPrepared && _poseFrameEditor.TryCapture(out pose);
         }
 
-        internal bool TryCaptureCurrentFootSurface(out HumanoidFootGroundingSnapshot left,
-            out HumanoidFootGroundingSnapshot right)
-        {
-            left = null;
-            right = null;
-            // 폴백 프레임도 접지 평가가 실행된 상태이므로 표면 측정값을 기록해야 한다.
-            // Unavailable/Disabled는 평가 자체가 없어 측정값이 없으므로 제외한다.
-            // goal 경로(evaluation_stage=="ik_goal_drive")는 TryEvaluate로 지면·앵커·
-            // 가중치를 프레임별 갱신하되 gate 판정(핀 보정 목표·통과 여부)은 평가하지
-            // 않으므로 gate 진단 열 해석은 stage로 구분해야 함.
-            // 클립 전체 발 계획 경로는 프레임별 접지 평가를 하지 않아 표면 값이 준비 시점에 멈춰 있으므로 내주지 않음.
-            return IsPrepared && !UseClipFootPlan &&
-                (LastGroundingStatus == HumanoidFootGroundingStatus.Applied ||
-                 LastGroundingStatus == HumanoidFootGroundingStatus.NoGround ||
-                 LastGroundingStatus == HumanoidFootGroundingStatus.Fallback) &&
-                _footGrounding != null && _footGrounding.TryCaptureCurrentSurface(out left, out right);
-        }
-
         internal bool TryCapturePoseBeforeFootStabilization(Action capture)
         {
             if (!IsPrepared || capture == null) return false;
@@ -313,8 +257,6 @@ namespace Fbx2Vmd.FBXImporter
             }
 
             _poseCorrectionDocument = document;
-            if (_footGrounding != null)
-                _footGrounding.SuppressReleaseCorrection = document.FrameCount > 0;
             return EvaluateCurrentPoseWithCorrection();
         }
 
@@ -325,8 +267,7 @@ namespace Fbx2Vmd.FBXImporter
                 return false;
             }
 
-            RestorePelvisCorrectionPoses();
-            _footGrounding?.RestoreAppliedPose();
+            RestoreClipFootPlanPose();
             RestoreFootRotationBindings();
             _player.EvaluateAt(CurrentTimeSeconds);
             if (!TryCaptureFootBendNormals(
@@ -367,20 +308,12 @@ namespace Fbx2Vmd.FBXImporter
         public void Dispose()
         {
             ClearPreparedClipCorrections();
-            _isGroundResponseEnabled = _useIkGoalFootDrive = false;
-            _footGoalAlpha = 0f;
+            _isGroundResponseEnabled = false;
             LastGroundingStatus = HumanoidFootGroundingStatus.Disabled;
-            LastGroundingGate.measured = false;
-            _footGrounding?.Dispose();
-            _footGrounding = null;
             RestoreFootRotationBindings();
             _leftFootRotation = _rightFootRotation = null;
             _sourceToTargetRotation = Quaternion.identity;
             _groundResponse.Clear();
-            _footGoalDriver.Clear();
-            _footStepDiffuser.Clear();
-            _useFootStepDiffusion = false;
-            _footContactStabilizer.Clear();
             _poseReferencePlayer.Dispose();
             _poseFrameEditor.Dispose();
             _player.Dispose();

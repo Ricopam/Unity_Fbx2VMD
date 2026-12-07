@@ -11,17 +11,16 @@ namespace Fbx2Vmd.FBXImporter
 {
     /// <summary>
     /// Main_Recoding Play 중 한 클립을 제품 설정 그대로(표면 보정·손 밀어내기 포함) 불러와 지정 구간의 최종 화면을 PNG로 남김.
-    /// 접지 경로 설정(FBXVmdPipeline.UseClipFootPlan)을 바꿔 두 번 실행하면 같은 구도의 기존·새 경로 비교 재료가 됨.
     /// 카메라는 구간마다 한 자리에 고정하고 바닥 격자를 함께 찍어, 발이 바닥에서 미끄러지는지 보이게 함.
     /// </summary>
     // ponytail: 가져오기→준비 대기 흐름이 MotionQualityCheckRunner·ClipFootSolveTrialRunner와 세 번째로 겹침.
-    // 기존 접지 계층을 지울 때 시제품 비교 도구를 함께 정리하면서 공통 흐름 하나로 합칠 것.
+    // 시제품 비교 도구를 정리할 때 공통 흐름 하나로 합칠 것.
     internal sealed class ClipFootProductCaptureRunner
     {
         private const string MainRecordingScenePath = "Assets/_Project/Scene/Main_Recoding.unity";
         // 표면 보정은 재생 자세가 정해진 뒤 플레이어 루프의 늦은 단계에서 메시에 반영되므로, 탐색 뒤 이만큼 게임 프레임이 지난 뒤 찍음.
         private const int SettlePlayerFramesAfterSeek = 2;
-        // 기존 접지 경로는 직전 프레임들의 상태(게이트 보류·발 확산)를 이어 쓰므로, 구간 앞을 이만큼 차례로 재생한 뒤 찍기 시작함.
+        // 의상·머리카락 물리는 직전 프레임들의 상태를 이어 쓰므로, 구간 앞을 이만큼 차례로 재생한 뒤 찍기 시작함.
         private const int PreRollFrames = 60;
         private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(60);
         private enum Phase { Importing, Preparing, Aiming, Capturing }
@@ -38,7 +37,6 @@ namespace Fbx2Vmd.FBXImporter
         private static ClipFootProductCaptureRunner _active;
         private readonly FBXVmdPipeline _pipeline;
         private readonly string _clip, _ranges, _directory, _label;
-        private readonly bool _expectsClipFootPlan;
         private readonly Stopwatch _watch = Stopwatch.StartNew();
         private readonly List<Step> _steps = new List<Step>();
         private readonly Dictionary<int, Vector3> _aims = new Dictionary<int, Vector3>();
@@ -58,7 +56,6 @@ namespace Fbx2Vmd.FBXImporter
             _ranges = ranges;
             _directory = directory;
             _label = label;
-            _expectsClipFootPlan = pipeline.UseClipFootPlan;
         }
 
         internal static bool IsRunning => _active != null;
@@ -152,10 +149,9 @@ namespace Fbx2Vmd.FBXImporter
         {
             if (_pipeline.IsPreparingImportedMotionCorrection || !_pipeline.IsImportedMotionPlaying) return;
             if (!_pipeline.TryPauseImportedMotion()) throw new InvalidOperationException("준비 후 일시정지 실패");
-            // 계획 준비가 실패해 보정 없이 재생되는데 새 경로 이름표로 찍히면 비교가 틀린 그림이 되므로 막음.
-            if (_pipeline.IsImportedMotionClipFootPlanActive != _expectsClipFootPlan)
-                throw new InvalidOperationException(
-                    $"접지 경로가 요청과 다릅니다(요청: 클립 전체 발 계획 {(_expectsClipFootPlan ? "켬" : "끔")}).");
+            // 계획 준비가 실패해 보정 없이 재생되는 화면을 보정된 화면으로 찍으면 틀린 그림이 되므로 막음.
+            if (!_pipeline.IsImportedMotionClipFootPlanActive)
+                throw new InvalidOperationException("클립 전체 발 계획이 적용되지 않았습니다.");
             _controller = MotionQualityPoseSampler.ReadController(_pipeline);
             Animator animator = _pipeline.targetCharacter.GetComponent<Animator>();
             _hips = animator.GetBoneTransform(HumanBodyBones.Hips);

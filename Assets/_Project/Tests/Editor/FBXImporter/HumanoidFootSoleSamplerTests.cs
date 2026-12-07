@@ -85,7 +85,7 @@ namespace Tests.Editor.FBXImporter
         }
 
         // 재현: 캐릭터 선택 직후 재생을 준비하면 MagicaCloth가 뒤늦게 렌더러 메시를 복제본으로 바꾸고
-        // 본 배열 끝에 렌더러 Transform을 덧붙여, 이전에는 클립 전체가 접지 Fallback이 됨.
+        // 본 배열 끝에 렌더러 Transform을 덧붙여, 이전에는 클립 전체에서 밑창 측정이 실패함.
         [Test]
         public void Given_ClothCustomMeshSwapAfterCreate_When_Sampling_Then_KeepsSameSolePoints()
         {
@@ -166,71 +166,6 @@ namespace Tests.Editor.FBXImporter
             Assert.That(Call("TrySelectContact", select), Is.True);
             Assert.That(((Vector3)select[3]).y, Is.EqualTo(-0.01f).Within(0.000001f),
                 "관통 검사에 포함된 중앙 밑창을 앞·뒤 접촉 후보에서 빠뜨리면 안 됨");
-        }
-
-        [TestCase(0f)]
-        [TestCase(5f)]
-        public void Given_AlignedHeading_When_FindingSupportPose_Then_PreservesReferenceYaw(float pitch)
-        {
-            CreateSampler();
-            Quaternion heading = Quaternion.AngleAxis(30f, Vector3.up);
-            Quaternion reference = heading * Quaternion.AngleAxis(pitch, Vector3.right);
-            Type plan = typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidFootAnchorPlan", true);
-            object[] args = { _foot, _sampler, heading * Vector3.right, reference, Vector3.up,
-                Quaternion.identity, -1, -1 };
-            Assert.That(plan.GetMethod("TryFindSupportPose", Flags).Invoke(null, args), Is.True);
-            Assert.That(Quaternion.Angle((Quaternion)args[5], heading), Is.LessThan(0.05f),
-                "현재 정렬한 방향을 샘플링 당시 원본 방향으로 되돌리면 안 됨");
-        }
-
-        [TestCase(1f, 0.001f, 0f)]
-        [TestCase(1f, 0.0001f, 0f)]
-        [TestCase(1f, 0f, 0f)]
-        [TestCase(0f, 1f, 20f)]
-        public void Given_LowerContactRelease_When_AligningSupport_Then_PreservesRemainingContact(
-            float rearWeight, float frontWeight, float expectedPitch)
-        {
-            CreateSampler();
-            Assert.That(Call("TrySample"), Is.EqualTo(true));
-            Type grounding = typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidFootGrounding", true);
-            Type legType = grounding.GetNestedType("Leg", BindingFlags.NonPublic);
-            object leg = Activator.CreateInstance(legType, Flags, null,
-                new object[] { _root.transform, _root.transform, _foot, _toes, _sampler,
-                    Vector3.forward, Quaternion.identity }, null);
-            legType.GetField("_ground", Flags).SetValue(leg, new RaycastHit { normal = Vector3.up });
-            legType.GetField("_originalFootRotation", Flags).SetValue(leg, Quaternion.identity);
-            legType.GetField("_targetFootRotation", Flags).SetValue(leg, Quaternion.AngleAxis(20f, Vector3.right));
-            legType.GetField("_activeWeights", Flags).SetValue(leg, new Vector2(rearWeight, frontWeight));
-
-            Assert.That(legType.GetMethod("TryAlignSupportSurface", Flags).Invoke(leg, new object[] { 0f }), Is.True);
-            var result = (Quaternion)legType.GetField("_targetFootRotation", Flags).GetValue(leg);
-            Assert.That(Quaternion.Angle(result, Quaternion.AngleAxis(expectedPitch, Vector3.right)), Is.LessThan(0.05f),
-                "반대쪽 지지 해제 여부로 남은 지지점 보정이 끊기거나 정상 발 구르기가 사라지면 안 됨");
-        }
-
-        [Test]
-        public void Given_ToeOnlySupport_When_PitchExceedsSoftKnee_Then_LiftsTowardAsymptote()
-        {
-            CreateSampler();
-            Assert.That(Call("TrySample"), Is.EqualTo(true));
-            Type grounding = typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidFootGrounding", true);
-            Type legType = grounding.GetNestedType("Leg", BindingFlags.NonPublic);
-            object leg = Activator.CreateInstance(legType, Flags, null,
-                new object[] { _root.transform, _root.transform, _foot, _toes, _sampler,
-                    Vector3.forward, Quaternion.identity }, null);
-            legType.GetField("_ground", Flags).SetValue(leg, new RaycastHit { normal = Vector3.up });
-            legType.GetField("_originalFootRotation", Flags).SetValue(leg, Quaternion.identity);
-            // +x축 회전은 발끝 하향 — 측정 피치 -40°에 해당
-            legType.GetField("_targetFootRotation", Flags).SetValue(leg, Quaternion.AngleAxis(40f, Vector3.right));
-            legType.GetField("_activeWeights", Flags).SetValue(leg, new Vector2(0f, 1f));
-
-            Assert.That(legType.GetMethod("TryAlignSupportSurface", Flags).Invoke(leg, new object[] { 0f }), Is.True);
-            var result = (Quaternion)legType.GetField("_targetFootRotation", Flags).GetValue(leg);
-            Vector3 forward = result * Vector3.forward;
-            float pitch = Mathf.Asin(Mathf.Clamp(Vector3.Dot(forward, Vector3.up), -1f, 1f)) * Mathf.Rad2Deg;
-            Assert.That(pitch, Is.GreaterThan(-40f), "캡이 발끝을 더 내리면 안 됨 — 회전 방향 반전 회귀");
-            Assert.That(pitch, Is.InRange(-35.3f, -33.0f),
-                "tanh 소프트캡: -40° 입력은 -(25+10·tanh(1.5))≈-34.05°로 압축되어야 함");
         }
 
         private const BindingFlags Flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance;

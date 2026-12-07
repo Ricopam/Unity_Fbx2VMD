@@ -8,11 +8,12 @@ namespace Fbx2Vmd.FBXImporter
 {
     internal sealed partial class HumanoidMotionPlaybackController
     {
-        // 다리가 거의 펴져 자세에서 구한 굽힘면이 불안정해지는 기준(사인값) — 기존 다리 풀이와 같은 값.
+        // 다리가 거의 펴져 자세에서 구한 굽힘면이 불안정해지는 기준(사인값, 약 1도).
         private const float MinimumStablePlanBendSine = 0.0175f;
         // 지면을 찾지 못한 밑창에 기록하는 높이. 접지로 넣는 가장 높은 높이(체형 배율 × 0.08m)보다 충분히 큼.
         private const float AirborneSoleHeightMeters = 10f;
         private const string UncorrectedLegsCacheIdentity = "\nclip-foot-plan:none";
+        private const string FrameEditsCacheIdentityPrefix = "\nframe-edits:";
 
         private sealed class PlanLeg
         {
@@ -33,16 +34,11 @@ namespace Fbx2Vmd.FBXImporter
         // 지면을 한 번도 찾지 못해 계획을 만들지 못했는지 여부. 화면의 '지면 없음' 경고에 씀.
         private bool _isClipFootPlanGroundMissing;
 
-        /// <summary>
-        /// 발 접지를 프레임 단위 보정 대신 클립 전체 풀이(ClipFootSolver)로 처리할지 여부. 준비 전에 설정함.
-        /// 켜고도 계획을 만들지 못하면(본 누락·지면 없음) 하체 접지를 보정하지 않고 원본 자세로 재생함.
-        /// </summary>
-        internal bool UseClipFootPlan { get; set; }
-
-        // 하체 보정을 끄면(접지 반응 끔) 계획을 적용하지 않고 다른 접지 보정도 돌지 않아 끔/켬 비교 장면이 보정 전 다리로 나옴.
+        // 하체 보정을 끄면(접지 반응 끔) 계획을 적용하지 않아 끔/켬 비교 장면이 보정 전 다리로 나옴.
+        // 계획을 만들지 못한 경우(본 누락·지면 없음)도 하체 접지를 보정하지 않고 원본 자세로 재생함.
         // 프레임 편집이 생겨도 계획을 유지함: 편집 한 번에 클립 전체의 접지 방식이 바뀌면 고치지 않은 프레임의 다리까지 달라지기 때문.
         // 계획은 편집 전 자세로 만든 값이라, 다리·골반을 직접 고친 프레임은 고친 발목 위치에 계획 이동량만 더해지고 바닥에 다시 맞춰지지 않음.
-        internal bool IsClipFootPlanActive => UseClipFootPlan && _clipFootPlan != null && _isGroundResponseEnabled;
+        internal bool IsClipFootPlanActive => _clipFootPlan != null && _isGroundResponseEnabled;
 
         /// <summary>
         /// 클립 전 프레임의 보정 전 다리 궤적과 밑창 높이를 기록해 발 이동량·골반 하강 계획을 만듦.
@@ -54,10 +50,10 @@ namespace Fbx2Vmd.FBXImporter
             // 준비는 프레임 편집 문서를 비운 직후에만 불리므로 계획은 항상 편집 전 자세 기준임.
             bool canPrepare = State == HumanoidMotionPlaybackState.Ready && _isGroundResponseEnabled &&
                 animator != null && animator.isHuman;
-            if (!UseClipFootPlan)
-                return;
             if (!canPrepare || !TryResolvePlanLegs(animator))
             {
+                // 일부만 찾은 다리 본을 남기면 무보정 재생의 굽힘 방향 측정이 빈 본을 읽으므로 비움.
+                ClearClipFootPlan();
                 Debug.LogWarning("클립 전체 발 계획을 준비할 수 없어 하체 접지를 보정하지 않고 재생합니다(준비 상태·접지 반응·발가락을 포함한 다리 본 확인).");
                 return;
             }
@@ -201,8 +197,14 @@ namespace Fbx2Vmd.FBXImporter
             MovePlanFoot(_planLegs[0], leftTarget, leftBendNormal);
             MovePlanFoot(_planLegs[1], rightTarget, rightBendNormal);
             LastGroundingStatus = HumanoidFootGroundingStatus.Applied;
-            LastGroundingGate.evaluation_stage = "clip_foot_plan";
         }
+
+        // 원본 평가 직후의 굽힘면 법선(허벅지×정강이). 거의 펴진 다리에서 풀이 방향의 폴백으로 씀.
+        private static Vector3 CapturePlanBendNormal(PlanLeg leg) =>
+            Vector3.Cross(leg.Lower.position - leg.Upper.position, leg.Foot.position - leg.Lower.position);
+
+        private static bool IsFinite(Vector3 value) =>
+            float.IsFinite(value.x) && float.IsFinite(value.y) && float.IsFinite(value.z);
 
         private void MovePlanFoot(PlanLeg leg, Vector3 target, Vector3 capturedBendNormal)
         {
@@ -220,7 +222,7 @@ namespace Fbx2Vmd.FBXImporter
             if (toTarget.magnitude > reach)
                 target = leg.Upper.position + toTarget.normalized * reach;
             // 보정 전 자세의 무릎이 뒤로 꺾여 있으면(YYB/satisfaction_2 f870~894 오른쪽) 그 방향 그대로 풀 때 발을 올릴수록
-            // 더 뒤로 꺾이므로, 기존 접지 경로와 같은 해부학 기준 정합으로 굽힘면을 무릎 앞쪽에 맞춤.
+            // 더 뒤로 꺾이므로, 해부학 기준 정합으로 굽힘면을 무릎 앞쪽에 맞춤.
             Vector3 alignedBendNormal = Vector3.zero;
             bool isAligned = leg.BendReference != Vector3.zero && HumanoidLegPoseSolver.TryCalculateBendNormal(
                 upper, lower, target - leg.Upper.position, leg.Upper.rotation * leg.BendReference,
@@ -234,11 +236,17 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         // 표면 보정 캐시가 다른 하체 자세의 결과를 재사용하지 않도록 계획 내용을 키에 넣음.
-        // 계획을 쓰기로 했지만 적용하지 않는 동안은 다리가 보정 전 자세이므로, 기존 접지 경로로 구운 결과와 섞이지 않게 따로 표시함.
-        internal string GetClipFootPlanCacheIdentity()
+        // 계획을 적용하지 않는 동안은 다리가 보정 전 자세이므로 계획으로 구운 결과와 섞이지 않게 따로 표시함.
+        private string GetClipFootPlanCacheIdentity() =>
+            IsClipFootPlanActive ? _clipFootPlanCacheIdentity : UncorrectedLegsCacheIdentity;
+
+        // 표면 보정 캐시 키에 넣는 자세 식별자. 같은 클립이라도 하체 계획·손·소매 보정·프레임 편집이 다르면 자세가 달라짐.
+        internal string GetNativePoseCacheIdentity()
         {
-            if (!UseClipFootPlan) return string.Empty;
-            return IsClipFootPlanActive ? _clipFootPlanCacheIdentity : UncorrectedLegsCacheIdentity;
+            string identity = GetHandPushoutCacheIdentity() + GetSleeveFlapCacheIdentity() + GetClipFootPlanCacheIdentity();
+            // 발 계획은 프레임 편집 중에도 같은 식별자를 내므로, 편집 전이나 다른 편집으로 구운 결과와 섞이지 않게 편집 내용을 키에 넣음.
+            bool hasFrameEdits = _poseCorrectionDocument != null && _poseCorrectionDocument.FrameCount > 0;
+            return hasFrameEdits ? identity + FrameEditsCacheIdentityPrefix + JsonUtility.ToJson(_poseCorrectionDocument) : identity;
         }
 
         private static string HashClipFootPlan(ClipFootPlan plan)
@@ -262,7 +270,7 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         // 재생기가 값이 바뀌지 않은 본을 다시 쓰지 않는 모델(testPrefab)에서는 계획이 옮긴 골반·다리가 남아
-        // 평가마다 누적되므로, 다음 평가 전에 계획 적용 전 자세로 되돌림(기존 접지 경로의 RestoreAppliedPose와 같은 방침).
+        // 평가마다 누적되므로, 다음 평가 전에 계획 적용 전 자세로 되돌림.
         private void RestoreClipFootPlanPose()
         {
             if (_planHips != null && _planHipsLocalPositionBeforeDrop.HasValue)

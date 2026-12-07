@@ -18,8 +18,6 @@ namespace Fbx2Vmd.FBXImporter
         public int[] side_capture_frames;
         public int screen_width;
         public int screen_height;
-        // -1이면 미지정으로 파이프라인 기본값을 따름, 0이면 명시 해제, 양수면 해당 알파로 활성.
-        public float ik_goal_alpha = -1f;
         // 영상 녹화 증거 수집(capture_motion_recording_evidence) 파라미터.
         public bool recording_range_enabled;
         public int recording_start_frame;

@@ -326,7 +326,7 @@ namespace Fbx2Vmd.FBXImporter
         public string SessionStatusMessage => LastSessionMessage;
         public float ImportedMotionRecordingProgress =>
             _humanoidMotionRecordingController?.NormalizedRecordingProgress ?? 0f;
-        // 마지막으로 평가된 프레임의 하체 접지 상태 이름(Applied·Fallback·NoGround·Disabled·Unavailable).
+        // 마지막으로 평가된 프레임의 하체 접지 상태 이름(Applied·NoGround·Disabled·Unavailable).
         public string ImportedMotionFootGroundingStatus =>
             (_humanoidMotionPlaybackController?.LastGroundingStatus ??
                 HumanoidFootGroundingStatus.Unavailable).ToString();
@@ -365,32 +365,18 @@ namespace Fbx2Vmd.FBXImporter
             _humanoidMotionPlaybackController?.ClipName ?? string.Empty;
         public int ImportedMotionPoseCorrectionFrameCount =>
             _poseCorrectionDocument?.FrameCount ?? 0;
-        // 다음 FBX 준비부터 발 접지를 클립 전체 풀이로 처리함. 기본은 켬이며, 끄면 기존 접지 경로로 돌아가 비교와 롤백에 씀.
-        // 켠 채로 계획을 만들지 못하면(발가락 본 없음·지면 없음) 하체 접지를 보정하지 않고 재생함.
-        internal bool UseClipFootPlan { get; set; } = true;
         internal bool IsImportedMotionClipFootPlanActive =>
             _humanoidMotionPlaybackController?.IsClipFootPlanActive ?? false;
-        // evidence 캡처처럼 준비된 재생 세션에 goal IK 실험 경로를 켤 때 사용한다.
-        internal void SetImportedMotionIkGoalFootDrive(bool isEnabled, float alpha) =>
-            _humanoidMotionPlaybackController?.SetIkGoalFootDrive(isEnabled, alpha);
-        // 준비된 재생 세션의 정지 발 순간이동 확산을 토글한다 — A/B 검증과 롤백 경로.
-        internal void SetImportedMotionFootStepDiffusion(bool isEnabled) =>
-            _humanoidMotionPlaybackController?.SetFootStepDiffusion(isEnabled);
         // 준비된 재생 세션의 접지 반응을 토글함 — 시연 영상 끔/켬 비교 경로.
         internal void SetImportedMotionGroundResponse(bool isEnabled) =>
             _humanoidMotionPlaybackController?.SetGroundResponseEnabled(isEnabled);
         internal bool IsImportedMotionGroundResponseEnabled =>
             _humanoidMotionPlaybackController?.IsGroundResponseEnabled ?? false;
-        // 스위치가 켜져도 데이터 부족으로 드라이버가 초기화되지 않으면 실제로는 꺼진 것이므로 활성 여부를 봄.
-        internal bool IsImportedMotionIkGoalFootDriveActive =>
-            _humanoidMotionPlaybackController?.IsIkGoalFootDriveActive ?? false;
         // 표면 보정 스위치가 켜져 있어도 준비 오류·재생 장애면 실제로 적용되지 않음.
         internal string CurrentNativeSkinningCorrectionFault =>
             !string.IsNullOrEmpty(_nativeSkinningCorrectionSetupError) ? _nativeSkinningCorrectionSetupError
             : (_nativeSkinningCorrectionPlaybackDriver?.IsFaulted ?? false) ? _nativeSkinningCorrectionPlaybackDriver.FailureMessage
             : string.Empty;
-        internal bool IsImportedMotionFootStepDiffusionEnabled =>
-            _humanoidMotionPlaybackController?.IsFootStepDiffusionEnabled ?? false;
 #if UNITY_EDITOR
         internal bool ShouldUseEditorHumanoidPlaybackSession =>
             Application.isPlaying && !EditorDiagnosticSession.IsRecordingOverrideActive;

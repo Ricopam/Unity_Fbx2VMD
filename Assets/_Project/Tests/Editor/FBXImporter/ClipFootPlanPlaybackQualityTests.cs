@@ -63,7 +63,6 @@ namespace Tests.Editor.FBXImporter
                 Animator animator = target.GetComponentInChildren<Animator>(true);
                 animator.enabled = true;
                 pipeline.targetCharacter = target;
-                pipeline.UseClipFootPlan = true;
                 Invoke(pipeline, "PrepareRuntimeHumanoidPlayback", animator, clip, "runtime-motion", imported, ClipPath);
                 object controller = Field(pipeline, "_humanoidMotionPlaybackController");
                 Assert.That((bool)Property(controller, "IsClipFootPlanActive"), Is.True, "클립 전체 발 계획 경로가 실제로 쓰여야 함");

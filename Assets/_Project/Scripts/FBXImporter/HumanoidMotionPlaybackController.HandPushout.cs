@@ -87,13 +87,11 @@ namespace Fbx2Vmd.FBXImporter
             _leftArm = _rightArm = null;
         }
 
-        // 클립 단위로 준비한 보정을 모두 비움. 골반 보정은 자세를 되돌려야 하므로 기존 순서를 유지함.
+        // 클립 단위로 준비한 보정을 모두 비움.
         private void ClearPreparedClipCorrections()
         {
             ClearHandContactPushout();
             ClearSleeveFlapPushout();
-            ClearPelvisLoweringEnvelope();
-            ClearSupportCurves();
             ClearClipFootPlan();
         }
     }
