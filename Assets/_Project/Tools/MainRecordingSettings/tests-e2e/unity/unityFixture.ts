@@ -13,6 +13,4 @@ export interface UnityFixture {
   startVideo(): Promise<void>;
   /** 녹화를 끝내고 attempt 산출물 상대 경로를 돌려준다. */
   stopVideo(): Promise<readonly string[]>;
-  /** satisfaction_2 풀클립 계측(수 분 소요). all-frames CSV가 artifact로 첨부된다. */
-  fullClipMetrics(fields?: Record<string, unknown>): Promise<UnityStatus>;
 }

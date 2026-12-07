@@ -52,33 +52,6 @@ test("F07 invalid input evidence", { platforms: ["unity"], timeout: 180_000 }, a
   }
 });
 
-// F09 — tetoris 라이브 발 증거(실재생 중 지면 근거 프레임).
-test("F09 foot live evidence", {
-  platforms: ["unity"], timeout: 1_300_000, tags: ["visual-review"]
-}, async (f) => {
-  const unity = (f as unknown as Fixtures).unity;
-  await prepareMainScene(unity);
-  await unity.enterPlay();
-  const status = await unity.run("capture_tetoris_live_foot_evidence", {
-    run_id: randomUUID()
-  }, 1_260_000);
-  await readJson(status.foot_live_state_path);
-});
-
-// F10 — satisfaction_2 풀클립 발 지표(208초, all-frames CSV).
-test("F10 full clip metrics", {
-  platforms: ["unity"], timeout: 1_980_000, tags: ["metrics"]
-}, async (f) => {
-  const unity = (f as unknown as Fixtures).unity;
-  await prepareMainScene(unity);
-  await unity.enterPlay();
-  const status = await unity.fullClipMetrics({ run_id: randomUUID() });
-  const state = await readJson(status.full_clip_state_path);
-  if (typeof state.row_count !== "number" || (state.row_count as number) <= 0) {
-    throw new Error("F10 all-frames CSV 행이 없습니다");
-  }
-});
-
 // F12-VMD — 풀클립 named VMD 산출. VMD 변환 보류로 명령이 제거되어 skip한다.
 // VMD 기능 복원 시 skip을 해제하고 명령을 되살린다.
 test("F12 full named vmd export", {
@@ -124,19 +97,6 @@ test("F06 quick vmd smoke", {
   if (typeof status.output_path !== "string" || status.output_path.length === 0) {
     throw new Error("F06 VMD 산출 경로가 없습니다");
   }
-});
-
-// F14 — testPrefab 대체 모델 풀클립 하체 계측.
-test("F14 alternate model metrics", {
-  platforms: ["unity"], timeout: 2_400_000, tags: ["metrics"]
-}, async (f) => {
-  const unity = (f as unknown as Fixtures).unity;
-  await prepareMainScene(unity);
-  await unity.enterPlay();
-  const status = await unity.run("capture_tetoris_testprefab_full_clip_metrics", {
-    run_id: randomUUID(), lower_body_only: true
-  }, 2_100_000);
-  await readJson(status.full_clip_state_path);
 });
 
 // F15 — 제품 UI 플로우 3해상도(가져오기→재생→일시정지→녹화→정지→오류 표시).

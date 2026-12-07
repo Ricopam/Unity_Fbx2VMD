@@ -45,6 +45,8 @@ node Tools/Boogle/run-product-smoke.mjs preselection
 
 ## 전체 프레임 계측과 사람 표식
 
+> 2026-12-07: `foot-live`, `grounding-live`, `full-clip`, `grounding-case`, `alternate-model`, `vrm-character` 모드는 제거됨. 이 모드들이 부르던 Unity 계측 명령이 기존 접지 계층 정리와 함께 삭제되어 실행하면 바로 오류로 끝난다. 아래 설명은 과거 실행 폴더를 읽을 때의 참고용이다.
+
 저장된 `Main_Auto` Edit 상태에서 `node Tools/Boogle/run-product-smoke.mjs full-clip`을 실행하면 `all-frames.csv`에 원본 FBX 발·발가락과 리타게팅 직후 대상 발·발가락의 높이·프레임 간 속도, 접지 평가 후 밑창·지지 수치가 같은 프레임으로 기록된다. 원본 FBX와 대상 모델의 좌표계·체형이 다르므로 높이를 직접 같은 물리 위치로 비교하지 않는다. 전체 프레임 CSV는 Game View 메시를 매 프레임 표시한 영상이 아니며, 화면 근거는 별도 캡처를 확인한다.
 
 `Main_Recoding`을 포함한 하체 교차 검증은 저장된 대상 씬의 Edit 상태에서 `grounding-case`를 실행한다. 케이스 JSON에 `scene_path`, `fbx_file`(파일명), `model_name`(씬에서 고유한 Humanoid 루트), `model_asset_path`(해시를 남길 에셋 경로)를 지정한다. 예: `{"scene_path":"Assets/_Project/Scene/Main_Recoding.unity","fbx_file":"satisfaction_2.fbx","model_name":"YYB Hatsune Miku_default_1.0ver","model_asset_path":"Assets/_Project/Model/YYB Hatsune Miku_default/YYB Hatsune Miku_default_1.0ver.fbx"}`. 실행 명령은 `node Tools/Boogle/run-product-smoke.mjs grounding-case Docs/Workflow/Local/runtime/grounding-case.json`이다. 결과는 기존 `full-clip/<runId>/<requestId>/`와 `full-clip-runs/<runId>/`에 남고, Play 전후의 모델·씬 상태를 비교한다. Native 준비에 막힌 모델의 접지 진단에만 `"lower_body_only":true`를 추가한다. 이때 실행 매니페스트의 `lowerBodyDirectAssessment`가 `DIAGNOSTIC_ONLY`이며 실제 재생의 합격 근거가 아니다. 기본 실행의 `MANUAL_REVIEW_REQUIRED`도 계측 완료일 뿐 화면 품질 합격이 아니다.

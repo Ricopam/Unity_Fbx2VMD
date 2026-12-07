@@ -339,7 +339,7 @@ namespace Fbx2Vmd.FBXImporter
                 cameraPath = System.IO.Path.Combine(_directory,
                     $"when-{when.Substring(0, 15)}_where-Auto_who-YYB_what-{step}_why-F15_how-cam.png");
                 ScreenCapture.CaptureScreenshot(imagePath);
-                FbxFullClipFootMetricsCapture.WriteGameViewPng(
+                FbxGameViewPngWriter.Write(
                     cameraPath, _screenWidth, _screenHeight, excludeUi: true);
             }
             _events.Add(new

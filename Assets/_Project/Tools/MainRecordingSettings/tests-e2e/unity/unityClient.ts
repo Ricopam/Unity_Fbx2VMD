@@ -20,10 +20,8 @@ export const UNITY_COMMANDS = {
   preselection: "capture_preselection_state",
   playback: "capture_playback_seek_evidence",
   invalidInput: "capture_invalid_input_evidence",
-  fullClip: "capture_satisfaction_full_clip_metrics",
   fullRegression: "capture_satisfaction_full_regression_evidence_208s_4k",
   fullNamedVmd: "capture_satisfaction_full_named_vmd",
-  alternateModel: "capture_tetoris_testprefab_full_clip_metrics",
   productUi: "capture_product_ui_flow",
   vrmExport: "capture_satisfaction_vrm",
   motionRecording: "capture_motion_recording_evidence"
@@ -42,7 +40,6 @@ export interface UnityStatus {
   environment_state_path?: string;
   preselection_state_path?: string;
   playback_state_path?: string;
-  full_clip_state_path?: string;
   vrm_output_path?: string;
   vrm_file_size_bytes?: number;
   frame_count?: number;

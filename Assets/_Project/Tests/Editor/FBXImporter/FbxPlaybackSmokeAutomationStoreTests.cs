@@ -78,19 +78,18 @@ namespace Tests.Editor.FBXImporter
 
         [TestCase(0f)]
         [TestCase(1f)]
-        public void Given_GroundingCase_When_SavingAndReading_Then_PreservesSceneInputAndModel(float alpha)
+        public void Given_PlaybackCase_When_SavingAndReading_Then_PreservesSceneAndInput(float alpha)
         {
             object store = CreateStore();
             object request = CreateEnvelope(
                 "FbxPlaybackSmokeAutomationRequest",
                 ("request_id", Guid.NewGuid().ToString("D")),
-                ("command", "capture_grounding_full_clip_metrics"),
+                ("command", "capture_playback_seek_evidence"),
                 ("scene_path", "Assets/_Project/Scene/Main_Recoding.unity"),
                 ("fbx_file", "tetoris_001.fbx"),
-                ("model_name", "testPrefab"),
                 ("ik_goal_alpha", alpha),
-                ("segment_starts", new[] { 216, 3858 }),
-                ("segment_ends", new[] { 238, 3870 }));
+                ("capture_frames", new[] { 216, 3858 }),
+                ("side_capture_frames", new[] { 238, 3870 }));
 
             Invoke(store, "SaveRequest", request);
             object loaded = Invoke(store, "ReadRequest");
@@ -98,10 +97,9 @@ namespace Tests.Editor.FBXImporter
             Assert.That(ReadField<string>(loaded, "scene_path"),
                 Is.EqualTo("Assets/_Project/Scene/Main_Recoding.unity"));
             Assert.That(ReadField<string>(loaded, "fbx_file"), Is.EqualTo("tetoris_001.fbx"));
-            Assert.That(ReadField<string>(loaded, "model_name"), Is.EqualTo("testPrefab"));
             Assert.That(ReadField<float>(loaded, "ik_goal_alpha"), Is.EqualTo(alpha));
-            CollectionAssert.AreEqual(new[] { 216, 3858 }, ReadField<int[]>(loaded, "segment_starts"));
-            CollectionAssert.AreEqual(new[] { 238, 3870 }, ReadField<int[]>(loaded, "segment_ends"));
+            CollectionAssert.AreEqual(new[] { 216, 3858 }, ReadField<int[]>(loaded, "capture_frames"));
+            CollectionAssert.AreEqual(new[] { 238, 3870 }, ReadField<int[]>(loaded, "side_capture_frames"));
         }
 
         [Test]

@@ -2413,6 +2413,12 @@ async function executeVrmCharacterComparison(runId, vrmFile) {
 
 async function main() {
   const mode = process.argv[2] || "smoke";
+  // ponytail: 이 모드들이 부르던 Unity 명령은 기존 접지 계측 도구와 함께 삭제됨(2026-12-07).
+  // playback·suite·contact-capture도 재생 근거에서 빠진 발 표면 값(left/right)과 삭제된 F10 CSV를 요구해 근거 무효로 판정됨.
+  // 아래 실행 함수 본문은 남아 있으나 도달하지 않음. 스크립트 전체가 삭제된 씬(Main_Auto)을 전제로 해 따로 퇴역 여부를 정할 때 함께 지움.
+  const removedModes = ["foot-live", "grounding-live", "full-clip", "grounding-case", "alternate-model", "vrm-character"];
+  if (removedModes.includes(mode))
+    throw new Error(`${mode} 모드는 제거되었습니다: 해당 Unity 계측 명령이 삭제되었습니다.`);
   if (!["smoke", "preselection", "playback", "foot-live", "grounding-live", "full-clip", "grounding-case", "contact-capture", "full-regression", "full-output", "vrm-output", "vrm-character", "manual-compare", "alternate-model", "product-ui", "segments", "invalid-input", "environment", "suite", "recover"].includes(mode) ||
       process.argv.length > (mode === "smoke" ? 2 : ["recover", "vrm-character", "contact-capture", "grounding-case", "grounding-live"].includes(mode) ? 4 : 3) ||
       (["grounding-case", "grounding-live"].includes(mode) && process.argv.length !== 4)) {

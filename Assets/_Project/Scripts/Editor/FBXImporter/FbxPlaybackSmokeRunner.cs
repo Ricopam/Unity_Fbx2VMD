@@ -4,15 +4,12 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Threading.Tasks;
 using Fbx2Vmd.FBXImporter;
 using Fbx2Vmd.Recording;
-using UniGLTF;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using VRM;
 
 namespace Fbx2Vmd.FBXImporter
 {
@@ -29,13 +26,6 @@ namespace Fbx2Vmd.FBXImporter
         private const string RunAllImportFbxTailCommand = "run_all_import_fbx_tail_31s";
         private const string CapturePreselectionStateCommand = "capture_preselection_state";
         private const string CapturePlaybackSeekEvidenceCommand = "capture_playback_seek_evidence";
-        private const string CaptureTetorisLiveFootEvidenceCommand = "capture_tetoris_live_foot_evidence";
-        private const string CaptureGroundingLiveFootEvidenceCommand = "capture_grounding_live_foot_evidence";
-        private const string CaptureSatisfactionFullClipMetricsCommand = "capture_satisfaction_full_clip_metrics";
-        private const string CaptureGroundingFullClipMetricsCommand = "capture_grounding_full_clip_metrics";
-        private const string CaptureTetorisTestPrefabFullClipCommand = "capture_tetoris_testprefab_full_clip_metrics";
-        private const string CaptureVrmBaselineCommand = "capture_vrm_mmd_head_metrics";
-        private const string CaptureVrmLoadedCommand = "capture_vrm_univrm_head_metrics";
         private const string CaptureProductUiFlowCommand = "capture_product_ui_flow";
         private const string CaptureMotionRecordingEvidenceCommand = "capture_motion_recording_evidence";
         private const string CaptureInvalidInputEvidenceCommand = "capture_invalid_input_evidence";
@@ -185,20 +175,8 @@ namespace Fbx2Vmd.FBXImporter
         private static DateTime _playbackCaptureStartedUtc;
         private static string _playbackEvidencePath;
         private static string _playbackCapturePath;
-        private static FbxFootLiveEvidenceCapture _footLiveEvidence;
-        private static FbxFullClipFootMetricsCapture _fullClipMetrics;
         private static FbxProductUiFlowCapture _productUiFlow;
         private static FbxMotionRecordingEvidenceCapture _motionRecordingEvidence;
-        private static FBXVmdPipeline _alternateModelPipeline;
-        private static GameObject _originalModel;
-        private static GameObject _alternateModel;
-        private static bool _originalModelWasActive;
-        private static bool _alternateModelWasActive;
-        private static Task<RuntimeGltfInstance> _vrmLoadTask;
-        private static FbxPlaybackSmokeAutomationRequest _vrmLoadRequest;
-        private static FBXVmdPipeline _vrmLoadPipeline;
-        private static GameObject _loadedVrmRoot;
-        private static string _vrmImportCapturePath;
         private static int _footEvidenceFrameIndex;
         private static readonly List<string> PlaybackStageLog = new List<string>();
         private enum InvalidInputPhase { None, MissingPath, InvalidAvatar }
@@ -447,12 +425,6 @@ namespace Fbx2Vmd.FBXImporter
 
         private static void PollAutomationRequest()
         {
-            if (_vrmLoadTask != null)
-            {
-                PollVrmLoading();
-                return;
-            }
-
             if (_productUiFlow != null)
             {
                 PollProductUiFlow();
@@ -462,18 +434,6 @@ namespace Fbx2Vmd.FBXImporter
             if (_motionRecordingEvidence != null)
             {
                 PollMotionRecordingEvidence();
-                return;
-            }
-
-            if (_fullClipMetrics != null)
-            {
-                PollFullClipMetrics();
-                return;
-            }
-
-            if (_footLiveEvidence != null)
-            {
-                PollFootLiveEvidence();
                 return;
             }
 
@@ -793,7 +753,7 @@ namespace Fbx2Vmd.FBXImporter
                         "Docs", "Workflow", "Local", "evidence", "boogle", "e2e-frames");
                     Directory.CreateDirectory(frameDirectory);
                     string framePath = Path.Combine(frameDirectory, $"{frameId:D}.png");
-                    FbxFullClipFootMetricsCapture.WriteGameViewPng(framePath);
+                    FbxGameViewPngWriter.Write(framePath);
                     WriteStatus(new FbxPlaybackSmokeAutomationStatus
                     {
                         request_id = request.request_id,
@@ -1040,7 +1000,7 @@ namespace Fbx2Vmd.FBXImporter
                 throw new InvalidOperationException("저장된 Main_Recoding 단일 씬에서 시험을 준비해야 합니다.");
             FBXVmdPipeline pipeline = FindRuntimeFBXVmdPipeline();
             if (pipeline == null || pipeline.IsProcessing || pipeline.HasPreparedImportedMotion ||
-                pipeline.IsImportedMotionRecording || IsBatchRunning() || _singleFBXVmdPipeline != null || _vrmLoadTask != null)
+                pipeline.IsImportedMotionRecording || IsBatchRunning() || _singleFBXVmdPipeline != null)
                 throw new InvalidOperationException("모션·다른 검증이 진행 중이거나 파이프라인이 없습니다.");
             var manager = Fbx2Vmd.CharacterLibrary.CharacterLibraryCoordinator.Current;
             if (manager != null && (manager.IsLoading || !string.IsNullOrEmpty(manager.ActiveEntryId)))
@@ -1155,7 +1115,7 @@ namespace Fbx2Vmd.FBXImporter
                 return false;
             }
 
-            if (IsBatchRunning() || _singleFBXVmdPipeline != null || _vrmLoadTask != null)
+            if (IsBatchRunning() || _singleFBXVmdPipeline != null)
             {
                 message = "smoke runner is already active";
                 return false;
@@ -1167,32 +1127,6 @@ namespace Fbx2Vmd.FBXImporter
                     return TryStartPreselectionCapture(request.request_id, out message);
                 case CapturePlaybackSeekEvidenceCommand:
                     return TryStartPlaybackEvidence(request, out message);
-                case CaptureTetorisLiveFootEvidenceCommand:
-                    if (!TryGetFBXVmdPipeline("tetoris_001.fbx", out FBXVmdPipeline footPipeline,
-                            interactive: false, out message)) return false;
-                    return FbxFootLiveEvidenceCapture.TryStart(footPipeline, request.request_id,
-                        request.run_id, out _footLiveEvidence, out message);
-                case CaptureSatisfactionFullClipMetricsCommand:
-                    if (!TryGetFBXVmdPipeline(SatisfactionFbxFileName, out FBXVmdPipeline fullPipeline,
-                            interactive: false, out message)) return false;
-                    return FbxFullClipFootMetricsCapture.TryStart(fullPipeline, request.request_id,
-                        request.run_id, out _fullClipMetrics, out message,
-                        ikGoalAlpha: request.ik_goal_alpha);
-                case CaptureGroundingFullClipMetricsCommand:
-                    return TryStartGroundingCapture(request, false, out message);
-                case CaptureGroundingLiveFootEvidenceCommand:
-                    return TryStartGroundingCapture(request, true, out message);
-                case CaptureTetorisTestPrefabFullClipCommand:
-                    return TryStartTestPrefabFullClip(request, out message);
-                case CaptureVrmBaselineCommand:
-                    if (!TryGetFBXVmdPipeline(SatisfactionFbxFileName,
-                            out FBXVmdPipeline vrmBaselinePipeline, interactive: false,
-                            out message)) return false;
-                    return FbxFullClipFootMetricsCapture.TryStart(vrmBaselinePipeline,
-                        request.request_id, request.run_id, out _fullClipMetrics, out message,
-                        SatisfactionFbxFileName, "VRM_MMD", frameLimit: 91, captureViews: true);
-                case CaptureVrmLoadedCommand:
-                    return TryStartVrmLoadedCapture(request, out message);
                 case CaptureProductUiFlowCommand:
                     if (!TryGetFBXVmdPipeline(SatisfactionFbxFileName,
                             out FBXVmdPipeline uiPipeline, interactive: false,
@@ -1573,8 +1507,6 @@ namespace Fbx2Vmd.FBXImporter
             public Quaternion right_ankle_rotation;
             public Quaternion left_toe_rotation;
             public Quaternion right_toe_rotation;
-            public HumanoidFootGroundingSnapshot left;
-            public HumanoidFootGroundingSnapshot right;
             public StageBoneEvidence[] f11_before_foot_stabilization;
             public StageBoneEvidence[] f11_after_foot_stabilization;
             public string f11_before_front_view_path;
@@ -1703,44 +1635,6 @@ namespace Fbx2Vmd.FBXImporter
                 PlaybackStageLog.Add(message);
         }
 
-        private static void PollFullClipMetrics()
-        {
-            _fullClipMetrics.Poll();
-            if (!_fullClipMetrics.IsFinished) return;
-            try
-            {
-                bool hasEvidence = _fullClipMetrics.HasEvidence;
-                string message = hasEvidence
-                    ? $"{_fullClipMetrics.CaseId} 구간 수집 완료, 화면 검토 필요"
-                    : _fullClipMetrics.FailureMessage;
-                WriteStatus(new FbxPlaybackSmokeAutomationStatus
-                {
-                    request_id = _activeAutomationRequestId,
-                    status = hasEvidence ? "completed" : "failed",
-                    updated_at = DateTime.Now.ToString("o", CultureInfo.InvariantCulture),
-                    command = _activeAutomationRequestedCommand,
-                    message = message,
-                    passed = hasEvidence,
-                    failure_stage = _fullClipMetrics.FailureStage,
-                    capture_path = _vrmImportCapturePath,
-                    full_clip_state_path = _fullClipMetrics.StatePath,
-                    manifest_path = _fullClipMetrics.StatePath,
-                    total_jobs = 1,
-                    success_jobs = hasEvidence ? 1 : 0,
-                    failures = hasEvidence ? Array.Empty<string>() : new[] { message }
-                });
-                TraceAutomation($"full clip id={_activeAutomationRequestId} evidence={hasEvidence} stage={_fullClipMetrics.FailureStage}");
-            }
-            finally
-            {
-                _fullClipMetrics.Dispose();
-                _fullClipMetrics = null;
-                RestoreAlternateModel();
-                ClearAutomationRequestState();
-                TryDeleteRequestFile();
-            }
-        }
-
         private static void PollProductUiFlow()
         {
             _productUiFlow.Poll();
@@ -1806,307 +1700,6 @@ namespace Fbx2Vmd.FBXImporter
             {
                 _motionRecordingEvidence.Dispose();
                 _motionRecordingEvidence = null;
-                ClearAutomationRequestState();
-                TryDeleteRequestFile();
-            }
-        }
-
-        private static bool TryStartTestPrefabFullClip(
-            FbxPlaybackSmokeAutomationRequest request, out string message)
-        {
-            if (!TryGetFBXVmdPipeline("tetoris_001.fbx", out FBXVmdPipeline pipeline,
-                    interactive: false, out message)) return false;
-            GameObject model = SceneManager.GetActiveScene().GetRootGameObjects()
-                .FirstOrDefault(root => root.name == "testPrefab");
-            Animator animator = model != null ? model.GetComponentInChildren<Animator>(true) : null;
-            if (pipeline.targetCharacter == null ||
-                !IsYybModelName(pipeline.targetCharacter.name) || model == null ||
-                animator == null || animator.avatar == null || !animator.avatar.isValid)
-            {
-                message = "F14는 Main_Recoding의 YYB 대상과 유효한 testPrefab Avatar가 필요합니다.";
-                return false;
-            }
-
-            _alternateModelPipeline = pipeline;
-            _originalModel = pipeline.targetCharacter;
-            _alternateModel = model;
-            _originalModelWasActive = _originalModel.activeSelf;
-            _alternateModelWasActive = model.activeSelf;
-            try
-            {
-                _originalModel.SetActive(false);
-                model.SetActive(true);
-                pipeline.targetCharacter = model;
-                if (FbxFullClipFootMetricsCapture.TryStart(pipeline, request.request_id,
-                    request.run_id, out _fullClipMetrics, out message,
-                    "tetoris_001.fbx", "F14", lowerBodyOnly: request.lower_body_only))
-                    return true;
-            }
-            finally
-            {
-                if (_fullClipMetrics == null) RestoreAlternateModel();
-            }
-            return false;
-        }
-
-        private static bool TryStartGroundingCapture(
-            FbxPlaybackSmokeAutomationRequest request, bool captureLive, out string message)
-        {
-            message = string.Empty;
-            Scene scene = SceneManager.GetActiveScene();
-            if (request.scene_path != MainRecordingScenePath ||
-                scene.path != request.scene_path || scene.isDirty ||
-                string.IsNullOrWhiteSpace(request.fbx_file) ||
-                Path.GetFileName(request.fbx_file) != request.fbx_file ||
-                !string.Equals(Path.GetExtension(request.fbx_file), ".fbx",
-                    StringComparison.OrdinalIgnoreCase) ||
-                string.IsNullOrWhiteSpace(request.model_name))
-            {
-                message = "저장된 지원 씬, FBX 파일명, 모델명이 필요합니다.";
-                return false;
-            }
-
-            if (!TryGetFBXVmdPipeline(request.fbx_file, out FBXVmdPipeline pipeline,
-                    interactive: false, out message)) return false;
-            GameObject[] matches = scene.GetRootGameObjects()
-                .SelectMany(root => root.GetComponentsInChildren<Transform>(true))
-                .Where(transform => transform.name == request.model_name)
-                .Select(transform => transform.gameObject).ToArray();
-            if (matches.Length != 1)
-            {
-                message = "씬에서 이름이 일치하는 모델이 정확히 하나여야 합니다.";
-                return false;
-            }
-            GameObject model = matches[0];
-            // 전체 클립 수집기는 선택한 모델 루트의 Animator를 직접 사용함.
-            Animator animator = model.GetComponent<Animator>();
-            if (animator?.avatar == null || !animator.avatar.isValid ||
-                !animator.avatar.isHuman)
-            {
-                message = "선택한 모델의 Humanoid Avatar가 유효하지 않습니다.";
-                return false;
-            }
-            if (pipeline.targetCharacter == model)
-            {
-                if (!model.activeInHierarchy)
-                {
-                    message = "현재 대상 모델이 비활성 상태입니다.";
-                    return false;
-                }
-                return TryStartSelectedGroundingCapture(pipeline, request, captureLive, out message);
-            }
-
-            _alternateModelPipeline = pipeline;
-            _originalModel = pipeline.targetCharacter;
-            _alternateModel = model;
-            _originalModelWasActive = _originalModel != null && _originalModel.activeSelf;
-            _alternateModelWasActive = model.activeSelf;
-            try
-            {
-                if (_originalModel != null) _originalModel.SetActive(false);
-                model.SetActive(true);
-                pipeline.targetCharacter = model;
-                return TryStartSelectedGroundingCapture(pipeline, request, captureLive, out message);
-            }
-            catch (Exception error)
-            {
-                message = $"하체 계측 대상 전환 실패: {error.Message}";
-                return false;
-            }
-            finally
-            {
-                if (captureLive ? _footLiveEvidence == null : _fullClipMetrics == null)
-                    RestoreAlternateModel();
-            }
-        }
-
-        private static bool TryStartSelectedGroundingCapture(FBXVmdPipeline pipeline,
-            FbxPlaybackSmokeAutomationRequest request, bool captureLive, out string message)
-        {
-            if (captureLive)
-                return FbxFootLiveEvidenceCapture.TryStart(pipeline, request.request_id,
-                    request.run_id, out _footLiveEvidence, out message, request.fbx_file,
-                    request.scene_path, request.segment_starts, request.segment_ends,
-                    continuousPlayback: true);
-            return FbxFullClipFootMetricsCapture.TryStart(pipeline, request.request_id,
-                request.run_id, out _fullClipMetrics, out message,
-                request.fbx_file, "F10", lowerBodyOnly: request.lower_body_only,
-                ikGoalAlpha: request.ik_goal_alpha < 0f ? 0f : request.ik_goal_alpha);
-        }
-
-        private static bool TryStartVrmLoadedCapture(
-            FbxPlaybackSmokeAutomationRequest request, out string message)
-        {
-            message = string.Empty;
-            if (request == null || !Guid.TryParse(request.run_id, out _) ||
-                !Guid.TryParse(request.request_id, out _) ||
-                string.IsNullOrWhiteSpace(request.vrm_file) ||
-                !string.Equals(Path.GetExtension(request.vrm_file), ".vrm",
-                    StringComparison.OrdinalIgnoreCase))
-            {
-                message = "UniVRM 비교용 VRM 파일과 실행 ID가 필요합니다.";
-                return false;
-            }
-
-            string vrmPath;
-            try { vrmPath = Path.GetFullPath(request.vrm_file); }
-            catch (Exception error)
-            {
-                message = $"VRM 파일 경로가 유효하지 않습니다: {error.Message}";
-                return false;
-            }
-            if (!File.Exists(vrmPath))
-            {
-                message = $"VRM 파일이 없습니다: {vrmPath}";
-                return false;
-            }
-            if (!TryGetFBXVmdPipeline(SatisfactionFbxFileName,
-                    out FBXVmdPipeline pipeline, interactive: false,
-                    out message)) return false;
-            if (pipeline.targetCharacter == null || !IsYybModelName(pipeline.targetCharacter.name))
-            {
-                message = "Main_Recoding의 MMD4Mecanim 기준 모델이 필요합니다.";
-                return false;
-            }
-
-            _vrmLoadRequest = request;
-            _vrmLoadPipeline = pipeline;
-            try
-            {
-                _vrmLoadTask = VrmUtility.LoadAsync(vrmPath, new RuntimeOnlyAwaitCaller());
-            }
-            catch (Exception error)
-            {
-                _vrmLoadRequest = null;
-                _vrmLoadPipeline = null;
-                message = $"UniVRM 파일 로딩을 시작할 수 없습니다: {error.Message}";
-                return false;
-            }
-            return true;
-        }
-
-        private static void PollVrmLoading()
-        {
-            if (!_vrmLoadTask.IsCompleted) return;
-            Task<RuntimeGltfInstance> task = _vrmLoadTask;
-            FbxPlaybackSmokeAutomationRequest request = _vrmLoadRequest;
-            FBXVmdPipeline pipeline = _vrmLoadPipeline;
-            _vrmLoadTask = null;
-            _vrmLoadRequest = null;
-            _vrmLoadPipeline = null;
-            string stage = "vrm_import";
-            try
-            {
-                RuntimeGltfInstance loaded = task.GetAwaiter().GetResult();
-                _loadedVrmRoot = loaded != null ? loaded.Root : null;
-                Animator animator = _loadedVrmRoot != null
-                    ? _loadedVrmRoot.GetComponent<Animator>() : null;
-                stage = "vrm_avatar";
-                if (animator == null || animator.avatar == null ||
-                    !animator.avatar.isValid || !animator.avatar.isHuman)
-                    throw new InvalidOperationException("UniVRM Humanoid Avatar가 유효하지 않습니다.");
-
-                loaded.ShowMeshes();
-                _loadedVrmRoot.name = "UniVRM Character";
-                _loadedVrmRoot.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-                _alternateModelPipeline = pipeline;
-                _originalModel = pipeline.targetCharacter;
-                _alternateModel = _loadedVrmRoot;
-                _originalModelWasActive = _originalModel.activeSelf;
-                _alternateModelWasActive = _alternateModel.activeSelf;
-                _originalModel.SetActive(false);
-                _alternateModel.SetActive(true);
-                pipeline.targetCharacter = _alternateModel;
-                stage = "vrm_evidence";
-                string evidenceDirectory = Path.Combine(Path.GetDirectoryName(Application.dataPath),
-                    "Docs", "Workflow", "Local", "evidence", "boogle", "vrm-character",
-                    Guid.Parse(request.run_id).ToString("D"),
-                    Guid.Parse(request.request_id).ToString("D"));
-                Directory.CreateDirectory(evidenceDirectory);
-                string importCapturePath = Path.Combine(evidenceDirectory, "import.png");
-                FbxFullClipFootMetricsCapture.WriteGameViewPng(importCapturePath);
-                _vrmImportCapturePath = importCapturePath;
-                stage = "vrm_capture_start";
-                if (!FbxFullClipFootMetricsCapture.TryStart(pipeline, request.request_id,
-                        request.run_id, out _fullClipMetrics, out string message,
-                        SatisfactionFbxFileName, "VRM_UNIVRM", frameLimit: 91,
-                        captureViews: true))
-                    throw new InvalidOperationException(message);
-                TraceAutomation($"UniVRM loaded id={request.request_id} model={_alternateModel.name}");
-            }
-            catch (Exception error)
-            {
-                string importCapturePath = _vrmImportCapturePath;
-                RestoreAlternateModel();
-                WriteStatus(new FbxPlaybackSmokeAutomationStatus
-                {
-                    request_id = request.request_id,
-                    status = "failed",
-                    updated_at = DateTime.Now.ToString("o", CultureInfo.InvariantCulture),
-                    command = _activeAutomationRequestedCommand,
-                    failure_stage = stage,
-                    capture_path = importCapturePath,
-                    message = error.Message,
-                    passed = false,
-                    failures = new[] { error.Message }
-                });
-                TraceAutomation($"UniVRM failed id={request.request_id} stage={stage} message={error.Message}");
-                ClearAutomationRequestState();
-                TryDeleteRequestFile();
-            }
-        }
-
-        private static void RestoreAlternateModel()
-        {
-            if (_alternateModelPipeline != null)
-                _alternateModelPipeline.targetCharacter = _originalModel;
-            if (_alternateModel != null && _alternateModel != _loadedVrmRoot)
-                _alternateModel.SetActive(_alternateModelWasActive);
-            if (_originalModel != null) _originalModel.SetActive(_originalModelWasActive);
-            if (_loadedVrmRoot != null)
-            {
-                _loadedVrmRoot.SetActive(false);
-                UnityEngine.Object.Destroy(_loadedVrmRoot);
-                _loadedVrmRoot = null;
-            }
-            _alternateModelPipeline = null;
-            _originalModel = null;
-            _alternateModel = null;
-            _vrmImportCapturePath = null;
-        }
-
-        private static void PollFootLiveEvidence()
-        {
-            _footLiveEvidence.Poll();
-            if (!_footLiveEvidence.IsFinished) return;
-            try
-            {
-                bool hasEvidence = _footLiveEvidence.HasEvidence;
-                string message = hasEvidence
-                    ? "F09 실제 시간 측정과 영상 수집, 사람 검토 필요"
-                    : _footLiveEvidence.FailureMessage;
-                WriteStatus(new FbxPlaybackSmokeAutomationStatus
-                {
-                    request_id = _activeAutomationRequestId,
-                    status = hasEvidence ? "completed" : "failed",
-                    updated_at = DateTime.Now.ToString("o", CultureInfo.InvariantCulture),
-                    command = _activeAutomationRequestedCommand,
-                    message = message,
-                    passed = hasEvidence,
-                    failure_stage = _footLiveEvidence.FailureStage,
-                    foot_live_state_path = _footLiveEvidence.StatePath,
-                    manifest_path = _footLiveEvidence.StatePath,
-                    total_jobs = 1,
-                    success_jobs = hasEvidence ? 1 : 0,
-                    failures = hasEvidence ? Array.Empty<string>() : new[] { message }
-                });
-                TraceAutomation($"foot live id={_activeAutomationRequestId} evidence={hasEvidence} stage={_footLiveEvidence.FailureStage}");
-            }
-            finally
-            {
-                _footLiveEvidence.Dispose();
-                _footLiveEvidence = null;
-                RestoreAlternateModel();
                 ClearAutomationRequestState();
                 TryDeleteRequestFile();
             }
@@ -2379,19 +1972,15 @@ namespace Fbx2Vmd.FBXImporter
             if (captureF11Views &&
                 (!TryCapturePoseView(viewRight, viewCenter, afterFrontPath, false) ||
                  !TryCapturePoseView(viewRight, viewCenter, afterSidePath, true))) return false;
-            if (!_playbackEvidencePipeline.TryCaptureImportedMotionFootSurface(
-                    out HumanoidFootGroundingSnapshot left,
-                    out HumanoidFootGroundingSnapshot right,
-                    out HumanoidFootGroundingStatus status,
-                    out _) ||
-                !_playbackEvidencePipeline.TryCaptureImportedMotionPose(out HumanPose pose)) return false;
+            // 클립 전체 발 계획 경로는 프레임별 밑창 표면 값을 내지 않으므로 접지 상태 이름만 남김.
+            if (!_playbackEvidencePipeline.TryCaptureImportedMotionPose(out HumanPose pose)) return false;
             _playbackCapturePath = Path.Combine(directory, prefix + "_how-GameView.png");
             var sample = new FootFrameEvidence
             {
                 requested_frame = frame,
                 actual_frame = _playbackEvidencePipeline.ImportedMotionCurrentFrameIndex,
                 time_seconds = _playbackEvidencePipeline.ImportedMotionCurrentTimeSeconds,
-                grounding_status = status.ToString(),
+                grounding_status = _playbackEvidencePipeline.ImportedMotionFootGroundingStatus,
                 root_position = _playbackEvidencePipeline.targetCharacter.transform.position,
                 hips_position = hips.position,
                 body_position = pose.bodyPosition,
@@ -2401,8 +1990,6 @@ namespace Fbx2Vmd.FBXImporter
                 right_ankle_rotation = rightFoot.rotation,
                 left_toe_rotation = leftToe.rotation,
                 right_toe_rotation = rightToe.rotation,
-                left = left,
-                right = right,
                 f11_before_foot_stabilization = beforeFootStabilization,
                 f11_after_foot_stabilization = afterFootStabilization,
                 f11_before_front_view_path = beforeFrontPath,

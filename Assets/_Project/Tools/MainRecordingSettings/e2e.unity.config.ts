@@ -29,7 +29,7 @@ export default {
       : [])
   ],
   output: ".e2e-unity",
-  // Unity 명령(임포트·녹화·풀클립 계측)은 웹 동작보다 훨씬 느리다.
+  // Unity 명령(임포트·녹화·재생 근거 수집)은 웹 동작보다 훨씬 느리다.
   timeout: 600_000,
   launchTimeout: 240_000,
   actionTimeout: 180_000,

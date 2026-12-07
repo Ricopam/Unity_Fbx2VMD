@@ -14,15 +14,10 @@ namespace Fbx2Vmd.FBXImporter
         public string run_id;
         public string scene_path;
         public string fbx_file;
-        public string model_name;
-        public int[] segment_starts;
-        public int[] segment_ends;
-        public string vrm_file;
         public int[] capture_frames;
         public int[] side_capture_frames;
         public int screen_width;
         public int screen_height;
-        public bool lower_body_only;
         // -1이면 미지정으로 파이프라인 기본값을 따름, 0이면 명시 해제, 양수면 해당 알파로 활성.
         public float ik_goal_alpha = -1f;
         // 영상 녹화 증거 수집(capture_motion_recording_evidence) 파라미터.
@@ -55,8 +50,6 @@ namespace Fbx2Vmd.FBXImporter
         public string capture_path;
         public string preselection_state_path;
         public string playback_state_path;
-        public string foot_live_state_path;
-        public string full_clip_state_path;
         public string failure_evidence_path;
         public string environment_state_path;
         public int total_jobs;

@@ -280,8 +280,8 @@ export function unityEngine(options?: UnityEngineOptions) {
   async function attachStatusArtifacts(status: Record<string, unknown>, fixtureContext: {
     attachArtifact: (kind: "log", relativePath: string) => void;
   }): Promise<void> {
-    const keys = ["manifest_path", "environment_state_path", "full_clip_state_path",
-      "playback_state_path", "preselection_state_path", "foot_live_state_path",
+    const keys = ["manifest_path", "environment_state_path",
+      "playback_state_path", "preselection_state_path",
       "failure_evidence_path", "output_path", "vrm_output_path", "capture_path"];
     for (const key of keys) {
       const value = status[key];
@@ -388,12 +388,6 @@ export function unityEngine(options?: UnityEngineOptions) {
         async exitPlay() {
           return runCommand(UNITY_COMMANDS.exitPlay, fixtureContext.operation(90_000));
         },
-        async fullClipMetrics(fields?: Record<string, unknown>) {
-          const status = await runCommand(UNITY_COMMANDS.fullClip,
-            fixtureContext.operation(1_800_000), fields, 1_800_000);
-          await attachStatusArtifacts(status, fixtureContext);
-          return status;
-        },
         async startVideo() {
           const operation = fixtureContext.operation(60_000);
           const env = await captureEnvironment(operation).catch(() => null);
@@ -417,7 +411,6 @@ export function unityEngine(options?: UnityEngineOptions) {
         environment: { kind: "resource", label: () => "unity environment" },
         enterPlay: { kind: "resource", label: () => "enter play", timeout: 90_000 },
         exitPlay: { kind: "resource", label: () => "exit play", timeout: 90_000 },
-        fullClipMetrics: { kind: "resource", label: () => "full clip metrics", timeout: 1_800_000 },
         startVideo: { kind: "resource", label: () => "start video", timeout: 60_000 },
         stopVideo: { kind: "resource", label: () => "stop video", timeout: 120_000 }
       })
