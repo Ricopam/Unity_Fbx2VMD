@@ -556,6 +556,85 @@ namespace Tests.Editor.FBXImporter
             }
         }
 
+        [Test]
+        public void Given_ClipFootPlan_When_EditingArmMuscleOnOneFrame_Then_PlanStaysActiveAndOtherFramesKeepLegPose()
+        {
+            // 프레임 편집이 하나라도 생기면 클립 전체의 발 접지가 기존 경로로 바뀌어, 팔만 고쳐도 다른 프레임의 다리가 달라졌음.
+            const string shortClipPath = "Assets/Resources/Import_FBX/Snake Hip Hop Dance.fbx";
+            const string modelPath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab";
+            const int editedFrame = 100, otherFrame = 200;
+            GameObject clipModelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(shortClipPath);
+            GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+            if (clipModelAsset == null || modelAsset == null)
+            {
+                Assert.Ignore("로컬 FBX 입력이 없는 환경에서는 회귀 검증을 생략함");
+            }
+            AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(shortClipPath).OfType<AnimationClip>()
+                .First(c => !c.name.StartsWith("__preview__", StringComparison.Ordinal));
+
+            var floor = new GameObject("프레임 편집 발 계획 검증 바닥") { hideFlags = HideFlags.HideAndDontSave };
+            floor.transform.position = new Vector3(0f, -0.05f, 0f);
+            floor.AddComponent<BoxCollider>().size = new Vector3(40f, 0.1f, 40f);
+            var pipelineObject = new GameObject("프레임 편집 발 계획 검증") { hideFlags = HideFlags.HideAndDontSave };
+            var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+            GameObject target = Object.Instantiate(modelAsset);
+            GameObject imported = Object.Instantiate(clipModelAsset);
+            target.hideFlags = HideFlags.HideAndDontSave;
+            imported.hideFlags = HideFlags.HideAndDontSave;
+            foreach (MonoBehaviour script in target.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                script.enabled = false;
+            }
+            try
+            {
+                Animator animator = target.GetComponentInChildren<Animator>(true);
+                animator.enabled = true;
+                pipeline.targetCharacter = target;
+                pipeline.UseClipFootPlan = true;
+                Invoke(pipeline, "PrepareRuntimeHumanoidPlayback", animator, clip, "runtime-motion", imported, shortClipPath);
+                object controller = Field(pipeline, "_humanoidMotionPlaybackController");
+                Assert.That((bool)Property(controller, "IsClipFootPlanActive"), Is.True, "편집 전에는 클립 전체 발 계획 경로여야 함");
+
+                Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                Transform leftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                Transform rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                Assert.That(pipeline.TrySeekImportedMotionFrame(otherFrame), Is.True);
+                Transform leftKnee = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+                Vector3 hipsBefore = hips.position, leftBefore = leftFoot.position, rightBefore = rightFoot.position;
+                Vector3 leftKneeBefore = leftKnee.position;
+                Quaternion leftRotationBefore = leftFoot.rotation;
+
+                string identityBeforeEdit = (string)Invoke(controller, "GetNativePoseCacheIdentity");
+                Assert.That(pipeline.TrySeekImportedMotionFrame(editedFrame), Is.True);
+                Vector3 editedFrameLeftBefore = leftFoot.position, editedFrameRightBefore = rightFoot.position;
+                Assert.That(pipeline.TryApplyImportedMotionMuscleDelta("Left Arm Down-Up", 0.2f), Is.True, "팔 근육 편집이 적용되어야 함");
+
+                Assert.That((bool)Property(controller, "IsClipFootPlanActive"), Is.True, "프레임 편집이 있어도 클립 전체 발 계획 경로가 유지되어야 함");
+                Assert.That(Vector3.Distance(leftFoot.position, editedFrameLeftBefore), Is.LessThan(0.0001f), "팔만 고친 프레임의 왼발목 위치가 편집 전과 같아야 함");
+                Assert.That(Vector3.Distance(rightFoot.position, editedFrameRightBefore), Is.LessThan(0.0001f), "팔만 고친 프레임의 오른발목 위치가 편집 전과 같아야 함");
+                Assert.That(pipeline.TrySeekImportedMotionFrame(otherFrame), Is.True);
+                Assert.That(Vector3.Distance(hips.position, hipsBefore), Is.LessThan(0.0001f), "편집하지 않은 프레임의 골반 위치가 편집 전과 같아야 함");
+                Assert.That(Vector3.Distance(leftFoot.position, leftBefore), Is.LessThan(0.0001f), "편집하지 않은 프레임의 왼발목 위치가 편집 전과 같아야 함");
+                Assert.That(Vector3.Distance(rightFoot.position, rightBefore), Is.LessThan(0.0001f), "편집하지 않은 프레임의 오른발목 위치가 편집 전과 같아야 함");
+                Assert.That(Vector3.Distance(leftKnee.position, leftKneeBefore), Is.LessThan(0.0001f), "편집하지 않은 프레임의 왼무릎 위치가 편집 전과 같아야 함");
+                Assert.That(Quaternion.Angle(leftFoot.rotation, leftRotationBefore), Is.LessThan(0.01f), "편집하지 않은 프레임의 왼발 회전이 편집 전과 같아야 함");
+
+                // 계획 식별자가 편집 전후 같으므로 표면 보정 캐시 키는 편집 내용으로 갈려야 함.
+                string identityAfterFirstEdit = (string)Invoke(controller, "GetNativePoseCacheIdentity");
+                Assert.That(identityAfterFirstEdit, Is.Not.EqualTo(identityBeforeEdit), "편집 전후의 자세 캐시 식별자가 달라야 함");
+                Assert.That(pipeline.TryApplyImportedMotionMuscleDelta("Left Arm Down-Up", 0.1f), Is.True);
+                Assert.That((string)Invoke(controller, "GetNativePoseCacheIdentity"), Is.Not.EqualTo(identityAfterFirstEdit),
+                    "편집 내용이 바뀌면 자세 캐시 식별자도 달라야 함");
+            }
+            finally
+            {
+                Object.DestroyImmediate(imported);
+                Object.DestroyImmediate(target);
+                Object.DestroyImmediate(pipelineObject);
+                Object.DestroyImmediate(floor);
+            }
+        }
+
         private static object Invoke(object target, string name,
             params object[] args) =>
             target.GetType().GetMethod(name, Flags).Invoke(target, args);

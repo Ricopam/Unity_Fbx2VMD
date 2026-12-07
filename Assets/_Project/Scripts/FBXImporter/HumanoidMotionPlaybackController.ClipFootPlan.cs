@@ -32,13 +32,14 @@ namespace Fbx2Vmd.FBXImporter
 
         /// <summary>
         /// 발 접지를 프레임 단위 보정 대신 클립 전체 풀이(ClipFootSolver)로 처리할지 여부. 준비 전에 설정함.
-        /// 켜도 계획을 만들지 못하면(본 누락·지면 없음·프레임 편집 중) 기존 접지 경로가 그대로 동작함.
+        /// 켜도 계획을 만들지 못하면(본 누락·지면 없음) 기존 접지 경로가 그대로 동작함.
         /// </summary>
         internal bool UseClipFootPlan { get; set; }
 
         // 하체 보정을 끄면(접지 반응 끔) 계획도 적용하지 않아 끔/켬 비교 장면이 보정 전 다리로 나옴.
-        internal bool IsClipFootPlanActive => UseClipFootPlan && _clipFootPlan != null && _isGroundResponseEnabled &&
-            (_poseCorrectionDocument == null || _poseCorrectionDocument.FrameCount == 0);
+        // 프레임 편집이 생겨도 계획을 유지함: 편집 한 번에 클립 전체의 접지 방식이 바뀌면 고치지 않은 프레임의 다리까지 달라지기 때문.
+        // 계획은 편집 전 자세로 만든 값이라, 다리·골반을 직접 고친 프레임은 고친 발목 위치에 계획 이동량만 더해지고 바닥에 다시 맞춰지지 않음.
+        internal bool IsClipFootPlanActive => UseClipFootPlan && _clipFootPlan != null && _isGroundResponseEnabled;
 
         /// <summary>
         /// 클립 전 프레임의 보정 전 다리 궤적과 밑창 높이를 기록해 발 이동량·골반 하강 계획을 만듦.
@@ -47,14 +48,14 @@ namespace Fbx2Vmd.FBXImporter
         internal void PrepareClipFootPlan(Animator animator)
         {
             ClearClipFootPlan();
+            // 준비는 프레임 편집 문서를 비운 직후에만 불리므로 계획은 항상 편집 전 자세 기준임.
             bool canPrepare = State == HumanoidMotionPlaybackState.Ready && _isGroundResponseEnabled &&
-                animator != null && animator.isHuman &&
-                (_poseCorrectionDocument == null || _poseCorrectionDocument.FrameCount == 0);
+                animator != null && animator.isHuman;
             if (!UseClipFootPlan)
                 return;
             if (!canPrepare || !TryResolvePlanLegs(animator))
             {
-                Debug.LogWarning("클립 전체 발 계획을 준비할 수 없어 기존 접지 경로로 재생합니다(준비 상태·접지 반응·프레임 편집·다리 본 확인).");
+                Debug.LogWarning("클립 전체 발 계획을 준비할 수 없어 기존 접지 경로로 재생합니다(준비 상태·접지 반응·다리 본 확인).");
                 return;
             }
 

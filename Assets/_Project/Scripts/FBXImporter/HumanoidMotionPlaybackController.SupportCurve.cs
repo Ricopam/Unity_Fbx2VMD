@@ -26,6 +26,9 @@ namespace Fbx2Vmd.FBXImporter
         {
             string curveIdentity = GetSupportCurveCacheIdentity() + GetPelvisLoweringEnvelopeCacheIdentity() +
                 GetHandPushoutCacheIdentity() + GetSleeveFlapCacheIdentity() + GetClipFootPlanCacheIdentity();
+            // 발 계획은 프레임 편집 중에도 같은 식별자를 내므로, 편집 전이나 다른 편집으로 구운 결과와 섞이지 않게 편집 내용을 키에 넣음.
+            bool hasFrameEdits = _poseCorrectionDocument != null && _poseCorrectionDocument.FrameCount > 0;
+            if (hasFrameEdits) curveIdentity += "\nframe-edits:" + JsonUtility.ToJson(_poseCorrectionDocument);
             HumanoidFootContactIntentLabelSet labels = _footContactStabilizer.IntentLabels;
             if (labels.RowCount == 0) return curveIdentity;
 
