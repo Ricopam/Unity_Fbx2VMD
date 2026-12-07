@@ -19,7 +19,7 @@ namespace Tests.Editor.FBXImporter
             if (UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
                     "Assets/Resources/Import_FBX/satisfaction_2.fbx") == null ||
                 UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
-                    Fbx2Vmd.FBXImporter.FbxDiagnostics.DefaultTargetPath) == null)
+                    Fbx2Vmd.FBXImporter.FbxIntentCalibration.DefaultTargetPath) == null)
                 Assert.Ignore("로컬 모션·모델 입력이 없는 환경에서는 실제 촬영 검증을 생략함");
             if (SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
                 Assert.Ignore("그래픽 장치가 없는 환경에서는 실제 촬영 검증을 생략함");

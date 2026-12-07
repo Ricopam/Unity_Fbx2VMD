@@ -18,6 +18,14 @@ namespace Fbx2Vmd.FBXImporter
     /// </summary>
     internal static class FbxIntentCalibration
     {
+        // 기본 입력 경로(대상 모델 경로는 자동 표식 도구와 공유)와 안정 접촉 판정 기준임.
+        internal const string DefaultClipPath =
+            "Assets/Resources/Import_FBX/satisfaction_2.fbx";
+        internal const string DefaultTargetPath =
+            "Assets/_Project/Model/YYB Hatsune Miku_default/YYB Hatsune Miku_default_1.0ver.fbx";
+        private const float ContactHeightMarginMeters = 0.03f;
+        private const float ContactSpeedLimitMetersPerSecond = 0.15f;
+
         internal sealed class FrameMetrics
         {
             internal int TruePositives, FalsePositives, FalseNegatives;
@@ -93,7 +101,7 @@ namespace Fbx2Vmd.FBXImporter
             try
             {
                 string clipPath = GetArgument("-clipPath") ??
-                    FbxDiagnostics.DefaultClipPath;
+                    DefaultClipPath;
                 string sourceKey = GetArgument("-sourceKey") ??
                     Path.GetFileName(clipPath);
                 outputDir = GetArgument("-outputDir") ?? outputDir;
@@ -108,7 +116,7 @@ namespace Fbx2Vmd.FBXImporter
                 Directory.CreateDirectory(outputDir);
                 File.WriteAllText(Path.Combine(outputDir, "calibration.json"),
                     "{\"error\":\"" +
-                    FbxDiagnostics.EscapeJson(error.Message) + "\"}");
+                    EscapeJson(error.Message) + "\"}");
                 Debug.LogError($"[FbxIntentCalibration] 실패: {error.Message}");
                 EditorApplication.Exit(2);
             }
@@ -271,7 +279,7 @@ namespace Fbx2Vmd.FBXImporter
                 string list = GetArgument("-clipList");
                 string[] clipPaths = string.IsNullOrEmpty(list)
                     ? new[] { GetArgument("-clipPath") ??
-                        FbxDiagnostics.DefaultClipPath }
+                        DefaultClipPath }
                     : list.Split(new[] { ';', '|' },
                             StringSplitOptions.RemoveEmptyEntries)
                         .Select(c => c.Trim()).ToArray();
@@ -377,7 +385,7 @@ namespace Fbx2Vmd.FBXImporter
             var contactCoverage = new List<int>();
             foreach (string side in new[] { "Left", "Right" })
             {
-                bool[] contact = FbxDiagnostics.DetectStableContactFrames(
+                bool[] contact = DetectStableContactFrames(
                     Midpoints(samples, side == "Left"), frameRate);
                 var confidentMask = new bool[frameCount];
                 var intents = (System.Collections.IEnumerable)estimate.GetType()
@@ -557,7 +565,7 @@ namespace Fbx2Vmd.FBXImporter
         {
             var json = new StringBuilder();
             json.Append("{\"source\":\"")
-                .Append(FbxDiagnostics.EscapeJson(sourceKey))
+                .Append(EscapeJson(sourceKey))
                 .Append("\",\"label_rows\":").Append(labelRows)
                 .Append(",\"frames\":").Append(frameCount)
                 .Append(",\"status\":\"").Append(status)
@@ -578,5 +586,89 @@ namespace Fbx2Vmd.FBXImporter
             }
             return null;
         }
+
+        // 에러 메시지의 개행·탭 같은 제어문자까지 이스케이프해 항상 유효한 JSON을 씀.
+        internal static string EscapeJson(string value)
+        {
+            if (string.IsNullOrEmpty(value)) return "";
+            var builder = new StringBuilder(value.Length);
+            foreach (char c in value)
+            {
+                if (c == '\\') builder.Append("\\\\");
+                else if (c == '"') builder.Append("\\\"");
+                else if (c == '\n') builder.Append("\\n");
+                else if (c == '\r') builder.Append("\\r");
+                else if (c == '\t') builder.Append("\\t");
+                else if (c < ' ')
+                {
+                    builder.Append("\\u").Append(((int)c)
+                        .ToString("x4", CultureInfo.InvariantCulture));
+                }
+                else builder.Append(c);
+            }
+            return builder.ToString();
+        }
+
+        // 낮은 높이·느린 수평 속도가 이어지는 프레임을 안정 접촉으로 판정함.
+        internal static bool[] DetectStableContactFrames(Vector3[] points,
+            float frameRate)
+        {
+            float[] sortedHeights = points.Select(p => p.y).OrderBy(v => v).ToArray();
+            int percentileIndex = Mathf.Clamp(
+                Mathf.CeilToInt(sortedHeights.Length * 0.02f) - 1,
+                0, sortedHeights.Length - 1);
+            float contactHeight = sortedHeights[percentileIndex] +
+                ContactHeightMarginMeters;
+            var candidates = new bool[points.Length];
+            var stable = new bool[points.Length];
+            for (int i = 0; i < points.Length; i++)
+            {
+                float speed = i == 0 ? 0f :
+                    HorizontalDistance(points[i - 1], points[i]) * frameRate;
+                candidates[i] = points[i].y <= contactHeight &&
+                    speed <= ContactSpeedLimitMetersPerSecond;
+                stable[i] = candidates[i] &&
+                    CenteredSpeed(points, i, frameRate) <=
+                    ContactSpeedLimitMetersPerSecond;
+            }
+            var result = new bool[points.Length];
+            int candidateStart = -1;
+            for (int i = 0; i <= candidates.Length; i++)
+            {
+                bool isCandidate = i < candidates.Length && candidates[i];
+                if (isCandidate && candidateStart < 0) { candidateStart = i; continue; }
+                if (isCandidate || candidateStart < 0) continue;
+                int firstStable = -1, lastStable = -1;
+                for (int j = candidateStart; j <= i - 1; j++)
+                {
+                    if (!stable[j]) continue;
+                    if (firstStable < 0) firstStable = j;
+                    lastStable = j;
+                }
+                if (firstStable >= 0)
+                {
+                    int contactStart = Mathf.Max(candidateStart, firstStable - 1);
+                    int contactEnd = Mathf.Min(i - 1, lastStable + 1);
+                    for (int j = contactStart; j <= contactEnd; j++) result[j] = true;
+                }
+                candidateStart = -1;
+            }
+            return result;
+        }
+
+        private static float CenteredSpeed(Vector3[] points, int index,
+            float frameRate)
+        {
+            if (points.Length <= 1) return 0f;
+            if (index == 0)
+                return Vector3.Distance(points[0], points[1]) * frameRate;
+            if (index == points.Length - 1)
+                return Vector3.Distance(points[index - 1], points[index]) * frameRate;
+            return Vector3.Distance(points[index - 1], points[index + 1]) *
+                frameRate * 0.5f;
+        }
+
+        private static float HorizontalDistance(Vector3 a, Vector3 b) =>
+            Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
     }
 }

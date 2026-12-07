@@ -913,7 +913,7 @@ namespace Fbx2Vmd.EditorTools.FBXImporter
             }
         }
 
-        // 리그 조립은 드리프트 진단과 같은 경로: 대상 모델에 원본 클립을 직접 재생.
+        // 리그 조립: 대상 모델에 원본 클립을 직접 재생.
         // withRender=false면 측정 전용으로 카메라·광원·간이 바닥을 만들지 않는다.
         private bool SetupRig() => SetupRig(true);
 
@@ -935,11 +935,11 @@ namespace Fbx2Vmd.EditorTools.FBXImporter
                 (_intent != null && _intent.frame_rate > 0f
                     ? _intent.frame_rate : clip.frameRate)));
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                global::Fbx2Vmd.FBXImporter.FbxDiagnostics.DefaultTargetPath);
+                global::Fbx2Vmd.FBXImporter.FbxIntentCalibration.DefaultTargetPath);
             if (prefab == null)
             {
                 _status = "대상 모델을 찾지 못했습니다: " +
-                    global::Fbx2Vmd.FBXImporter.FbxDiagnostics.DefaultTargetPath;
+                    global::Fbx2Vmd.FBXImporter.FbxIntentCalibration.DefaultTargetPath;
                 return false;
             }
             try
@@ -1591,7 +1591,7 @@ namespace Fbx2Vmd.EditorTools.FBXImporter
             return null;
         }
 
-        // 본체 어셈블리의 internal 컨트롤러를 리플렉션으로 사용(드리프트 진단과 동일).
+        // 본체 어셈블리의 internal 컨트롤러를 리플렉션으로 사용.
         private static IDisposable CreateController()
         {
             Type type = Type.GetType(
