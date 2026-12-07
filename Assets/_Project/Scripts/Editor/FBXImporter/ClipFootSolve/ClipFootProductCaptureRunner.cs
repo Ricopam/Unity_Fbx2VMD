@@ -12,6 +12,7 @@ namespace Fbx2Vmd.FBXImporter
     /// <summary>
     /// Main_Recoding Play 중 한 클립을 제품 설정 그대로(표면 보정·손 밀어내기 포함) 불러와 지정 구간의 최종 화면을 PNG로 남김.
     /// 접지 경로 설정(FBXVmdPipeline.UseClipFootPlan)을 바꿔 두 번 실행하면 같은 구도의 기존·새 경로 비교 재료가 됨.
+    /// 카메라는 구간마다 한 자리에 고정하고 바닥 격자를 함께 찍어, 발이 바닥에서 미끄러지는지 보이게 함.
     /// </summary>
     // ponytail: 가져오기→준비 대기 흐름이 MotionQualityCheckRunner·ClipFootSolveTrialRunner와 세 번째로 겹침.
     // 기존 접지 계층을 지울 때 시제품 비교 도구를 함께 정리하면서 공통 흐름 하나로 합칠 것.
@@ -27,8 +28,10 @@ namespace Fbx2Vmd.FBXImporter
 
         private readonly struct Step
         {
-            internal Step(int frame, bool isSaved) { Frame = frame; IsSaved = isSaved; }
+            internal Step(int frame, bool isSaved, int range) { Frame = frame; IsSaved = isSaved; Range = range; }
             internal int Frame { get; }
+            // 이 단계가 속한 구간의 순번. 고정 구도를 구간 단위로 고르는 데 씀.
+            internal int Range { get; }
             internal bool IsSaved { get; }
         }
 
@@ -39,6 +42,8 @@ namespace Fbx2Vmd.FBXImporter
         private readonly Stopwatch _watch = Stopwatch.StartNew();
         private readonly List<Step> _steps = new List<Step>();
         private readonly Dictionary<int, Vector3> _aims = new Dictionary<int, Vector3>();
+        // 구간 순번별 고정 카메라 조준점과, 그 구간에서 캐릭터가 조준점을 벗어날 수 있는 수평 거리의 상한.
+        private (Vector3 Aim, float Reach)[] _fixedViews;
         private ClipFootTrialFrameCapture _capture;
         private HumanoidMotionPlaybackController _controller;
         private Transform _hips;
@@ -165,13 +170,14 @@ namespace Fbx2Vmd.FBXImporter
 
         private void BuildSteps(int lastFrame)
         {
-            foreach (Vector2Int range in _capture.Ranges)
+            for (int index = 0; index < _capture.Ranges.Count; index++)
             {
+                Vector2Int range = _capture.Ranges[index];
                 int end = Mathf.Min(range.y, lastFrame);
                 for (int frame = Mathf.Max(0, range.x - PreRollFrames); frame <= end; frame++)
                 {
                     bool isSaved = frame >= range.x;
-                    _steps.Add(new Step(frame, isSaved));
+                    _steps.Add(new Step(frame, isSaved, index));
                     if (isSaved) _savedCount++;
                 }
             }
@@ -193,8 +199,27 @@ namespace Fbx2Vmd.FBXImporter
                 _aims[step.Frame] = aim;
             }
             if (_index < _steps.Count) return;
+            FixViewPerRange();
             _index = 0;
             _phase = Phase.Capturing;
+        }
+
+        // 카메라가 캐릭터를 따라가면 발이 바닥에서 미끄러지는지 보이지 않으므로, 구간마다 골반 이동 범위의 가운데에 조준점을 고정함.
+        private void FixViewPerRange()
+        {
+            var travels = new Bounds?[_capture.Ranges.Count];
+            foreach (Step step in _steps)
+            {
+                if (!step.IsSaved) continue;
+                Vector3 hips = _aims[step.Frame];
+                Vector3 onFloor = new Vector3(hips.x, 0f, hips.z);
+                Bounds travel = travels[step.Range] ?? new Bounds(onFloor, Vector3.zero);
+                travel.Encapsulate(onFloor);
+                travels[step.Range] = travel;
+            }
+            _fixedViews = new (Vector3, float)[travels.Length];
+            for (int index = 0; index < travels.Length; index++)
+                if (travels[index] is Bounds travel) _fixedViews[index] = (travel.center, travel.extents.magnitude);
         }
 
         // 한 갱신에 한 단계만 진행함: 탐색 → 표면 보정이 메시에 반영되길 기다림 → 저장. 앞 재생 프레임은 탐색만 함.
@@ -217,7 +242,8 @@ namespace Fbx2Vmd.FBXImporter
             if (step.IsSaved)
             {
                 if (Time.frameCount - _seekPlayerFrame < SettlePlayerFramesAfterSeek) return;
-                _capture.Save($"{_label}_{step.Frame:D5}.png", _aims[step.Frame]);
+                (Vector3 aim, float reach) = _fixedViews[step.Range];
+                _capture.Save($"{_label}_{step.Frame:D5}.png", aim, reach);
             }
             _seekPlayerFrame = -1;
             _index++;
