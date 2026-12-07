@@ -174,6 +174,13 @@ namespace Fbx2Vmd.FBXImporter
                 throw new InvalidOperationException(
                     "Unity Native Humanoid 재생에는 유효한 Humanoid Avatar가 필요합니다.");
             }
+
+            // 꺼진 모델은 재생 그래프가 본을 쓰지 않아 멈춘 자세로 준비가 끝나므로 미리 막음.
+            if (!targetAnimator.gameObject.activeInHierarchy)
+            {
+                throw new InvalidOperationException(
+                    "비활성 모델은 재생할 수 없습니다. 대상 캐릭터를 켠 뒤 다시 시도해 주세요.");
+            }
         }
 
         private static void ValidateClip(AnimationClip clip)

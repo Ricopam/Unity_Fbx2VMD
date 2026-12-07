@@ -131,6 +131,32 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_InactiveTarget_When_Initializing_Then_RejectsRequest()
+        {
+            // 꺼진 모델은 재생 그래프가 본을 쓰지 않아 멈춘 자세로 준비가 끝나므로 초기화에서 막아야 함.
+            GameObject target = InstantiateTarget();
+            object player = CreatePlayer();
+
+            try
+            {
+                target.SetActive(false);
+                Animator animator = target.GetComponentInChildren<Animator>(true);
+                AnimationClip clip = LoadHumanoidClip();
+
+                TargetInvocationException exception = Assert.Throws<TargetInvocationException>(
+                    () => Invoke(player, "Initialize", animator, clip));
+
+                Assert.That(exception.InnerException, Is.TypeOf<InvalidOperationException>());
+                Assert.That(exception.InnerException.Message, Does.Contain("비활성"));
+            }
+            finally
+            {
+                DisposePlayer(player);
+                UnityEngine.Object.DestroyImmediate(target);
+            }
+        }
+
+        [Test]
         public void Given_YybAndSatisfactionClip_When_EvaluatingNativeHumanoid_Then_MovesWithoutScaleOrBoneLengthChanges()
         {
             GameObject target = InstantiateTarget();
