@@ -1,10 +1,12 @@
 using System;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using Fbx2Vmd.FBXImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
 namespace Tests.Editor.FBXImporter
@@ -625,6 +627,102 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(pipeline.TryApplyImportedMotionMuscleDelta("Left Arm Down-Up", 0.1f), Is.True);
                 Assert.That((string)Invoke(controller, "GetNativePoseCacheIdentity"), Is.Not.EqualTo(identityAfterFirstEdit),
                     "편집 내용이 바뀌면 자세 캐시 식별자도 달라야 함");
+            }
+            finally
+            {
+                Object.DestroyImmediate(imported);
+                Object.DestroyImmediate(target);
+                Object.DestroyImmediate(pipelineObject);
+                Object.DestroyImmediate(floor);
+            }
+        }
+
+        // hasGround=true: 계획은 준비됐지만 하체 보정을 끈 경우. hasGround=false: 지면이 없어 계획 준비가 실패한 경우.
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Given_ClipFootPlanRequested_When_PlanCannotApply_Then_LegsStayAtUncorrectedPose(bool hasGround)
+        {
+            // 계획을 적용하지 못하면 기존 접지 계층(접촉 안정기 등)이 대신 돌아, 하체 보정 끔 화면이 보정 전 자세가 아니었음.
+            const string shortClipPath = "Assets/Resources/Import_FBX/Snake Hip Hop Dance.fbx";
+            const string modelPath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab";
+            const int checkedFrame = 200;
+            GameObject clipModelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(shortClipPath);
+            GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+            if (clipModelAsset == null || modelAsset == null)
+            {
+                Assert.Ignore("로컬 FBX 입력이 없는 환경에서는 회귀 검증을 생략함");
+            }
+            AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(shortClipPath).OfType<AnimationClip>()
+                .First(c => !c.name.StartsWith("__preview__", StringComparison.Ordinal));
+
+            // 열려 있는 씬의 바닥이 닿지 않는 먼 곳에서 실행해, 바닥 유무를 이 테스트가 정함.
+            Vector3 origin = new Vector3(200f, 0f, 200f);
+            var floor = new GameObject("발 계획 미적용 검증 바닥") { hideFlags = HideFlags.HideAndDontSave };
+            floor.transform.position = origin + new Vector3(0f, -0.05f, 0f);
+            if (hasGround)
+                floor.AddComponent<BoxCollider>().size = new Vector3(40f, 0.1f, 40f);
+            var pipelineObject = new GameObject("발 계획 미적용 검증") { hideFlags = HideFlags.HideAndDontSave };
+            var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+            GameObject target = Object.Instantiate(modelAsset);
+            GameObject imported = Object.Instantiate(clipModelAsset);
+            target.hideFlags = HideFlags.HideAndDontSave;
+            imported.hideFlags = HideFlags.HideAndDontSave;
+            target.transform.position = origin;
+            foreach (MonoBehaviour script in target.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                script.enabled = false;
+            }
+            try
+            {
+                Animator animator = target.GetComponentInChildren<Animator>(true);
+                animator.enabled = true;
+                pipeline.targetCharacter = target;
+                pipeline.UseClipFootPlan = true;
+                if (!hasGround)
+                    LogAssert.Expect(LogType.Warning, new Regex("하체 접지를 보정하지 않고 재생합니다"));
+                Invoke(pipeline, "PrepareRuntimeHumanoidPlayback", animator, clip, "runtime-motion", imported, shortClipPath);
+                object controller = Field(pipeline, "_humanoidMotionPlaybackController");
+                Assert.That((bool)Property(controller, "IsClipFootPlanActive"), Is.EqualTo(hasGround),
+                    "지면이 있을 때만 클립 전체 발 계획이 준비되어야 함");
+
+                Transform[] bones =
+                {
+                    animator.GetBoneTransform(HumanBodyBones.Hips),
+                    animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg), animator.GetBoneTransform(HumanBodyBones.LeftFoot),
+                    animator.GetBoneTransform(HumanBodyBones.RightLowerLeg), animator.GetBoneTransform(HumanBodyBones.RightFoot),
+                };
+                Assert.That(pipeline.TrySeekImportedMotionFrame(checkedFrame), Is.True);
+                Vector3[] corrected = bones.Select(bone => bone.position).ToArray();
+                string appliedIdentity = (string)Invoke(controller, "GetClipFootPlanCacheIdentity");
+                Vector3[] uncorrected = null;
+                Action capture = () => uncorrected = bones.Select(bone => bone.position).ToArray();
+                Assert.That((bool)Invoke(controller, "TryCapturePoseBeforeFootStabilization", capture), Is.True);
+
+                if (hasGround)
+                {
+                    float planMovement = Enumerable.Range(0, bones.Length)
+                        .Max(i => Vector3.Distance(corrected[i], uncorrected[i]));
+                    Assert.That(planMovement, Is.GreaterThan(0.0005f), "검증 프레임에서 계획이 다리를 실제로 옮겨야 끔 상태와 구분됨");
+                    Invoke(controller, "SetGroundResponseEnabled", false);
+                    Assert.That((bool)Property(controller, "IsClipFootPlanActive"), Is.False, "하체 보정을 끄면 계획을 적용하지 않아야 함");
+                }
+                for (int i = 0; i < bones.Length; i++)
+                    Assert.That(Vector3.Distance(bones[i].position, uncorrected[i]), Is.LessThan(0.0001f),
+                        bones[i].name + " 위치가 보정 전 자세와 같아야 함");
+                Assert.That((string)Invoke(controller, "GetClipFootPlanCacheIdentity"), Does.Contain("clip-foot-plan:none"),
+                    "계획을 적용하지 않는 동안에는 자세 캐시 키가 보정 없음으로 표시되어야 함");
+                Assert.That(pipeline.ImportedMotionFootGroundingStatus, Is.EqualTo(hasGround ? "Disabled" : "NoGround"),
+                    "화면에 보이는 접지 상태가 보정하지 않는 이유와 맞아야 함");
+
+                if (hasGround)
+                {
+                    Invoke(controller, "SetGroundResponseEnabled", true);
+                    for (int i = 0; i < bones.Length; i++)
+                        Assert.That(Vector3.Distance(bones[i].position, corrected[i]), Is.LessThan(0.0001f),
+                            bones[i].name + " 위치가 다시 켠 뒤 계획 적용 자세로 돌아와야 함");
+                    Assert.That((string)Invoke(controller, "GetClipFootPlanCacheIdentity"), Is.EqualTo(appliedIdentity),
+                        "다시 켠 뒤 자세 캐시 키가 계획 적용 때의 값으로 돌아와야 함");
+                }
             }
             finally
             {

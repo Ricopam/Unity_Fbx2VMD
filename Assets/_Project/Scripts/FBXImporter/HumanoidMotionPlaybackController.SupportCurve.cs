@@ -18,7 +18,8 @@ namespace Fbx2Vmd.FBXImporter
         private bool _isPreparingSupportCurves;
 
         // 클립 전체 발 계획이 골반 높이까지 정하므로 그 경로에서는 지지 커브·골반 포락선을 쓰지 않음.
-        private bool CanUseSupportCurves => !_isPreparingSupportCurves && !IsClipFootPlanActive &&
+        // 계획을 적용하지 못하는 경우(하체 보정 끔·준비 실패)도 보정 없이 재생하므로 마찬가지임.
+        private bool CanUseSupportCurves => !_isPreparingSupportCurves && !UseClipFootPlan &&
             _isGroundResponseEnabled && _useFootStepDiffusion && IsIkGoalFootDriveActive && _footGoalAlpha == 1f &&
             (_poseCorrectionDocument == null || _poseCorrectionDocument.FrameCount == 0);
 

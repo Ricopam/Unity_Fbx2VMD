@@ -106,8 +106,8 @@ namespace Fbx2Vmd.FBXImporter
         {
             bool isApplied = TryApplyFootContactStabilizationCore(
                 leftBendNormal, rightBendNormal);
-            // 발 계층 최종 출력의 단발 순간이동을 확산 — 모든 경로 반환부를 감쌈.
-            if (_useFootStepDiffusion && !IsClipFootPlanActive)
+            // 발 계층 최종 출력의 단발 순간이동을 확산 — 기존 접지 경로의 모든 반환부를 감쌈(발 계획 경로에서는 쓰지 않음).
+            if (_useFootStepDiffusion && !UseClipFootPlan)
                 using (PerfScope.Measure("PlaybackController.FootStabilization.StepDiffusion"))
                     _footStepDiffuser.TryApply(CurrentTimeSeconds, ClipFrameRate,
                         _isGroundResponseEnabled ? _groundResponse : null, _footGrounding);
@@ -134,6 +134,15 @@ namespace Fbx2Vmd.FBXImporter
             if (IsClipFootPlanActive)
             {
                 ApplyClipFootPlan(leftBendNormal, rightBendNormal);
+                return true;
+            }
+            // 발 계획을 쓰기로 했는데 적용할 수 없으면(하체 보정 끔·준비 실패·준비 전) 다리를 고치지 않고 원본 자세 그대로 둠.
+            // 실패가 아니라 보정 없는 정상 평가이므로 true를 돌려 손·소매 보정과 재생이 이어지게 함.
+            if (UseClipFootPlan)
+            {
+                LastGroundingGate.evaluation_stage = "uncorrected";
+                if (_isGroundResponseEnabled && _isClipFootPlanGroundMissing)
+                    LastGroundingStatus = HumanoidFootGroundingStatus.NoGround;
                 return true;
             }
             bool goalDriverActive = IsIkGoalFootDriveActive;

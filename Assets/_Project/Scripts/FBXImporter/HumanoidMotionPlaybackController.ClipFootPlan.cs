@@ -12,6 +12,7 @@ namespace Fbx2Vmd.FBXImporter
         private const float MinimumStablePlanBendSine = 0.0175f;
         // 지면을 찾지 못한 밑창에 기록하는 높이. 접지로 넣는 가장 높은 높이(체형 배율 × 0.08m)보다 충분히 큼.
         private const float AirborneSoleHeightMeters = 10f;
+        private const string UncorrectedLegsCacheIdentity = "\nclip-foot-plan:none";
 
         private sealed class PlanLeg
         {
@@ -29,14 +30,16 @@ namespace Fbx2Vmd.FBXImporter
         // 계획이 골반을 내리기 전의 로컬 위치. 내린 적이 없으면 null.
         private Vector3? _planHipsLocalPositionBeforeDrop;
         private PlanLeg[] _planLegs;
+        // 지면을 한 번도 찾지 못해 계획을 만들지 못했는지 여부. 화면의 '지면 없음' 경고에 씀.
+        private bool _isClipFootPlanGroundMissing;
 
         /// <summary>
         /// 발 접지를 프레임 단위 보정 대신 클립 전체 풀이(ClipFootSolver)로 처리할지 여부. 준비 전에 설정함.
-        /// 켜도 계획을 만들지 못하면(본 누락·지면 없음) 기존 접지 경로가 그대로 동작함.
+        /// 켜고도 계획을 만들지 못하면(본 누락·지면 없음) 하체 접지를 보정하지 않고 원본 자세로 재생함.
         /// </summary>
         internal bool UseClipFootPlan { get; set; }
 
-        // 하체 보정을 끄면(접지 반응 끔) 계획도 적용하지 않아 끔/켬 비교 장면이 보정 전 다리로 나옴.
+        // 하체 보정을 끄면(접지 반응 끔) 계획을 적용하지 않고 다른 접지 보정도 돌지 않아 끔/켬 비교 장면이 보정 전 다리로 나옴.
         // 프레임 편집이 생겨도 계획을 유지함: 편집 한 번에 클립 전체의 접지 방식이 바뀌면 고치지 않은 프레임의 다리까지 달라지기 때문.
         // 계획은 편집 전 자세로 만든 값이라, 다리·골반을 직접 고친 프레임은 고친 발목 위치에 계획 이동량만 더해지고 바닥에 다시 맞춰지지 않음.
         internal bool IsClipFootPlanActive => UseClipFootPlan && _clipFootPlan != null && _isGroundResponseEnabled;
@@ -55,7 +58,7 @@ namespace Fbx2Vmd.FBXImporter
                 return;
             if (!canPrepare || !TryResolvePlanLegs(animator))
             {
-                Debug.LogWarning("클립 전체 발 계획을 준비할 수 없어 기존 접지 경로로 재생합니다(준비 상태·접지 반응·다리 본 확인).");
+                Debug.LogWarning("클립 전체 발 계획을 준비할 수 없어 하체 접지를 보정하지 않고 재생합니다(준비 상태·접지 반응·발가락을 포함한 다리 본 확인).");
                 return;
             }
 
@@ -63,10 +66,10 @@ namespace Fbx2Vmd.FBXImporter
             var soles = new HumanoidFootSoleSampler[2];
             try
             {
-                ClipFootSolveInput input = RecordClipFootInput(animator, soles);
+                ClipFootSolveInput input = RecordClipFootInput(animator, soles, out _isClipFootPlanGroundMissing);
                 if (input == null)
                 {
-                    Debug.LogWarning("클립 전체 발 계획용 자세·밑창 측정에 실패해 기존 접지 경로로 재생합니다.");
+                    Debug.LogWarning("클립 전체 발 계획용 자세·밑창 측정에 실패했거나 지면이 없어 하체 접지를 보정하지 않고 재생합니다.");
                     return;
                 }
                 _clipFootPlan = ClipFootSolver.Solve(input);
@@ -118,9 +121,11 @@ namespace Fbx2Vmd.FBXImporter
             return leg;
         }
 
-        // 한 프레임이라도 자세 평가나 밑창 측정에 실패하거나 지면이 전혀 없으면 null을 돌려 기존 접지 경로로 남김.
-        private ClipFootSolveInput RecordClipFootInput(Animator animator, HumanoidFootSoleSampler[] soles)
+        // 한 프레임이라도 자세 평가나 밑창 측정에 실패하거나 지면이 전혀 없으면 null을 돌려 계획 없이(보정 없이) 재생하게 함.
+        private ClipFootSolveInput RecordClipFootInput(Animator animator, HumanoidFootSoleSampler[] soles,
+            out bool isGroundMissing)
         {
+            isGroundMissing = false;
             int count = LastFrameIndex + 1;
             var input = new ClipFootSolveInput
             {
@@ -157,7 +162,8 @@ namespace Fbx2Vmd.FBXImporter
                     input.LegLengths[side] = leg.Length;
                 }
             }
-            // 지면이 한 번도 잡히지 않은 씬에서는 계획이 아무것도 하지 않으므로 기존 경로(지면 없음 처리)에 맡김.
+            // 지면이 한 번도 잡히지 않은 씬에서는 계획이 할 일이 없으므로 만들지 않음.
+            isGroundMissing = !hasAnyGround;
             return hasAnyGround ? input : null;
         }
 
@@ -228,8 +234,12 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         // 표면 보정 캐시가 다른 하체 자세의 결과를 재사용하지 않도록 계획 내용을 키에 넣음.
-        internal string GetClipFootPlanCacheIdentity() =>
-            IsClipFootPlanActive ? _clipFootPlanCacheIdentity : string.Empty;
+        // 계획을 쓰기로 했지만 적용하지 않는 동안은 다리가 보정 전 자세이므로, 기존 접지 경로로 구운 결과와 섞이지 않게 따로 표시함.
+        internal string GetClipFootPlanCacheIdentity()
+        {
+            if (!UseClipFootPlan) return string.Empty;
+            return IsClipFootPlanActive ? _clipFootPlanCacheIdentity : UncorrectedLegsCacheIdentity;
+        }
 
         private static string HashClipFootPlan(ClipFootPlan plan)
         {
@@ -279,6 +289,7 @@ namespace Fbx2Vmd.FBXImporter
             RestoreClipFootPlanPose();
             _clipFootPlan = null;
             _clipFootPlanCacheIdentity = string.Empty;
+            _isClipFootPlanGroundMissing = false;
             _planLegs = null;
             _planRoot = _planHips = null;
         }

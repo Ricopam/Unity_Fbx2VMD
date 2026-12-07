@@ -152,7 +152,7 @@ namespace Fbx2Vmd.FBXImporter
         {
             if (_pipeline.IsPreparingImportedMotionCorrection || !_pipeline.IsImportedMotionPlaying) return;
             if (!_pipeline.TryPauseImportedMotion()) throw new InvalidOperationException("준비 후 일시정지 실패");
-            // 계획 준비가 실패해 기존 경로로 떨어졌는데 새 경로 이름표로 찍히면 비교가 같은 그림이 되므로 막음.
+            // 계획 준비가 실패해 보정 없이 재생되는데 새 경로 이름표로 찍히면 비교가 틀린 그림이 되므로 막음.
             if (_pipeline.IsImportedMotionClipFootPlanActive != _expectsClipFootPlan)
                 throw new InvalidOperationException(
                     $"접지 경로가 요청과 다릅니다(요청: 클립 전체 발 계획 {(_expectsClipFootPlan ? "켬" : "끔")}).");

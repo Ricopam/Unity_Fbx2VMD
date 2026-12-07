@@ -366,6 +366,7 @@ namespace Fbx2Vmd.FBXImporter
         public int ImportedMotionPoseCorrectionFrameCount =>
             _poseCorrectionDocument?.FrameCount ?? 0;
         // 다음 FBX 준비부터 발 접지를 클립 전체 풀이로 처리함. 기본은 켬이며, 끄면 기존 접지 경로로 돌아가 비교와 롤백에 씀.
+        // 켠 채로 계획을 만들지 못하면(발가락 본 없음·지면 없음) 하체 접지를 보정하지 않고 재생함.
         internal bool UseClipFootPlan { get; set; } = true;
         internal bool IsImportedMotionClipFootPlanActive =>
             _humanoidMotionPlaybackController?.IsClipFootPlanActive ?? false;

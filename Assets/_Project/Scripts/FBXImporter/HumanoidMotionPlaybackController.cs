@@ -95,7 +95,7 @@ namespace Fbx2Vmd.FBXImporter
                 EvaluateCurrentPoseWithCorrection();
         }
 
-        // goal IK 실험 경로 스위치. alpha=0 또는 데이터 부족이면 기존 접지 경로가 그대로 동작함.
+        // goal IK 경로 스위치. alpha=0 또는 데이터 부족이면 기존 접지 경로가 그대로 동작함. 클립 전체 발 계획을 쓰면 영향 없음.
         internal void SetIkGoalFootDrive(bool isEnabled, float alpha)
         {
             _useIkGoalFootDrive = isEnabled;
@@ -281,7 +281,7 @@ namespace Fbx2Vmd.FBXImporter
             // 가중치를 프레임별 갱신하되 gate 판정(핀 보정 목표·통과 여부)은 평가하지
             // 않으므로 gate 진단 열 해석은 stage로 구분해야 함.
             // 클립 전체 발 계획 경로는 프레임별 접지 평가를 하지 않아 표면 값이 준비 시점에 멈춰 있으므로 내주지 않음.
-            return IsPrepared && !IsClipFootPlanActive &&
+            return IsPrepared && !UseClipFootPlan &&
                 (LastGroundingStatus == HumanoidFootGroundingStatus.Applied ||
                  LastGroundingStatus == HumanoidFootGroundingStatus.NoGround ||
                  LastGroundingStatus == HumanoidFootGroundingStatus.Fallback) &&
