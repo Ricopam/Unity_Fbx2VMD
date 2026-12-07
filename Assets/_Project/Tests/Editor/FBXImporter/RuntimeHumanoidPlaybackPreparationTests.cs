@@ -488,6 +488,74 @@ namespace Tests.Editor.FBXImporter
             }
         }
 
+        [Test]
+        public void Given_ModelWhoseClipLeavesHipsPosition_When_SeekingWithClipFootPlan_Then_PelvisDropDoesNotAccumulate()
+        {
+            // testPrefab은 클립이 골반 본 위치를 다시 쓰지 않아, 계획의 골반 하강을 되돌리지 않으면 평가마다 누적돼 13m 아래로 꺼졌음.
+            const string shortClipPath = "Assets/Resources/Import_FBX/Snake Hip Hop Dance.fbx";
+            const string hipsKeepingModelPath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab";
+            GameObject clipModelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(shortClipPath);
+            GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(hipsKeepingModelPath);
+            if (clipModelAsset == null || modelAsset == null)
+            {
+                Assert.Ignore("로컬 FBX 입력이 없는 환경에서는 회귀 검증을 생략함");
+            }
+            AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(shortClipPath).OfType<AnimationClip>()
+                .First(c => !c.name.StartsWith("__preview__", StringComparison.Ordinal));
+
+            var floor = new GameObject("골반 누적 회귀 검증 바닥") { hideFlags = HideFlags.HideAndDontSave };
+            floor.transform.position = new Vector3(0f, -0.05f, 0f);
+            floor.AddComponent<BoxCollider>().size = new Vector3(40f, 0.1f, 40f);
+            var pipelineObject = new GameObject("골반 누적 회귀 검증") { hideFlags = HideFlags.HideAndDontSave };
+            var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+            GameObject target = Object.Instantiate(modelAsset);
+            GameObject imported = Object.Instantiate(clipModelAsset);
+            target.hideFlags = HideFlags.HideAndDontSave;
+            imported.hideFlags = HideFlags.HideAndDontSave;
+            foreach (MonoBehaviour script in target.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                script.enabled = false;
+            }
+            try
+            {
+                Animator animator = target.GetComponentInChildren<Animator>(true);
+                animator.enabled = true;
+                Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                float restHipsHeight = hips.position.y;
+                pipeline.targetCharacter = target;
+                pipeline.UseClipFootPlan = true;
+
+                Invoke(pipeline, "PrepareRuntimeHumanoidPlayback", animator, clip, "runtime-motion", imported, shortClipPath);
+                object controller = Field(pipeline, "_humanoidMotionPlaybackController");
+                Assert.That((bool)Property(controller, "IsClipFootPlanActive"), Is.True, "클립 전체 발 계획 경로가 실제로 쓰여야 함");
+
+                Transform leftFoot = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                Transform rightFoot = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                float seekSeconds = 100 / clip.frameRate;
+                Invoke(controller, "Seek", seekSeconds);
+                Vector3 firstHips = hips.position, firstLeftFoot = leftFoot.position, firstRightFoot = rightFoot.position;
+                // 골반 하강이 있는 프레임을 반드시 지나도록 클립 전체를 한 번 순회한 뒤 같은 프레임으로 돌아옴.
+                int frameCount = Mathf.FloorToInt(clip.length * clip.frameRate);
+                for (int frame = 0; frame <= frameCount; frame++)
+                {
+                    Invoke(controller, "Seek", frame / clip.frameRate);
+                }
+                Invoke(controller, "Seek", seekSeconds);
+
+                Assert.That(Vector3.Distance(hips.position, firstHips), Is.LessThan(0.0001f), "클립을 순회한 뒤에도 같은 프레임의 골반 위치가 같아야 함");
+                Assert.That(Vector3.Distance(leftFoot.position, firstLeftFoot), Is.LessThan(0.0001f), "클립을 순회한 뒤에도 같은 프레임의 왼발목 위치가 같아야 함");
+                Assert.That(Vector3.Distance(rightFoot.position, firstRightFoot), Is.LessThan(0.0001f), "클립을 순회한 뒤에도 같은 프레임의 오른발목 위치가 같아야 함");
+                Assert.That(firstHips.y, Is.EqualTo(restHipsHeight).Within(0.5f), "준비 중 전 프레임 순회가 골반을 누적해 내리면 안 됨");
+            }
+            finally
+            {
+                Object.DestroyImmediate(imported);
+                Object.DestroyImmediate(target);
+                Object.DestroyImmediate(pipelineObject);
+                Object.DestroyImmediate(floor);
+            }
+        }
+
         private static object Invoke(object target, string name,
             params object[] args) =>
             target.GetType().GetMethod(name, Flags).Invoke(target, args);

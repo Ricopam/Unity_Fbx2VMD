@@ -19,11 +19,15 @@ namespace Fbx2Vmd.FBXImporter
             internal float Length;
             // 허벅지 로컬 공간의 해부학 기준 굽힘 법선. 구하지 못하면 0이며 자세에서 구한 방향만 씀.
             internal Vector3 BendReference;
+            // 계획이 다리를 풀기 전의 로컬 회전(허벅지·정강이·발). 푼 적이 없으면 null.
+            internal Quaternion[] LocalRotationsBeforeSolve;
         }
 
         private ClipFootPlan _clipFootPlan;
         private string _clipFootPlanCacheIdentity = string.Empty;
         private Transform _planRoot, _planHips;
+        // 계획이 골반을 내리기 전의 로컬 위치. 내린 적이 없으면 null.
+        private Vector3? _planHipsLocalPositionBeforeDrop;
         private PlanLeg[] _planLegs;
 
         /// <summary>
@@ -184,6 +188,7 @@ namespace Fbx2Vmd.FBXImporter
                 _clipFootPlan.FootOffsets[0][before], _clipFootPlan.FootOffsets[0][after], blend);
             Vector3 rightTarget = _planLegs[1].Foot.position + Vector3.Lerp(
                 _clipFootPlan.FootOffsets[1][before], _clipFootPlan.FootOffsets[1][after], blend);
+            _planHipsLocalPositionBeforeDrop = _planHips.localPosition;
             _planHips.position += Vector3.down *
                 Mathf.Lerp(_clipFootPlan.PelvisDrop[before], _clipFootPlan.PelvisDrop[after], blend);
             MovePlanFoot(_planLegs[0], leftTarget, leftBendNormal);
@@ -216,6 +221,7 @@ namespace Fbx2Vmd.FBXImporter
             if (isAligned)
                 bendNormal = alignedBendNormal;
             Quaternion footRotation = leg.Foot.rotation;
+            leg.LocalRotationsBeforeSolve = new[] { leg.Upper.localRotation, leg.Lower.localRotation, leg.Foot.localRotation };
             IKSolverTrigonometric.Solve(leg.Upper, leg.Lower, leg.Foot, target, bendNormal, 1f);
             leg.Foot.rotation = footRotation;
         }
@@ -239,12 +245,37 @@ namespace Fbx2Vmd.FBXImporter
             writer.Flush();
             stream.Position = 0;
             using var hash = SHA256.Create();
-            // 계획 값이 같아도 다리 풀이 방식이 바뀌면 하체 자세가 달라지므로 적용 방식 판 번호를 함께 넣음(2: 해부학 기준 굽힘 정합).
-            return "\nclip-foot-plan:2:" + BitConverter.ToString(hash.ComputeHash(stream));
+            // 계획 값이 같아도 다리 풀이 방식이 바뀌면 하체 자세가 달라지므로 적용 방식 판 번호를 함께 넣음
+            // (2: 해부학 기준 굽힘 정합, 3: 골반 하강 누적 방지 — 누적된 자세로 구운 캐시를 버림).
+            return "\nclip-foot-plan:3:" + BitConverter.ToString(hash.ComputeHash(stream));
+        }
+
+        // 재생기가 값이 바뀌지 않은 본을 다시 쓰지 않는 모델(testPrefab)에서는 계획이 옮긴 골반·다리가 남아
+        // 평가마다 누적되므로, 다음 평가 전에 계획 적용 전 자세로 되돌림(기존 접지 경로의 RestoreAppliedPose와 같은 방침).
+        private void RestoreClipFootPlanPose()
+        {
+            if (_planHips != null && _planHipsLocalPositionBeforeDrop.HasValue)
+                _planHips.localPosition = _planHipsLocalPositionBeforeDrop.Value;
+            _planHipsLocalPositionBeforeDrop = null;
+            if (_planLegs == null)
+                return;
+            foreach (PlanLeg leg in _planLegs)
+            {
+                bool canRestore = leg?.LocalRotationsBeforeSolve != null && leg.Upper != null && leg.Lower != null && leg.Foot != null;
+                if (canRestore)
+                {
+                    leg.Upper.localRotation = leg.LocalRotationsBeforeSolve[0];
+                    leg.Lower.localRotation = leg.LocalRotationsBeforeSolve[1];
+                    leg.Foot.localRotation = leg.LocalRotationsBeforeSolve[2];
+                }
+                if (leg != null)
+                    leg.LocalRotationsBeforeSolve = null;
+            }
         }
 
         private void ClearClipFootPlan()
         {
+            RestoreClipFootPlanPose();
             _clipFootPlan = null;
             _clipFootPlanCacheIdentity = string.Empty;
             _planLegs = null;

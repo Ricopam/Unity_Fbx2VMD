@@ -105,6 +105,7 @@ namespace Fbx2Vmd.FBXImporter
         // 포락선은 지지 커브 뒤에 적용되므로 되돌릴 때는 포락선부터 되돌림.
         private void RestorePelvisCorrectionPoses()
         {
+            RestoreClipFootPlanPose();
             _pelvisEnvelopePose?.Restore();
             _supportCurvePose?.Restore();
         }
