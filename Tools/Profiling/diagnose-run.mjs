@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // 프로파일링 런의 자동 분석(findings)을 JEV 모델로 2차 진단하는 도구입니다.
-// Boogle의 review-contact-intent.mjs와 동일한 choice/확신도 패턴을 따릅니다.
+// 선택지와 확신도를 함께 받는 판정 패턴을 따릅니다.
 // 키가 없으면 pending_request만 jev.json에 남기고, 모델 판정은 항상 보조(자동 수정 없음)입니다.
 
 const profilingRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)),

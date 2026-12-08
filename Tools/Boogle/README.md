@@ -36,28 +36,10 @@ Unity Editor에서 대상 프로젝트를 열어 둔 상태로 실행한다. `--
 
 이 폴더의 Markdown 문서는 로컬 전용이며 Git 추적 대상에서 제외된다.
 
-## 과거 계측 폴더 분석과 사람 표식
+## 과거 계측 폴더
 
-`all-frames.csv`를 만들던 `full-clip` 계열 모드가 없어져 새 계측 폴더는 만들 수 없다. 아래 도구는 `Docs/Workflow/Local/evidence/boogle/` 아래 과거 실행 폴더를 읽을 때만 쓴다.
+`all-frames.csv`를 만들던 `full-clip` 계열 모드와, 그 파일을 읽던 분석·표식 도구(접촉 사건 분석, 자세 결함 계측, 사람 표식 검증·평가, Jev 보조 검토 등 12개)는 삭제했다. 평가 대상이던 프레임 단위 접지 계층이 없어져 새 계측으로는 같은 열을 만들 수 없기 때문이다.
 
-`playback`, `foot-live`, `full-clip` 실행 폴더의 `human-labels.csv`는 사람이 원본 모션을 먼저 보고 작성한다. `human-labels-template.csv`는 구간 확인용이므로 수정하지 않는다. 표식 완료 후 아래 명령으로 구간·양발·허용 표식·검토자 누락을 확인한다. 구조가 유효해도 원본 관찰 여부와 접지 의도는 자동 합격되지 않는다.
+`Docs/Workflow/Local/evidence/boogle/` 아래 과거 실행 폴더와 `human-labels.csv`는 그대로 남아 있다. 과거 수치를 다시 뽑아야 하면 도구가 들어 있는 마지막 커밋 `f065fb6c`에서 해당 파일을 꺼내 같은 폴더에 실행한다(이 폴더는 Git 추적 대상이 아니라 작업한 PC에만 있다).
 
-51열 전체 계측이 끝난 과거 폴더는 저장된 CSV만으로 원본 지지·자유발 후보, 불확실 구간, 전환점, 최종 결과와 어긋난 프레임을 추린다. 사람 표식과 Jev API 키는 필요하지 않다.
-
-```powershell
-node Tools/Boogle/analyze-contact-events.mjs "Docs/Workflow/Local/evidence/boogle/full-clip/RUN_ID/REQUEST_ID"
-```
-
-같은 로컬 실행 폴더에 `contact-events.json`을 기록한다. `full-clip` 외에도 허용된 증거 패밀리인 `full-clip-f14`(하체 전용 F14 경로)와 `vrm-character`의 `<RUN_ID>/<REQUEST_ID>` 폴더도 분석할 수 있고, 각 패밀리의 실행 매니페스트(`full-clip-runs`, `alternate-model-runs`, `vrm-character-runs`)와 경로가 맞지 않으면 거부한다. `review_queue`는 우선 검토할 사건 ID이며 원본 바닥 높이와 물리 이상 임계값은 임시 후보 기준이다. 원본의 XZ·압력 정보가 없어 고정·의도된 이동과 앞꿈치·뒤꿈치 접촉을 확정하지 않는다. 결과 `MANUAL_REVIEW_REQUIRED`는 화면·의도 확인 전의 상태이며 품질 합격을 뜻하지 않는다. `790` 같은 기존 시각 회귀 프레임은 사건이 없어도 다음 국소 캡처에서 별도 확인한다.
-
-```powershell
-node Tools/Boogle/validate-human-labels.mjs "Docs/Workflow/Local/evidence/boogle/full-clip/RUN_ID/REQUEST_ID/human-labels.csv"
-```
-
-Jev 보조 검토는 47열 이상 `full-clip` 계측 폴더에 별도 명령으로 실행한다. `TYPESAFE_API_KEY`가 없으면 외부 전송 없이 애매한 구간의 영어 요청 초안만 `jev-review.json`에 남긴다. 환경변수에 키가 있는 상태로 명령을 실행하면 구간당 원본 계측 1회, 예비 판정과 최종 지지 역할이 다를 때만 단계별 계측 1회를 Jev API에 보낸다. 키를 파일이나 Git에 저장하지 않는다.
-
-```powershell
-node Tools/Boogle/review-contact-intent.mjs "Docs/Workflow/Local/evidence/boogle/full-clip/RUN_ID/REQUEST_ID"
-```
-
-결과는 같은 로컬 폴더의 `jev-review.json`·`jev-review.csv`에 저장한다. Jev 응답은 검토 순서 제안이며 E2E 합격이나 제품 보정값을 바꾸지 않는다. 기존 39열 계측은 원본 속도 값이 없어 `BLOCKED`로 반환한다.
+`human-labels.csv`의 열은 `from_frame,to_frame,side,contact_label,motion_label,reviewer,notes`이다. 접촉 표식은 `앞꿈치`, `뒤꿈치`, `발 전체`, `공중`, `불확실`, 이동 표식은 `고정`, `구르기`, `의도된 이동`, `불확실`을 쓴다.

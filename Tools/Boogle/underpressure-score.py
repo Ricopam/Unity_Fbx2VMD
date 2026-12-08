@@ -30,7 +30,7 @@ UNITY_TO_UP = {
     "RightUpperLeg": "right_hip", "RightLowerLeg": "right_knee",
     "RightFoot": "right_ankle", "RightToes": "right_foot",
 }
-# 라벨 어휘는 한국어 원형(validate-human-labels.mjs 기준). 영어 별칭도 허용.
+# 라벨 어휘는 한국어 원형(human-labels.csv 표식 어휘). 영어 별칭도 허용.
 CONTACT_POSITIVE = {"앞꿈치", "뒤꿈치", "발 전체", "toe", "heel", "full_foot"}
 CONTACT_NEGATIVE = {"공중", "airborne"}  # 불확실/공백은 평가 제외
 
