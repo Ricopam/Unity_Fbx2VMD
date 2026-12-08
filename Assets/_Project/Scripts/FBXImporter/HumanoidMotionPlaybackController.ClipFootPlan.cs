@@ -265,8 +265,8 @@ namespace Fbx2Vmd.FBXImporter
             stream.Position = 0;
             using var hash = SHA256.Create();
             // 계획 값이 같아도 다리 풀이 방식이 바뀌면 하체 자세가 달라지므로 적용 방식 판 번호를 함께 넣음
-            // (2: 해부학 기준 굽힘 정합, 3: 골반 하강 누적 방지 — 누적된 자세로 구운 캐시를 버림).
-            return "\nclip-foot-plan:3:" + BitConverter.ToString(hash.ComputeHash(stream));
+            // (2: 해부학 기준 굽힘 정합, 3: 골반 하강 누적 방지, 4: 굽힘 기준을 근육 중립 자세에서 취득 — 이전 무릎 방향으로 구운 캐시를 버림).
+            return "\nclip-foot-plan:4:" + BitConverter.ToString(hash.ComputeHash(stream));
         }
 
         // 재생기가 값이 바뀌지 않은 본을 다시 쓰지 않는 모델(testPrefab)에서는 계획이 옮긴 골반·다리가 남아

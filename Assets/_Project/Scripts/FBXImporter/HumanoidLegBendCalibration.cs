@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Fbx2Vmd.FBXImporter
 {
     /// <summary>
-    /// 재생 준비 전 기준 모델의 복제본에서 허벅지 로컬 굽힘 평면을 취득함.
+    /// 모델 복제본을 근육 중립 자세로 만든 뒤 허벅지 로컬 굽힘 평면을 취득함. 결과는 호출 시점의 자세와 무관함.
     /// 모델·Avatar가 바뀔 때 다시 취득하고 같은 재생 세션에서는 결과를 보관함.
     /// </summary>
     internal static class HumanoidLegBendCalibration
@@ -14,9 +14,6 @@ namespace Fbx2Vmd.FBXImporter
             leftNormal = Vector3.zero;
             rightNormal = Vector3.zero;
             if (source == null || source.avatar == null || !source.avatar.isValid || !source.avatar.isHuman) return false;
-            int leftStretch = Array.IndexOf(HumanTrait.MuscleName, "Left Lower Leg Stretch");
-            int rightStretch = Array.IndexOf(HumanTrait.MuscleName, "Right Lower Leg Stretch");
-            if (leftStretch < 0 || rightStretch < 0) return false;
             GameObject temporaryRoot = null;
             try
             {
@@ -29,8 +26,9 @@ namespace Fbx2Vmd.FBXImporter
                 {
                     HumanPose pose = new HumanPose();
                     handler.GetHumanPose(ref pose);
-                    pose.muscles[leftStretch] = 0f;
-                    pose.muscles[rightStretch] = 0f;
+                    // 근육값을 모두 0(중립 자세)으로 두어 재는 순간의 자세가 기준에 섞이지 않게 함.
+                    // 현재 자세를 남기면 클립 첫 프레임 자세에 따라 같은 모델의 무릎 기준이 달라짐. 종아리 굽힘 0은 무릎이 굽은 자세임.
+                    Array.Clear(pose.muscles, 0, pose.muscles.Length);
                     handler.SetHumanPose(ref pose);
                     if (!TryReadNormal(animator, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, out Vector3 left) || !TryReadNormal(animator, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, out Vector3 right)) return false;
                     leftNormal = left;
