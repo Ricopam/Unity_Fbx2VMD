@@ -1073,7 +1073,7 @@ input {
   background: #ffffff;
 }
 
-/* ── 레일 메뉴 팝업 (Stitch warudo-context-menu-popup 재현) ── */
+/* ── 레일 메뉴 팝업 (Stitch reference-settings-context-menu-popup 재현) ── */
 .rail-menu-popup {
   position: absolute;
   left: 56px;
