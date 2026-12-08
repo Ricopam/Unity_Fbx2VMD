@@ -37,6 +37,7 @@ function percent(value) {
 const GROUNDING_VIEW = Object.freeze({
   Applied: { badge: "done", text: "적용" },
   NoGround: { badge: "warning", text: "지면 없음", warning: "하체 접지에 쓸 지면을 찾지 못했어요." },
+  PreparationFailed: { badge: "failed", text: "준비 실패", warning: "하체 접지를 준비하지 못해 다리를 보정하지 않고 재생해요. 모델의 다리·발가락 본 구성을 확인해 주세요." },
   Disabled: { badge: "", text: "꺼짐" }
 });
 
@@ -47,7 +48,7 @@ export function resolveCorrectionSummary(state) {
   const validCloths = state.validClothCount ?? 0;
   const hairSprings = state.hairSpringCount ?? 0;
   const items = [
-    { id: "grounding", group: "보정", label: "하체 접지", ...grounding, applied: grounding.badge === "done" || grounding.badge === "warning" },
+    { id: "grounding", group: "보정", label: "하체 접지", ...grounding, applied: grounding.badge === "done" },
     { id: "thumb", group: "보정", label: "엄지 보정", badge: state.isThumbGuardEnabled ? "done" : "", text: state.isThumbGuardEnabled ? "적용" : "꺼짐", applied: state.isThumbGuardEnabled === true },
     surfaceFailure
       ? { id: "surface", group: "보정", label: "표면 보정", badge: "failed", text: "준비 실패", applied: false, warning: `표면 보정: ${surfaceFailure}` }

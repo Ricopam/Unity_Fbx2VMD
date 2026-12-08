@@ -7,8 +7,10 @@ namespace Fbx2Vmd.FBXImporter
     {
         // 하체 보정을 끔.
         Disabled,
-        // 하체 보정을 켰지만 발 계획이 없어 보정하지 않음(준비 전·준비 실패).
+        // 하체 보정을 켰지만 아직 발 계획을 준비하지 않아 보정하지 않음(준비 전).
         Unavailable,
+        // 발 계획 준비에 실패해 보정하지 않음(다리 본 누락·자세나 밑창 측정 실패).
+        PreparationFailed,
         // 지면을 찾지 못해 보정하지 않음.
         NoGround,
         // 발 계획을 적용함.

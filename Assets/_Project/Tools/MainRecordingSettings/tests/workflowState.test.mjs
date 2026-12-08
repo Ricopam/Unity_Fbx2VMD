@@ -120,6 +120,13 @@ test("보정·물리 요약은 다섯 기능의 적용 수와 경고를 센다",
   const before = resolveCorrectionSummary({ ...ready, footGroundingStatus: "Unavailable" });
   assert.equal(before.items.find((item) => item.id === "grounding").badge, "ready");
   assert.equal(before.warnings.length, 0);
+  // 발 계획 준비에 실패하면 보정 없이 재생되므로 확인 전이 아니라 실패로 알림.
+  const failed = resolveCorrectionSummary({ ...ready, footGroundingStatus: "PreparationFailed" });
+  assert.equal(failed.items.find((item) => item.id === "grounding").badge, "failed");
+  assert.equal(failed.appliedCount, 4);
+  assert.match(failed.warnings[0], /하체 접지/);
+  // 지면이 없어 보정하지 못한 경우도 적용 수에 넣지 않음.
+  assert.equal(resolveCorrectionSummary({ ...ready, footGroundingStatus: "NoGround" }).appliedCount, 4);
 });
 
 test("재생 화면은 1부터 세는 현재/전체 프레임과 시간을 보인다", () => {

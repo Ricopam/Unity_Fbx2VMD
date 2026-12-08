@@ -517,9 +517,11 @@ namespace Tests.Editor.FBXImporter
                 object controller = Field(pipeline, "_humanoidMotionPlaybackController");
 
                 Assert.That((bool)Property(controller, "IsClipFootPlanActive"), Is.False, "다리 본이 모자라면 계획을 만들지 않아야 함");
+                Assert.That(pipeline.ImportedMotionFootGroundingStatus, Is.EqualTo("PreparationFailed"),
+                    "준비 직후 탐색·재생 전에도 실패로 표시되어야 함");
                 Assert.That(pipeline.TrySeekImportedMotionFrame(200), Is.True, "계획이 없어도 프레임 탐색이 성공해야 함");
-                Assert.That(pipeline.ImportedMotionFootGroundingStatus, Is.EqualTo("Unavailable"),
-                    "지면은 있지만 계획을 만들지 못한 상태로 표시되어야 함");
+                Assert.That(pipeline.ImportedMotionFootGroundingStatus, Is.EqualTo("PreparationFailed"),
+                    "지면은 있지만 계획 준비에 실패한 상태로 표시되어 화면이 경고할 수 있어야 함");
             }
             finally
             {

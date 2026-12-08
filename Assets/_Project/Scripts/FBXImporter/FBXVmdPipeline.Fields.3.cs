@@ -326,7 +326,7 @@ namespace Fbx2Vmd.FBXImporter
         public string SessionStatusMessage => LastSessionMessage;
         public float ImportedMotionRecordingProgress =>
             _humanoidMotionRecordingController?.NormalizedRecordingProgress ?? 0f;
-        // 마지막으로 평가된 프레임의 하체 접지 상태 이름(Applied·NoGround·Disabled·Unavailable).
+        // 마지막으로 평가된 프레임의 하체 접지 상태 이름(Applied·NoGround·PreparationFailed·Disabled·Unavailable).
         public string ImportedMotionFootGroundingStatus =>
             (_humanoidMotionPlaybackController?.LastGroundingStatus ??
                 HumanoidFootGroundingStatus.Unavailable).ToString();

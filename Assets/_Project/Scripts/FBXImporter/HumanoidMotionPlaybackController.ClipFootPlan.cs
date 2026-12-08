@@ -33,6 +33,8 @@ namespace Fbx2Vmd.FBXImporter
         private PlanLeg[] _planLegs;
         // 지면을 한 번도 찾지 못해 계획을 만들지 못했는지 여부. 화면의 '지면 없음' 경고에 씀.
         private bool _isClipFootPlanGroundMissing;
+        // 하체 보정을 켠 채 계획 준비에 실패했는지 여부(지면 없음 제외). 화면의 '준비 실패' 경고에 씀.
+        private bool _isClipFootPlanPreparationFailed;
 
         // 하체 보정을 끄면(접지 반응 끔) 계획을 적용하지 않아 끔/켬 비교 장면이 보정 전 다리로 나옴.
         // 계획을 만들지 못한 경우(본 누락·지면 없음)도 하체 접지를 보정하지 않고 원본 자세로 재생함.
@@ -54,6 +56,11 @@ namespace Fbx2Vmd.FBXImporter
             {
                 // 일부만 찾은 다리 본을 남기면 무보정 재생의 굽힘 방향 측정이 빈 본을 읽으므로 비움.
                 ClearClipFootPlan();
+                // 하체 보정을 꺼서 건너뛴 준비는 실패가 아님.
+                _isClipFootPlanPreparationFailed = _isGroundResponseEnabled;
+                // 이 경로는 자세를 다시 평가하지 않으므로, 다음 탐색·재생 전에도 화면이 실패를 알 수 있게 바로 적음.
+                if (_isClipFootPlanPreparationFailed)
+                    LastGroundingStatus = HumanoidFootGroundingStatus.PreparationFailed;
                 Debug.LogWarning("클립 전체 발 계획을 준비할 수 없어 하체 접지를 보정하지 않고 재생합니다(준비 상태·접지 반응·발가락을 포함한 다리 본 확인).");
                 return;
             }
@@ -65,6 +72,7 @@ namespace Fbx2Vmd.FBXImporter
                 ClipFootSolveInput input = RecordClipFootInput(animator, soles, out _isClipFootPlanGroundMissing);
                 if (input == null)
                 {
+                    _isClipFootPlanPreparationFailed = !_isClipFootPlanGroundMissing;
                     Debug.LogWarning("클립 전체 발 계획용 자세·밑창 측정에 실패했거나 지면이 없어 하체 접지를 보정하지 않고 재생합니다.");
                     return;
                 }
@@ -298,6 +306,7 @@ namespace Fbx2Vmd.FBXImporter
             _clipFootPlan = null;
             _clipFootPlanCacheIdentity = string.Empty;
             _isClipFootPlanGroundMissing = false;
+            _isClipFootPlanPreparationFailed = false;
             _planLegs = null;
             _planRoot = _planHips = null;
         }

@@ -130,6 +130,8 @@ namespace Fbx2Vmd.FBXImporter
             // 실패가 아니라 보정 없는 정상 평가이므로 true를 돌려 손·소매 보정과 재생이 이어지게 함.
             if (_isGroundResponseEnabled && _isClipFootPlanGroundMissing)
                 LastGroundingStatus = HumanoidFootGroundingStatus.NoGround;
+            else if (_isGroundResponseEnabled && _isClipFootPlanPreparationFailed)
+                LastGroundingStatus = HumanoidFootGroundingStatus.PreparationFailed;
             return true;
         }
 
