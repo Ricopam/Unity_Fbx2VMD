@@ -180,6 +180,8 @@ export function bootstrapWorkflowPanel(root, { sendMotionCommand, openPath, onFe
       detail.textContent = item.text;
       if (item.badge) {
         const badge = document.createElement("span");
+        // 단계 배지와 같은 모양·색을 쓰도록 같은 클래스를 붙임.
+        badge.className = "wf-badge";
         setBadge(badge, item.badge);
         detail.append(" ", badge);
       }
