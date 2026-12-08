@@ -1,7 +1,7 @@
 """FBX 발 궤적 덤프 — Blender headless에서 발목/발끝 월드 좌표를 프레임별 JSON으로 출력.
 
-Unity 접지 의도 추정(HumanoidFootContactIntentEstimator)의 입력과 동일한 형태의
-원본 궤적을 독립 경로로 샘플링해 정답지 비교에 사용한다.
+Unity가 읽은 원본 발 궤적과 대조할 궤적을 독립 경로로 샘플링한다.
+BlenderFootTrajectoryAgreementTests가 이 덤프로 발 높이와 접지 판정을 비교한다.
 
 실행:
     blender -b --factory-startup -P dump_foot_trajectory.py -- \

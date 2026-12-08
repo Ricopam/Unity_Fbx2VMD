@@ -12,7 +12,7 @@ namespace Tests.Editor.FBXImporter
 {
     /// <summary>
     /// Blender가 FBX 원본에서 독립 샘플링한 발 궤적과 Unity 쪽 원본 궤적이
-    /// 같은 접지 의도 구간을 만들어내는지 대조한다. Blender 덤프는
+    /// 제품 접지 판정기에서 같은 접지 프레임을 만들어내는지 대조한다. Blender 덤프는
     /// Tools/BlenderFootDump/dump_foot_trajectory.py로 생성한다.
     /// </summary>
     public class BlenderFootTrajectoryAgreementTests
@@ -37,15 +37,18 @@ namespace Tests.Editor.FBXImporter
         private const string ClipAssetPath =
             "Assets/Resources/Import_FBX/satisfaction_2.fbx";
         private const string DumpDirectory = "Artifacts/blender";
-        // 프레임 단위 접촉 라벨의 최소 합의율 — 기존 FootSupportContactAgreement와 같은 기준.
-        private const float MinimumContactF1 = 0.7f;
+        // 프레임 단위 접지·공중 판정의 최소 합의율. 접지가 약 80%라 접지만 보면 한쪽이 전부 접지여도
+        // 0.88이 나오므로, 소수 쪽인 공중 프레임도 따로 봄.
+        // satisfaction_2 실측: 접지 0.9998/0.9996, 공중 0.9992/0.9985(왼발/오른발).
+        private const float MinimumContactF1 = 0.99f;
+        private const float MinimumAirborneF1 = 0.98f;
         // 정규화한 발 높이 궤적의 허용 RMS 오차(humanScale 단위).
         private const float MaxNormalizedHeightRms = 0.08f;
 
         private delegate bool SeekDelegate(float timeSeconds);
 
         [Test]
-        public void Given_BlenderDump_When_ComparingIntents_Then_IntervalBoundariesAgree()
+        public void Given_BlenderDump_When_LabelingContact_Then_ContactFramesAgree()
         {
             RequireFixtures(out string dumpPath);
             EnsureHumanoidClipImport();
@@ -67,10 +70,12 @@ namespace Tests.Editor.FBXImporter
                 var blenderSamples = ResampleBlenderTrajectory(
                     dump, frameCount, frameRate, clip.length);
 
-                object unityEstimate = RunEstimator(
+                bool[][] unityContact = LabelContact(
                     unitySamples, frameRate, animator.humanScale);
-                object blenderEstimate = RunEstimator(
-                    blenderSamples, frameRate, dump.HumanScale);
+                float blenderScale = animator.humanScale *
+                    FootLengthRatio(blenderSamples, unitySamples);
+                bool[][] blenderContact = LabelContact(
+                    blenderSamples, frameRate, blenderScale);
 
                 float heightRms = NormalizedHeightRms(
                     unitySamples, blenderSamples, animator.humanScale);
@@ -79,34 +84,32 @@ namespace Tests.Editor.FBXImporter
                     "[BlenderFootAgreement] " +
                     $"clip={dump.SourceFile}, frames={frameCount}, fps={frameRate}, " +
                     $"unityScale={animator.humanScale:F4}, " +
-                    $"blenderScale={dump.HumanScale:F4}, up={dump.UpAxis}, " +
-                    $"heightRms={heightRms:F4}, " +
-                    $"unityIntents={IntentSummary(unityEstimate)}, " +
-                    $"blenderIntents={IntentSummary(blenderEstimate)}");
+                    $"blenderScale={blenderScale:F4}, up={dump.UpAxis}, " +
+                    $"heightRms={heightRms:F4}");
 
                 Assert.That(heightRms, Is.LessThanOrEqualTo(MaxNormalizedHeightRms),
                     "Blender와 Unity가 샘플링한 발 높이 궤적이 다릅니다. " +
                     "임포터 해석 차이 또는 좌표 매핑 오류를 확인하세요.");
 
-                foreach (bool isLeft in new[] { true, false })
+                for (int side = 0; side < 2; side++)
                 {
-                    string side = isLeft ? "Left" : "Right";
-                    string sideLabel = isLeft ? "왼발" : "오른발";
-                    bool[] unityContact = Rasterize(
-                        IntentIntervals(unityEstimate, side), frameCount);
-                    bool[] blenderContact = Rasterize(
-                        IntentIntervals(blenderEstimate, side), frameCount);
-                    float f1 = ContactF1(unityContact, blenderContact,
+                    string sideLabel = side == 0 ? "왼발" : "오른발";
+                    float contactF1 = ContactF1(unityContact[side], blenderContact[side],
                         out int unityCount, out int blenderCount, out int both);
+                    float airborneF1 = ContactF1(
+                        Invert(unityContact[side]), Invert(blenderContact[side]),
+                        out _, out _, out _);
                     Debug.Log(
-                        $"[BlenderFootAgreement] {sideLabel} F1={f1:F4} " +
+                        $"[BlenderFootAgreement] {sideLabel} 접지F1={contactF1:F4} " +
+                        $"공중F1={airborneF1:F4} " +
                         $"unity={unityCount} blender={blenderCount} both={both}");
-                    Assert.That(f1, Is.GreaterThanOrEqualTo(MinimumContactF1),
-                        $"{sideLabel} 접촉 라벨이 Blender 정답지와 다릅니다. " +
-                        $"F1={f1:F4}, unity={unityCount}, blender={blenderCount}, " +
-                        $"both={both}, " +
-                        $"unity구간={string.Join(",", IntentIntervals(unityEstimate, side).Select(s => $"[{s.x},{s.y})"))}, " +
-                        $"blender구간={string.Join(",", IntentIntervals(blenderEstimate, side).Select(s => $"[{s.x},{s.y})"))}");
+                    string detail =
+                        $"접지F1={contactF1:F4}, 공중F1={airborneF1:F4}, " +
+                        $"unity={unityCount}, blender={blenderCount}, both={both}";
+                    Assert.That(contactF1, Is.GreaterThanOrEqualTo(MinimumContactF1),
+                        $"{sideLabel} 접지 판정이 Blender 궤적 기준과 다릅니다. {detail}");
+                    Assert.That(airborneF1, Is.GreaterThanOrEqualTo(MinimumAirborneF1),
+                        $"{sideLabel} 공중 판정이 Blender 궤적 기준과 다릅니다. {detail}");
                 }
             }
             finally
@@ -116,19 +119,32 @@ namespace Tests.Editor.FBXImporter
             }
         }
 
-        private static bool[] Rasterize(List<Vector2Int> spans, int frameCount)
+        // 제품 접지 판정기에 발끝 궤적을 넣음. 밑창 높이는 메시 없이 잴 수 없어
+        // 발끝 높이에서 바닥(10분위)을 뺀 값으로 대신하며, 양쪽 궤적에 같은 방식을 씀.
+        private static bool[][] LabelContact(
+            List<Vector3[]> trajectories, float frameRate, float bodyScale)
         {
-            var labels = new bool[frameCount];
-            foreach (Vector2Int span in spans)
+            var contact = new bool[2][];
+            for (int side = 0; side < 2; side++)
             {
-                int start = Mathf.Max(0, span.x);
-                int end = Mathf.Min(frameCount, span.y);
-                for (int index = start; index < end; index++)
-                {
-                    labels[index] = true;
-                }
+                int toesChannel = side * 2 + 1;
+                List<Vector3> toes = trajectories.Select(frame => frame[toesChannel]).ToList();
+                float floor = Percentile(toes.Select(point => point.y).ToList(), 0.1f);
+                List<float> soleHeights = toes.Select(point => point.y - floor).ToList();
+                contact[side] = ClipFootContactLabeler.Label(
+                    toes, soleHeights, frameRate, bodyScale);
             }
-            return labels;
+            return contact;
+        }
+
+        private static bool[] Invert(bool[] flags) => flags.Select(flag => !flag).ToArray();
+
+        // Blender 덤프는 단위가 달라(cm 등), 같은 뼈인 발목-발끝 길이의 비로 Unity 배율을 환산함.
+        private static float FootLengthRatio(List<Vector3[]> blender, List<Vector3[]> unity)
+        {
+            float Median(List<Vector3[]> samples) => Percentile(
+                samples.Select(frame => Vector3.Distance(frame[0], frame[1])).ToList(), 0.5f);
+            return Median(blender) / Median(unity);
         }
 
         private static float ContactF1(
@@ -173,8 +189,6 @@ namespace Tests.Editor.FBXImporter
         {
             internal string SourceFile;
             internal string UpAxis;
-            internal float HumanHeight;
-            internal float HumanScale;
             internal float[] Times;
             internal Vector3[] LeftFoot;
             internal Vector3[] LeftToes;
@@ -187,7 +201,6 @@ namespace Tests.Editor.FBXImporter
         {
             public string source_file;
             public string up_axis;
-            public float human_height;
             public DumpSample[] samples;
         }
 
@@ -215,10 +228,6 @@ namespace Tests.Editor.FBXImporter
             {
                 SourceFile = doc.source_file,
                 UpAxis = doc.up_axis,
-                HumanHeight = doc.human_height,
-                // estimator의 humanScale은 "표준 인체(~1.6)가 데이터 단위로 몇인가"다.
-                // cm 단위 덤프(키≈155)면 ≈97, m 단위면 ≈1이 된다.
-                HumanScale = doc.human_height / 1.6f,
                 Times = new float[doc.samples.Length],
                 LeftFoot = new Vector3[doc.samples.Length],
                 LeftToes = new Vector3[doc.samples.Length],
@@ -303,58 +312,6 @@ namespace Tests.Editor.FBXImporter
                 });
             }
             return result;
-        }
-
-        private static object RunEstimator(
-            List<Vector3[]> trajectories, float frameRate, float humanScale)
-        {
-            Type sampleType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidFootContactSample", true);
-            Type estimatorType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidFootContactIntentEstimator", true);
-            ConstructorInfo ctor = sampleType.GetConstructors(
-                    BindingFlags.Instance | BindingFlags.NonPublic)
-                .First(c => c.GetParameters().Length == 4);
-            var samples = (System.Collections.IList)Activator.CreateInstance(
-                typeof(List<>).MakeGenericType(sampleType));
-            foreach (Vector3[] frame in trajectories)
-            {
-                samples.Add(ctor.Invoke(new object[]
-                {
-                    frame[0], frame[1], frame[2], frame[3]
-                }));
-            }
-            // Estimate에는 Tuning 오버로드가 있어 매개변수 수로 구분한다.
-            return estimatorType.GetMethods(BindingFlags.Static | BindingFlags.NonPublic)
-                .First(m => m.Name == "Estimate" && m.GetParameters().Length == 4)
-                .Invoke(null, new object[] { samples, frameRate, humanScale, null });
-        }
-
-        private static List<Vector2Int> IntentIntervals(object estimate, string side)
-        {
-            var list = new List<Vector2Int>();
-            foreach (object intent in (System.Collections.IEnumerable)Prop(estimate, side))
-            {
-                list.Add(new Vector2Int(
-                    (int)Prop(intent, "StartFrame"),
-                    (int)Prop(intent, "EndFrameExclusive")));
-            }
-            return list;
-        }
-
-        private static string IntentSummary(object estimate)
-        {
-            string Format(string side) =>
-                side + "=" + string.Join(";",
-                    IntentIntervals(estimate, side).Select(s => $"[{s.x},{s.y})"));
-            return Format("Left") + " " + Format("Right");
-        }
-
-        private static object Prop(object target, string name)
-        {
-            return target.GetType().GetProperty(
-                    name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-                ?.GetValue(target);
         }
 
         private static float NormalizedHeightRms(

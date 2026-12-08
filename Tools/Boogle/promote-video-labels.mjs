@@ -102,8 +102,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   const { directory } = await resolveEvidenceDirectory(runArg);
   const labelsPath = path.join(directory, "human-labels.csv");
-  // 영상 라벨은 런타임이 human-labels.csv만 읽는다는 점을 이용해 별도 파일에 기록 —
-  // 사람 라벨과 혼합해 런타임 정답지로 소비되는 것을 막음.
+  // 영상 라벨은 별도 파일에 기록해, human-labels.csv를 읽는 평가 도구가
+  // 사람 라벨과 섞어 정답지로 쓰는 것을 막음.
   const videoPath = path.join(directory, "video-labels.csv");
   let result;
   try {
