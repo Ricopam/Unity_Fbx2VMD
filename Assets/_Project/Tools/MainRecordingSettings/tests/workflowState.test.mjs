@@ -111,7 +111,7 @@ test("보정·물리 요약은 다섯 기능의 적용 수와 경고를 센다",
     pick(resolveCorrectionSummary(ready)),
     { appliedCount: 5, total: 5, warnings: [] });
   const partial = resolveCorrectionSummary({
-    ...ready, footGroundingStatus: "Fallback", validClothCount: 1, surfaceCorrectionFailure: "준비 실패"
+    ...ready, footGroundingStatus: "NoGround", validClothCount: 1, surfaceCorrectionFailure: "준비 실패"
   });
   assert.equal(partial.warnings.length, 3);
   assert.equal(partial.items.find((item) => item.id === "cloth").text, "1/2 생성");

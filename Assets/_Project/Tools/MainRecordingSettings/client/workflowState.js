@@ -36,7 +36,6 @@ function percent(value) {
 // 접지 상태는 재생한 프레임마다 정해지므로 재생 전 값은 실패가 아니라 '확인 전'으로 본다.
 const GROUNDING_VIEW = Object.freeze({
   Applied: { badge: "done", text: "적용" },
-  Fallback: { badge: "warning", text: "일부 프레임 대체 경로", warning: "하체 접지가 일부 프레임에서 대체 경로로 동작했어요." },
   NoGround: { badge: "warning", text: "지면 없음", warning: "하체 접지에 쓸 지면을 찾지 못했어요." },
   Disabled: { badge: "", text: "꺼짐" }
 });
