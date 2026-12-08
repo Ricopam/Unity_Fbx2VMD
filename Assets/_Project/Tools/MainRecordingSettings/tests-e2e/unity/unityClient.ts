@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 // Unity 측 FbxPlaybackSmokeRunner의 파일 폴러와 통신하는 최소 클라이언트다.
 // fbx_smoke_request.json에 명령을 쓰면 폴러가 소비하고
 // fbx_smoke_status.json에 같은 request_id의 결과를 남긴다.
-// Tools/Boogle/run-product-smoke.mjs와 동일 프로토콜, e2e 엔진 전용 경량 구현.
+// FbxPlaybackSmokeRunner의 요청·상태 파일 프로토콜을 쓰는 e2e 엔진 전용 경량 구현.
 
 export const UNITY_COMMANDS = {
   prepareSettingsSession: "prepare_product_settings_e2e",

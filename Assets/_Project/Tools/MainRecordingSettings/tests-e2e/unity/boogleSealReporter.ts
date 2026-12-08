@@ -8,7 +8,7 @@ import type { FinishedRun, Reporter, ReporterSummary } from "e2e";
 
 // M5: e2e 실행 결과를 boogle-sdk runWithAdapter로 봉인하는 리포터다.
 // e2e는 봉인·해시·수동판정 계약이 없으므로 기존 SDK 계약을 그대로 재사용한다
-// (Tools/Boogle/run-product-smoke.mjs와 같은 evidenceRoot/매니페스트 형태).
+// (삭제된 Node 스모크 러너가 쓰던 evidenceRoot/매니페스트 형태를 유지).
 // artifacts.json + artifacts/ 폴더를 만들어 collectSubmittedArtifacts에 넘긴다.
 
 const ARTIFACT_KIND_BY_EXT = new Map<string, "capture" | "video" | "output" | "trace">([

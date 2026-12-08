@@ -20,7 +20,7 @@ import { createUnityClient, UnityBusyError, UnityCommandFailedError, UNITY_COMMA
 // 관측은 Game View 픽셀(capture_e2e_frame)만 제공하고, 검증은
 // capture_e2e_environment의 환경 필드와 계측 fixture가 담당한다.
 // Unity 에디터는 e2e가 띄우지 않는다: 사용자가 열어둔 에디터의
-// FbxPlaybackSmokeRunner 폴러가 요청을 소비한다(run-product-smoke.mjs와 동일 전제).
+// FbxPlaybackSmokeRunner 폴러가 요청을 소비한다.
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const unityProjectRoot = path.resolve(packageRoot, "..", "..", "..", "..");
