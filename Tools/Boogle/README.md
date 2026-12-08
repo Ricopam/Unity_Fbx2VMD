@@ -43,3 +43,7 @@ Unity Editor에서 대상 프로젝트를 열어 둔 상태로 실행한다. `--
 `Docs/Workflow/Local/evidence/boogle/` 아래 과거 실행 폴더와 `human-labels.csv`는 그대로 남아 있다. 과거 수치를 다시 뽑아야 하면 도구가 들어 있는 마지막 커밋 `f065fb6c`에서 해당 파일을 꺼내 같은 폴더에 실행한다(이 폴더는 Git 추적 대상이 아니라 작업한 PC에만 있다).
 
 `human-labels.csv`의 열은 `from_frame,to_frame,side,contact_label,motion_label,reviewer,notes`이다. 접촉 표식은 `앞꿈치`, `뒤꿈치`, `발 전체`, `공중`, `불확실`, 이동 표식은 `고정`, `구르기`, `의도된 이동`, `불확실`을 쓴다.
+
+영상 기준 집계(`baseline-inventory`, `video-calibration-stats`), 외부 접지 채점기 연결(`underpressure-score.py`), 정점 덤프 확인용 `analyze_prep_dump.py`도 삭제했다. 호출자가 없고 일회성이거나 평가 대상이 사라졌기 때문이며, 필요하면 커밋 `c2d46dc3`에서 꺼낸다. 외부 채점기 클론 `Tools/Boogle/external/`은 추적 제외 폴더라 PC에 그대로 있다. 정점 덤프를 쓰는 기능(`NativeSkinningCorrectionPreprocessor`, `native-prep-dump.flag`가 있을 때 동작)은 남아 있으며, 파일 형식은 int32 정점 수 뒤에 float32 xyz가 반복되는 구조다.
+
+`pose-novelty.mjs`는 근육 공간에서 자세가 낯선 정도를 점수화하는 도구로 남겨 두었다. 입력 `pose-muscles.jsonl`을 기록하는 계측은 현재 없어 과거 실행 폴더의 파일에만 쓸 수 있다.
