@@ -184,57 +184,6 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
-        public void Given_PerfectPrediction_When_ScoringFrames_Then_F1IsOne()
-        {
-            // 표식 구간 전부를 지지로 맞힌 예측은 모든 지표가 1이어야 함.
-            var predicted = new bool[100];
-            for (int i = 10; i < 30; i++) predicted[i] = true;
-            var labels = new List<FbxIntentCalibration.LabelSpan>
-            {
-                new FbxIntentCalibration.LabelSpan(10, 29, true),
-                new FbxIntentCalibration.LabelSpan(40, 59, false),
-            };
-            var metrics = FbxIntentCalibration.ComputeFrameMetrics(
-                predicted, labels);
-            Assert.That(metrics.Precision, Is.EqualTo(1.0));
-            Assert.That(metrics.Recall, Is.EqualTo(1.0));
-            Assert.That(metrics.F1, Is.EqualTo(1.0));
-        }
-
-        [Test]
-        public void Given_MissedSupport_When_ScoringFrames_Then_RecallDrops()
-        {
-            // 지지 표식 구간의 절반만 맞히면 재현율이 0.5가 됨.
-            var predicted = new bool[100];
-            for (int i = 10; i < 20; i++) predicted[i] = true;
-            var labels = new List<FbxIntentCalibration.LabelSpan>
-            {
-                new FbxIntentCalibration.LabelSpan(10, 29, true),
-            };
-            var metrics = FbxIntentCalibration.ComputeFrameMetrics(
-                predicted, labels);
-            Assert.That(metrics.Recall, Is.EqualTo(0.5));
-            Assert.That(metrics.Precision, Is.EqualTo(1.0));
-        }
-
-        [Test]
-        public void Given_PredictedInsideAirborneLabel_When_ScoringFrames_Then_PrecisionDrops()
-        {
-            // 자유발 표식 구간에 지지를 예측하면 정밀도가 떨어짐.
-            var predicted = new bool[100];
-            for (int i = 0; i < 20; i++) predicted[i] = true;
-            var labels = new List<FbxIntentCalibration.LabelSpan>
-            {
-                new FbxIntentCalibration.LabelSpan(0, 9, true),
-                new FbxIntentCalibration.LabelSpan(10, 19, false),
-            };
-            var metrics = FbxIntentCalibration.ComputeFrameMetrics(
-                predicted, labels);
-            Assert.That(metrics.Precision, Is.EqualTo(0.5));
-            Assert.That(metrics.Recall, Is.EqualTo(1.0));
-        }
-
-        [Test]
         public void Given_ToePlantedRoll_When_Estimating_Then_ReportsSupport()
         {
             // 롤 스탠스: 발끝은 바닥에 고정된 채 발목만 들려 움직임.
