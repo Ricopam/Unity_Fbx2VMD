@@ -53,6 +53,21 @@ namespace Tests.Editor.ClothPhysics
             return (IEnumerator)RunSequenceMethod.Invoke(seq, null);
         }
 
+        /// <summary>
+        /// 시퀀스를 첫 단계(몸 회전 RunPhase) 직전까지 진입시키고 그 열거자를 반환한다.
+        /// RunSequence → RunCoreSteps → RunPhase 순으로 중첩되며, Unity 러너는 중첩 열거자를 같은 프레임에 이어 실행한다.
+        /// </summary>
+        static IEnumerator EnterFirstPhase(IEnumerator routine)
+        {
+            Assert.IsTrue(routine.MoveNext(), "첫 yield까지 실행되어야 합니다.");
+            var coreSteps = routine.Current as IEnumerator;
+            Assert.IsNotNull(coreSteps, "RunSequence의 첫 yield는 핵심 단계 열거자여야 합니다.");
+            Assert.IsTrue(coreSteps.MoveNext(), "핵심 단계가 첫 RunPhase를 내놓아야 합니다.");
+            var firstPhase = coreSteps.Current as IEnumerator;
+            Assert.IsNotNull(firstPhase, "핵심 단계의 첫 yield는 몸 회전 RunPhase여야 합니다.");
+            return firstPhase;
+        }
+
         /// <summary>중첩 코루틴(yield return IEnumerator)을 Unity 러너처럼 스택으로 펌프한다.</summary>
         static void PumpAll(IEnumerator routine, int maxSteps = 100000)
         {
@@ -99,12 +114,10 @@ namespace Tests.Editor.ClothPhysics
             seq.phaseDuration = 0.5f;
 
             IEnumerator routine = StartSequence(seq);
-            Assert.IsTrue(routine.MoveNext(), "첫 yield까지 실행되어야 합니다.");
+            IEnumerator firstPhase = EnterFirstPhase(routine);
             Assert.IsTrue(seq.isRunning);
             Assert.IsFalse(animator.enabled, "시퀀스 시작 시 Animator가 비활성화되어야 합니다.");
 
-            var firstPhase = routine.Current as IEnumerator;
-            Assert.IsNotNull(firstPhase, "첫 yield는 몸 회전 RunPhase여야 합니다.");
             Assert.IsTrue(firstPhase.MoveNext(), "회전이 한 스텝은 적용되어야 합니다.");
             Assert.Greater(Quaternion.Angle(root.transform.rotation, Quaternion.identity), 0.001f);
 
@@ -148,8 +161,7 @@ namespace Tests.Editor.ClothPhysics
             seq.phaseDuration = 0.5f;
 
             IEnumerator routine = StartSequence(seq);
-            Assert.IsTrue(routine.MoveNext());
-            var firstPhase = routine.Current as IEnumerator;
+            IEnumerator firstPhase = EnterFirstPhase(routine);
             Assert.IsTrue(firstPhase.MoveNext(), "회전이 한 스텝은 적용되어야 합니다.");
             Assert.IsFalse(animator.enabled);
             Assert.Greater(Quaternion.Angle(root.transform.rotation, Quaternion.identity), 0.001f,

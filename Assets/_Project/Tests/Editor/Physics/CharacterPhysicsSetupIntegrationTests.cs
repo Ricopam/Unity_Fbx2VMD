@@ -186,8 +186,9 @@ namespace Tests.Editor.ClothPhysics
             Assert.That(native.enabled, Is.True);
             Assert.That(root.GetComponentsInChildren<VRMSpringBone>(), Is.EquivalentTo(new[] { native, outfit }));
             Assert.That(outfit.enabled, Is.False);
+            // Transform은 자식을 열거하므로 EqualTo는 자식 구조가 같은 다른 본(리본 체인)도 같다고 판정함. 같은 객체인지로 비교함.
             Assert.That(setup.generatedCloths.SelectMany(c => c.SerializeData.rootBones),
-                Has.None.EqualTo(hair));
+                Has.None.SameAs(hair));
         }
 
         [Test]
