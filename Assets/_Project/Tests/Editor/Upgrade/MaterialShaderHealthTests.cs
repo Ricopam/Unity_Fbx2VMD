@@ -15,6 +15,9 @@ namespace Tests.Editor.Upgrade
     [Category("UpgradeReadiness")]
     public class MaterialShaderHealthTests
     {
+        // 외부 물리 에셋의 예제 폴더는 저장소 밖(gitignore) 자료라 프로젝트 머티리얼 건강 판정에서 제외함.
+        private const string ThirdPartyExampleFolder = "Assets/MagicaCloth2/Example (Can be deleted)/";
+
         [Test]
         public void AllMaterials_HaveValidShader()
         {
@@ -23,6 +26,11 @@ namespace Tests.Editor.Upgrade
             foreach (string guid in AssetDatabase.FindAssets("t:Material", new[] { "Assets" }))
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (path.StartsWith(ThirdPartyExampleFolder, System.StringComparison.Ordinal))
+                {
+                    continue;
+                }
+
                 var material = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (material == null)
                 {

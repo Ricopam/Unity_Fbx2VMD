@@ -14,7 +14,8 @@ namespace Tests.Editor.Upgrade
     {
         private const int FindCallsBudget = 8;
         private const int FindFilesBudget = 6;
-        private const int Ppv2FilesBudget = 7;
+        // 2026-11-13 GraphicSetting의 직렬화 필드를 GraphicSetting.Settings.cs partial로 나누며 7에서 8이 됨(새 사용 아님).
+        private const int Ppv2FilesBudget = 8;
 
         private static readonly Regex FindCallPattern =
             new Regex(@"FindObjects?OfType(All)?\s*[<(]", RegexOptions.Compiled);
