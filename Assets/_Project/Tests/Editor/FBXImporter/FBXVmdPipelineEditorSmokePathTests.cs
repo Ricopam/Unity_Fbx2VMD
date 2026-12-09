@@ -569,13 +569,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo setVisibilityMethod = presenterType?.GetMethod(
                 "SetVisibility",
                 BindingFlags.Static | BindingFlags.NonPublic);
-            string pipelineSource = File.ReadAllText(Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXVmdPipeline.cs"));
+            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
             int createIndex = pipelineSource.IndexOf(
                 "GhostModelPresenter.CreateContainer(",
                 StringComparison.Ordinal);
@@ -619,9 +613,7 @@ namespace Tests.Editor.FBXImporter
                 "_Project",
                 "Scripts",
                 "FBXImporter");
-            string pipelineSource = File.ReadAllText(Path.Combine(
-                importerDirectory,
-                "FBXVmdPipeline.cs"));
+            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
             string rendererPath = Path.Combine(
                 importerDirectory,
                 "GhostSkeletonDebugRenderer.cs");

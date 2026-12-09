@@ -258,14 +258,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "ConfigureTargetRetargetGuards",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            string pipelinePath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXVmdPipeline.cs");
-            string pipelineSource = File.ReadAllText(pipelinePath);
+            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
 
             Assert.That(coordinatorMethod, Is.Not.Null);
             Assert.That(pipelineSource, Does.Not.Contain("_conversionCoordinator.ConfigureTargetRetargetGuards("));
@@ -286,14 +279,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo removeIkMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "RemoveLegacyIkControl",
                 BindingFlags.Static | BindingFlags.NonPublic);
-            string pipelinePath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXVmdPipeline.cs");
-            string pipelineSource = File.ReadAllText(pipelinePath);
+            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
 
             Assert.That(prepareMethod, Is.Not.Null);
             Assert.That(removeIkMethod, Is.Not.Null);
@@ -313,14 +299,8 @@ namespace Tests.Editor.FBXImporter
             MethodInfo pipelineMethod = typeof(FBXVmdPipeline).GetMethod(
                 "PrepareTargetCharacter",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            string scriptsPath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter");
-            string pipelineSource = File.ReadAllText(Path.Combine(scriptsPath, "FBXVmdPipeline.cs"));
-            string coordinatorSource = File.ReadAllText(Path.Combine(scriptsPath, "FBXConversionCoordinator.cs"));
+            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string coordinatorSource = PartialClassSource.Read("FBXConversionCoordinator");
             int methodStart = coordinatorSource.IndexOf(
                 "internal void PrepareRetargetingTarget(",
                 System.StringComparison.Ordinal);
@@ -413,14 +393,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo restoreMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "RestoreMmdPostPoseCorrectionForRetarget",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            string pipelinePath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXVmdPipeline.cs");
-            string pipelineSource = File.ReadAllText(pipelinePath);
+            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
 
             Assert.That(disableMethod, Is.Not.Null);
             Assert.That(restoreMethod, Is.Not.Null);
@@ -474,14 +447,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo pipelineMethod = typeof(FBXVmdPipeline).GetMethod(
                 "ConfigureFinalIkFootGroundingExperiment",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            string pipelinePath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXVmdPipeline.cs");
-            string pipelineSource = File.ReadAllText(pipelinePath);
+            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
 
             Assert.That(coordinatorMethod, Is.Not.Null);
             Assert.That(pipelineMethod, Is.Null);
@@ -607,14 +573,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "RecaptureTargetGuardBaselines",
                 BindingFlags.Static | BindingFlags.NonPublic);
-            string pipelinePath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXVmdPipeline.cs");
-            string pipelineSource = File.ReadAllText(pipelinePath);
+            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
             int resetMethodStart = pipelineSource.IndexOf(
                 "internal void ResetTargetStateAfterSession(",
                 System.StringComparison.Ordinal);
@@ -677,13 +636,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "CreateRetargeter",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            string pipelineSource = File.ReadAllText(Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXVmdPipeline.cs"));
+            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
 
             Assert.That(coordinatorMethod, Is.Not.Null);
             Assert.That(pipelineSource, Does.Not.Contain("_conversionCoordinator.CreateRetargeter("));
@@ -696,20 +649,8 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_ConversionEntry_When_CheckingOwnership_Then_PipelineDispatchesThroughCoordinator()
         {
-            string pipelineSource = File.ReadAllText(Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXVmdPipeline.cs"));
-            string coordinatorSource = File.ReadAllText(Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXConversionCoordinator.cs"));
+            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string coordinatorSource = PartialClassSource.Read("FBXConversionCoordinator");
             int entryStart = pipelineSource.IndexOf(
                 "internal async void ProcessFBXAsync(string sourcePath)",
                 System.StringComparison.Ordinal);
@@ -739,102 +680,79 @@ namespace Tests.Editor.FBXImporter
             MethodInfo prepareRetargeterMethod = typeof(FBXVmdPipeline).GetMethod(
                 "PrepareRetargeterForRecording",
                 privateInstance);
-            string pipelineSource = File.ReadAllText(Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXVmdPipeline.cs"));
-            string coordinatorSource = File.ReadAllText(Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXConversionCoordinator.cs"));
-            int sessionStart = coordinatorSource.IndexOf(
-                "public async Task<FBXConversionResult> RunSessionAsync(FBXConversionRequest request)",
-                System.StringComparison.Ordinal);
-            string sessionSource = sessionStart >= 0
-                ? coordinatorSource.Substring(sessionStart)
-                : string.Empty;
-
+            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string coordinatorSource = PartialClassSource.Read("FBXConversionCoordinator");
             Assert.That(sessionMethod, Is.Null);
             Assert.That(prepareGhostMethod, Is.Not.Null);
             Assert.That(prepareRetargeterMethod, Is.Not.Null);
             Assert.That(pipelineSource, Does.Contain("new FBXConversionCoordinator(this, _importController)"));
             Assert.That(coordinatorSource, Does.Not.Contain("_pipeline.ProcessFBXSessionAsync("));
 
-            string[] orderedCalls =
-            {
+            // 세션 흐름이 보조 메서드로 나뉘어 있어 메서드별로 호출 순서를 확인함.
+            PartialClassSource.AssertCallOrder(
+                coordinatorSource,
+                "Task<FBXConversionResult> RunSessionAsync(FBXConversionRequest request)",
                 "_pipeline.BeginConversionSession(",
+                "RunImportAndRetargetAsync(");
+            PartialClassSource.AssertCallOrder(
+                coordinatorSource,
+                "Task<FBXConversionResult> RunImportAndRetargetAsync(",
                 "ImportRuntimeModelAsync(",
+                "RunRetargetSession(");
+            PartialClassSource.AssertCallOrder(
+                coordinatorSource,
+                "FBXConversionResult RunRetargetSession(",
+                "TryPrepareAnimationAndTarget(",
+                "RunRetargetAndDispatch(");
+            PartialClassSource.AssertCallOrder(
+                coordinatorSource,
+                "bool TryPrepareAnimationAndTarget(",
                 "TryPrepareGhostAnimation(",
-                "TryResolveTargetAnimator(",
-                "RunRetargetAndDispatch(",
+                "TryResolveTargetAnimator(");
+            PartialClassSource.AssertCallOrder(
+                coordinatorSource,
+                "bool TryPrepareGhostAnimation(",
                 "_pipeline.PrepareGhostModel(",
-                "TryPrepareRuntimeAnimation(",
+                "TryPrepareRuntimeAnimation(");
+            PartialClassSource.AssertCallOrder(
+                coordinatorSource,
+                "void RunRetargetAndDispatch(",
                 "PrepareRetargetingTarget(",
                 "CreateRetargeter(",
-                "_pipeline.PrepareRetargeterForRecording(",
-                "_pipeline.DispatchRecording("
-            };
-            int previousCallIndex = -1;
-            foreach (string orderedCall in orderedCalls)
-            {
-                int currentCallIndex = sessionSource.IndexOf(
-                    orderedCall,
-                    System.StringComparison.Ordinal);
-                Assert.That(currentCallIndex, Is.GreaterThan(previousCallIndex), orderedCall);
-                previousCallIndex = currentCallIndex;
-            }
+                "ConfigureRetargeterForSession(",
+                "_pipeline.DispatchRecording(");
+            PartialClassSource.AssertCallOrder(
+                coordinatorSource,
+                "void ConfigureRetargeterForSession(",
+                "_pipeline.PrepareRetargeterForRecording(");
 
-            int retargeterBridgeStart = pipelineSource.IndexOf(
+            PartialClassSource.AssertCallOrder(
+                pipelineSource,
                 "internal void PrepareRetargeterForRecording(",
-                System.StringComparison.Ordinal);
-            int retargeterBridgeEnd = pipelineSource.IndexOf(
+                "_activeRetargeter = retargeter;",
+                "ApplyThumbGuardToRetargeter(",
+                "ApplyHumanoidReferenceHooks(",
+                "SetSessionState(FBXSessionState.GhostReady");
+            PartialClassSource.AssertCallOrder(
+                pipelineSource,
+                "private void ApplyThumbGuardToRetargeter(",
+                "HumanoidThumbDeformationGuardApplier.Apply(");
+            PartialClassSource.AssertCallOrder(
+                pipelineSource,
+                "private void ApplyHumanoidReferenceHooks(",
+                "HumanoidReferenceEditorHooks.Apply?.Invoke(",
+                "HumanoidReferenceEditorHooks.ApplyManualPoseReference?.Invoke(");
+            PartialClassSource.AssertCallOrder(
+                pipelineSource,
                 "internal void DispatchRecording(",
-                retargeterBridgeStart,
-                System.StringComparison.Ordinal);
-            string retargeterBridgeSource = pipelineSource.Substring(
-                retargeterBridgeStart,
-                retargeterBridgeEnd - retargeterBridgeStart);
-            Assert.That(
-                retargeterBridgeSource.IndexOf("HumanoidThumbDeformationGuardApplier.Apply(", System.StringComparison.Ordinal),
-                Is.GreaterThan(retargeterBridgeSource.IndexOf("_activeRetargeter = retargeter;", System.StringComparison.Ordinal)));
-            Assert.That(
-                retargeterBridgeSource.IndexOf("HumanoidReferenceEditorHooks.Apply?.Invoke(", System.StringComparison.Ordinal),
-                Is.GreaterThan(retargeterBridgeSource.IndexOf("HumanoidThumbDeformationGuardApplier.Apply(", System.StringComparison.Ordinal)));
-            Assert.That(
-                retargeterBridgeSource.IndexOf("HumanoidReferenceEditorHooks.ApplyManualPoseReference?.Invoke(", System.StringComparison.Ordinal),
-                Is.GreaterThan(retargeterBridgeSource.IndexOf("HumanoidReferenceEditorHooks.Apply?.Invoke(", System.StringComparison.Ordinal)));
-            Assert.That(
-                retargeterBridgeSource.IndexOf("SetSessionState(FBXSessionState.GhostReady", System.StringComparison.Ordinal),
-                Is.GreaterThan(retargeterBridgeSource.IndexOf("HumanoidReferenceEditorHooks.ApplyManualPoseReference?.Invoke(", System.StringComparison.Ordinal)));
-
-            int dispatchEnd = pipelineSource.IndexOf(
-                "internal static bool PrepareRetargeterRecordingStartPose(",
-                retargeterBridgeEnd,
-                System.StringComparison.Ordinal);
-            string dispatchSource = pipelineSource.Substring(
-                retargeterBridgeEnd,
-                dispatchEnd - retargeterBridgeEnd);
-            Assert.That(
-                dispatchSource.IndexOf("StartCoroutine(_recordingController.RecordAsync(", System.StringComparison.Ordinal),
-                Is.GreaterThan(dispatchSource.IndexOf("ghostAnimation.Stop();", System.StringComparison.Ordinal)));
+                "ghostAnimation.Stop();",
+                "StartCoroutine(_recordingController.RecordAsync(");
         }
 
         [Test]
         public void Given_EditorInteractiveImport_When_CheckingFlow_Then_PreparesNativePlaybackBeforeGhostPath()
         {
-            string coordinatorSource = File.ReadAllText(Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXConversionCoordinator.cs"));
+            string coordinatorSource = PartialClassSource.Read("FBXConversionCoordinator");
             int sessionStart = coordinatorSource.IndexOf(
                 "public async Task<FBXConversionResult> RunSessionAsync(FBXConversionRequest request)",
                 System.StringComparison.Ordinal);
@@ -884,13 +802,7 @@ namespace Tests.Editor.FBXImporter
                 FieldInfo coordinatorField = typeof(FBXVmdPipeline).GetField(
                     "_conversionCoordinator",
                     BindingFlags.Instance | BindingFlags.NonPublic);
-                string coordinatorSource = File.ReadAllText(Path.Combine(
-                    Directory.GetCurrentDirectory(),
-                    "Assets",
-                    "_Project",
-                    "Scripts",
-                    "FBXImporter",
-                    "FBXConversionCoordinator.cs"));
+                string coordinatorSource = PartialClassSource.Read("FBXConversionCoordinator");
 
                 Assert.That(ensureServicesMethod, Is.Not.Null);
                 Assert.That(coordinatorField, Is.Not.Null);

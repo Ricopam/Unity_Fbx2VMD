@@ -1,7 +1,6 @@
 using Fbx2Vmd.FBXImporter;
 using NUnit.Framework;
 using System;
-using System.IO;
 using System.Reflection;
 
 namespace Tests.Editor.FBXImporter
@@ -15,13 +14,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_RuntimeAnimationImport_When_CheckingOwnership_Then_DelegatesPositionCurvePolicy()
         {
             Type policyType = typeof(AssimpFBXImporter).Assembly.GetType(PolicyTypeName);
-            string importerSource = File.ReadAllText(Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "AssimpFBXImporter.cs"));
+            string importerSource = PartialClassSource.Read("AssimpFBXImporter");
 
             Assert.That(policyType, Is.Not.Null);
             Assert.That(importerSource, Does.Contain("RuntimeAnimationPositionCurvePolicy.ShouldImport("));

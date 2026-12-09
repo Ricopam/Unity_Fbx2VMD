@@ -24,14 +24,7 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_StableRecordingFlow_When_InspectingPipelineSource_Then_DelegatesToController()
         {
-            string sourcePath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Assets",
-                "_Project",
-                "Scripts",
-                "FBXImporter",
-                "FBXVmdPipeline.cs");
-            string source = File.ReadAllText(sourcePath);
+            string source = PartialClassSource.Read("FBXVmdPipeline");
             MethodInfo stableSequenceMethod = typeof(FBXVmdPipeline).GetMethod(
                 "StartRecordingSequenceStable",
                 BindingFlags.Instance | BindingFlags.NonPublic);

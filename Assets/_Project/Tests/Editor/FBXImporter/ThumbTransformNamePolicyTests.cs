@@ -16,7 +16,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_ThumbTransformDiscovery_When_CheckingOwnership_Then_UsesSharedNamePolicy()
         {
             Type policyType = typeof(HumanoidThumbDeformationGuard).Assembly.GetType(PolicyTypeName);
-            string guardSource = ReadRuntimeSource("HumanoidThumbDeformationGuard.cs");
+            string guardSource = PartialClassSource.Read("HumanoidThumbDeformationGuard");
             string retargeterSource = ReadRuntimeSource("PoseSpaceRetargeter.TargetTransforms.cs");
             string resolverSource = ReadRuntimeSource("ThumbBaseHelperResolver.cs");
 
