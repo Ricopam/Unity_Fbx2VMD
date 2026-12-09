@@ -1,5 +1,6 @@
 using Fbx2Vmd.FBXImporter;
 using NUnit.Framework;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -191,6 +192,71 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_ScatteredSurface_When_FindingNearest_Then_MatchesExhaustiveSearch()
+        {
+            // 격자 탐색은 전수 탐색과 같은 정점을 골라야 함. 비우고 다른 위치·크기로 다시 채워도 이전 내용이 남지 않아야 함.
+            // 마지막 묶음은 격자 주기(1.28m)보다 넓게 퍼져 서로 다른 칸이 같은 자리에 접히는 경우를 봄.
+            const float reach = 0.04f;
+            var random = new System.Random(7);
+            var grid = new HumanoidContactSurfaceGrid(reach);
+            var rounds = new[] { (center: Vector3.zero, extent: 0.15f), (center: new Vector3(1f, 2f, -3f), extent: 0.08f), (center: new Vector3(-2f, 0f, 1f), extent: 4f) };
+            foreach (var round in rounds)
+            {
+                grid.Clear();
+                var points = new List<Vector3>();
+                for (int i = 0; i < 3000; i++)
+                {
+                    points.Add(round.center + RandomOffset(random, round.extent));
+                    // 법선 x에 번호를 실어 어느 정점을 골랐는지 확인함.
+                    grid.Add(points[i], new Vector3(i, 0f, 0f));
+                }
+                for (int q = 0; q < 500; q++)
+                {
+                    // 절반은 정점 근처에서 물어 넓게 퍼진 묶음에서도 찾는 경우가 나오게 함.
+                    Vector3 query = q % 2 == 0
+                        ? round.center + RandomOffset(random, round.extent + 0.05f)
+                        : points[random.Next(points.Count)] + RandomOffset(random, 0.03f);
+                    int expected = -1;
+                    float expectedDistance = reach * reach;
+                    for (int i = 0; i < points.Count; i++)
+                    {
+                        float distance = (points[i] - query).sqrMagnitude;
+                        if (distance < expectedDistance) { expectedDistance = distance; expected = i; }
+                    }
+                    bool found = grid.TryFindNearest(query, out HumanoidContactHit hit);
+                    Assert.That(found, Is.EqualTo(expected >= 0), $"질의 {q}");
+                    if (!found) continue;
+                    Assert.That((int)hit.Normal.x, Is.EqualTo(expected), $"질의 {q}");
+                    Assert.That(hit.SquaredDistance, Is.EqualTo(expectedDistance), $"질의 {q}");
+                }
+            }
+        }
+
+        [Test]
+        public void Given_SearchedGrid_When_AddingCloserPoint_Then_NextSearchFindsIt()
+        {
+            // 질의 뒤에 넣은 정점도 다음 질의에 반영돼야 함(칸 묶음을 다시 만듦).
+            var grid = new HumanoidContactSurfaceGrid(0.04f);
+            grid.Add(new Vector3(0.03f, 0f, 0f), Vector3.up);
+            Assert.That(grid.TryFindNearest(Vector3.zero, out HumanoidContactHit first), Is.True);
+            Assert.That(first.Normal, Is.EqualTo(Vector3.up));
+            grid.Add(new Vector3(0.01f, 0f, 0f), Vector3.right);
+            Assert.That(grid.TryFindNearest(Vector3.zero, out HumanoidContactHit second), Is.True);
+            Assert.That(second.Normal, Is.EqualTo(Vector3.right));
+        }
+
+        [Test]
+        public void Given_DuplicatePositions_When_FindingNearest_Then_FirstAddedWins()
+        {
+            // UV 경계처럼 위치가 같은 정점은 먼저 넣은 쪽 법선을 씀. 순서가 바뀌면 준비 결과와 캐시 키가 달라짐.
+            var grid = new HumanoidContactSurfaceGrid(0.04f);
+            grid.Add(Vector3.zero, Vector3.up);
+            grid.Add(Vector3.zero, Vector3.right);
+            Assert.That(grid.TryFindNearest(new Vector3(0.001f, 0.002f, 0.003f), out HumanoidContactHit hit), Is.True);
+            Assert.That(hit.Normal, Is.EqualTo(Vector3.up));
+        }
+
+        [Test]
         public void Given_HandInGapUnderHem_When_ResolvingLayers_Then_UsesClothDepth()
         {
             // 피부(z=0) 바깥 12mm, 피부를 덮은 옷 밑단(z=30mm) 안쪽 손 → 옷 바깥으로 밀 깊이 18mm(2026-12-01 밑단 묻힘 회귀).
@@ -251,6 +317,11 @@ namespace Tests.Editor.FBXImporter
             Assert.That(HumanoidContactVertices.ExclusionOf("39.Skirt-L"), Is.EqualTo(HumanoidContactVertices.MaterialExclusion.UnlessBodyBone));
             Assert.That(HumanoidContactVertices.ExclusionOf("46.clothes01"), Is.EqualTo(HumanoidContactVertices.MaterialExclusion.None));
         }
+
+        private static Vector3 RandomOffset(System.Random random, float extent) => new Vector3(
+            (float)(random.NextDouble() * 2 - 1) * extent,
+            (float)(random.NextDouble() * 2 - 1) * extent,
+            (float)(random.NextDouble() * 2 - 1) * extent);
 
         private static HumanoidContactSurfaceGrid Plane(float z, Vector3 normal)
         {
