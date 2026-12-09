@@ -314,6 +314,8 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        // 복구 불가능한 프레임은 강한 풀이의 재시도 단계를 전부 거쳐 약 140초가 걸림(기본 제한 180초에 근접).
+        [Timeout(600000)]
         public void Given_FrameFailingQuality_When_Processing_Then_SkipsOnlyThatFrameAndCompletes()
         {
             // 한 프레임이 품질 기준을 못 넘어도 클립 전체를 막지 않고 그 프레임만 보정 없이 넘김.
