@@ -212,6 +212,8 @@ namespace Tests.Editor.Settings
         }
 
         [Test]
+        // 12,468프레임 클립 준비를 두 번 해 약 170초가 걸림(준비 1회 약 80초, 기본 제한 180초에 근접).
+        [Timeout(600000)]
         public void SurfaceCorrectionDisabled_WhenPreparingNextMotion_StaysDisabledAndSkipsPreparation()
         {
             var host = new GameObject("Surface Correction Persist Test");

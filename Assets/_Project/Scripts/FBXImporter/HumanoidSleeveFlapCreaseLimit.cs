@@ -197,7 +197,9 @@ namespace Fbx2Vmd.FBXImporter
                     for (int corner = 0; corner < 3; corner++)
                     {
                         int a = triangles[triangle * 3 + corner], b = triangles[triangle * 3 + (corner + 1) % 3];
-                        long edge = a < b ? ((long)a << 32) | (uint)b : ((long)b << 32) | (uint)a;
+                        // 두 번호를 32비트씩 이어 붙이면 long 해시가 a^b가 되어 번호가 이웃한 변끼리 충돌함
+                        // (삼각형 19만 5천 개 메시에서 26.9초). 정점 수를 밑으로 한 번호로 두면 해시가 고르게 퍼짐.
+                        long edge = (long)Mathf.Min(a, b) * vertices.Length + Mathf.Max(a, b);
                         if (!firstTriangleOfEdge.TryGetValue(edge, out int other))
                         {
                             firstTriangleOfEdge[edge] = triangle;

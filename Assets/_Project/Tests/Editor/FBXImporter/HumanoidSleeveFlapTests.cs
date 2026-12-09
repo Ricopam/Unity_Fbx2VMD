@@ -196,6 +196,31 @@ namespace Tests.Editor.FBXImporter
             }
         }
 
+        [Test]
+        public void Given_LargeBodyMesh_When_CreatingField_Then_FinishesWithinSetupBudget()
+        {
+            // 접힘 판정용 변 사전의 키 해시가 충돌해 삼각형 19만 5천 개 메시에서 생성에 55초가 걸렸음(2026-12-09). 수정 뒤 약 0.2초.
+            const double setupBudgetSeconds = 5d;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
+            if (asset == null) Assert.Ignore($"테스트 모델이 없음: {ModelPath}");
+            GameObject model = Object.Instantiate(asset);
+            try
+            {
+                Animator animator = model.GetComponentInChildren<Animator>(true);
+                HumanoidContactVertices vertices = HumanoidContactVertices.Collect(animator);
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                HumanoidSleeveFlapField field = HumanoidSleeveFlapField.TryCreate(animator, vertices);
+                watch.Stop();
+                Assert.That(field, Is.Not.Null);
+                Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(setupBudgetSeconds),
+                    "소매 날개 필드 생성은 메시 크기에 비례하는 시간 안에 끝나야 함");
+            }
+            finally
+            {
+                Object.DestroyImmediate(model);
+            }
+        }
+
         private static Quaternion[] FlapWorldRotations(Transform lower)
         {
             var rotations = new List<Quaternion>();
