@@ -138,6 +138,13 @@ namespace Fbx2Vmd.ClothPhysics
             if (frame % sampleInterval != 0)
                 return;
 
+            // 물리 설정이 재생성되면 추적하던 천이 파괴되므로 대상을 다시 수집하고 다음 샘플부터 잼.
+            if (HasDestroyedTarget(trackedBones))
+            {
+                RebuildTracking();
+                return;
+            }
+
             sampledFrames++;
             bool penetratedThisFrame = false;
 
@@ -149,6 +156,16 @@ namespace Fbx2Vmd.ClothPhysics
             }
             if (penetratedThisFrame)
                 penetrationFrameCount++;
+        }
+
+        internal static bool HasDestroyedTarget(List<(Transform bone, MagicaCloth cloth)> targets)
+        {
+            foreach (var (bone, cloth) in targets)
+            {
+                if (bone == null || cloth == null)
+                    return true;
+            }
+            return false;
         }
 
         // 본 하나의 침투 심도를 측정하고 기저선 대비 초과분을 추적 지표에 반영한다.

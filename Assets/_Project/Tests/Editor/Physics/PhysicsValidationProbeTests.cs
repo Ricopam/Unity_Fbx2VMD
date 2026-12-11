@@ -85,6 +85,21 @@ namespace Tests.Editor.ClothPhysics
         }
 
         [Test]
+        public void Given_TrackedClothDestroyed_When_CheckTargets_Then_ReportsDestroyed()
+        {
+            var bone = new GameObject("bone");
+            created.Add(bone);
+            var clothObject = new GameObject("cloth");
+            var cloth = clothObject.AddComponent<MagicaCloth>();
+            var targets = new List<(Transform, MagicaCloth)> { (bone.transform, cloth) };
+            Assert.IsFalse(PhysicsValidationProbe.HasDestroyedTarget(targets), "살아 있는 천은 그대로 추적");
+
+            Object.DestroyImmediate(clothObject);
+
+            Assert.IsTrue(PhysicsValidationProbe.HasDestroyedTarget(targets), "재생성으로 파괴된 천은 재수집 대상");
+        }
+
+        [Test]
         public void Given_SampledBaselines_When_ResetStats_Then_RearmedForRebaseline()
         {
             var go = new GameObject("probe");
