@@ -21,6 +21,12 @@ namespace Fbx2Vmd.FBXImporter
             internal HumanoidHandContactField Hands;
             internal Vector3[] Left;
             internal Vector3[] Right;
+            internal bool[] IsLeftRejected;
+            internal bool[] IsRightRejected;
+            internal HumanoidFingerConform LeftFingers;
+            internal HumanoidFingerConform RightFingers;
+            internal float[][] LeftCurls;
+            internal float[][] RightCurls;
             internal HumanoidSleeveFlapField Sleeves;
             internal Vector3[][] Flaps;
             internal Vector3[] FlapRow;
@@ -48,6 +54,15 @@ namespace Fbx2Vmd.FBXImporter
                 _rightArm = ArmBones(animator, true);
                 recording.Left = new Vector3[frames];
                 recording.Right = new Vector3[frames];
+                recording.IsLeftRejected = new bool[frames];
+                recording.IsRightRejected = new bool[frames];
+                if (UseFingerContactConform)
+                {
+                    recording.LeftFingers = HumanoidFingerConform.TryCreate(animator, false, hands);
+                    recording.RightFingers = HumanoidFingerConform.TryCreate(animator, true, hands);
+                    recording.LeftCurls = recording.LeftFingers != null ? NewFingerCurlRecording(frames) : null;
+                    recording.RightCurls = recording.RightFingers != null ? NewFingerCurlRecording(frames) : null;
+                }
             }
             if (sleeves != null)
             {
@@ -79,7 +94,10 @@ namespace Fbx2Vmd.FBXImporter
                 {
                     _leftHandPushout = HumanoidHandPushoutTrack.Build(recording.Left);
                     _rightHandPushout = HumanoidHandPushoutTrack.Build(recording.Right);
-                    _handContactField = _leftHandPushout != null || _rightHandPushout != null ? recording.Hands : null;
+                    RecordFingerPass(recording);
+                    bool hasHandCorrection = _leftHandPushout != null || _rightHandPushout != null ||
+                        _leftFingerCurls != null || _rightFingerCurls != null;
+                    _handContactField = hasHandCorrection ? recording.Hands : null;
                 }
                 if (recording.Sleeves != null)
                     FinishSleeveFlapPushout(recording.Sleeves, recording.Flaps, recording.FlapCeilings);
@@ -92,10 +110,13 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         // 손을 먼저 재고(팔이 밀린 자세로 남음) 그 자세에서 소매 날개를 잼. 재생 때도 손 밀기 뒤에 날개를 돌림.
-        // ponytail: 날개는 평활 전 손 밀기 자세에서 잼. 평활된 손 위치와 차이로 남는 관통이 보이면 손 궤적을 먼저 만들고 날개만 다시 순회.
+        // ponytail: 날개는 평활 전 손 밀기 자세에서 잼(손바닥 추가 밀기 최대 15mm도 반영 전). 평활된 손 위치와 차이로 남는 관통이 보이면 손 궤적을 먼저 만들고 날개만 다시 순회.
         private void RecordContactFrame(ContactRecording recording, int frame)
         {
-            if (recording.Hands != null) RecordHandFrame(recording.Hands, frame, recording.Left, recording.Right);
+            if (recording.Hands != null)
+            {
+                RecordHandFrame(recording, frame);
+            }
             if (recording.Sleeves == null || frame % HumanoidSleeveFlapField.MeasureFrameStride != 0) return;
             recording.Sleeves.Measure(recording.FlapRow, recording.FlapCeilingRow);
             for (int i = 0; i < recording.FlapRow.Length; i++)

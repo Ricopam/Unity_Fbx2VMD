@@ -47,6 +47,21 @@ namespace Fbx2Vmd.FBXImporter
             return new HumanoidHandPushoutTrack(pushes);
         }
 
+        /// <summary>
+        /// 두 궤적을 프레임별로 더함(손 밀기 + 손바닥 추가 밀기). 한쪽이 없으면 다른 쪽 그대로.
+        /// 따로 평활한 두 궤적의 합은 크기 상한과 프레임당 변화 상한을 넘을 수 있어 다시 묶음.
+        /// </summary>
+        internal static HumanoidHandPushoutTrack Sum(HumanoidHandPushoutTrack first, HumanoidHandPushoutTrack second, float maximumMeters)
+        {
+            if (first == null || second == null)
+                return first ?? second;
+            var pushes = new Vector3[Mathf.Max(first._pushes.Length, second._pushes.Length)];
+            for (int i = 0; i < pushes.Length; i++)
+                pushes[i] = Vector3.ClampMagnitude(first.Sample(i) + second.Sample(i), maximumMeters);
+            LimitChangePerFrame(pushes);
+            return new HumanoidHandPushoutTrack(pushes);
+        }
+
         // 크기를 앞뒤로 부풀려 프레임당 증감을 상한 이내로 만듦. 줄이지 않고 키우기만 해서 큰 관통 앞에서 미리 밀기 시작하고 늦게 놓음.
         private static void DilateMagnitudes(float[] magnitudes)
         {

@@ -7,12 +7,14 @@ namespace Fbx2Vmd.FBXImporter
 {
     internal sealed partial class HumanoidMotionPlaybackController
     {
-        // 직전 프레임 보정이 남긴 골반·발·소매 날개를 되돌림.
+        // 직전 프레임 보정이 남긴 골반·발·손가락·소매 날개를 되돌림.
         // 날개는 재생이 쓰지 않는 본이라 보정이 중간에 실패한 프레임에서도 직전 회전이 남지 않게 먼저 되돌림.
         private void RestoreCorrectedBones()
         {
             RestoreClipFootPlanPose();
             RestoreFootRotationBindings();
+            _leftFingerConform?.RestoreApplied();
+            _rightFingerConform?.RestoreApplied();
             _sleeveFlapField?.ResetToRest();
         }
 
@@ -111,6 +113,7 @@ namespace Fbx2Vmd.FBXImporter
                 leftBendNormal, rightBendNormal);
             // 골반·다리까지 정해진 최종 자세 위에서 손 관통만 마지막으로 뺌.
             ApplyHandContactPushout(CurrentTimeSeconds * ClipFrameRate);
+            ApplyFingerContactConform(CurrentTimeSeconds * ClipFrameRate);
             // 손 밀기로 정해진 팔 위에서 소매 날개만 몸 밖으로 돌림.
             ApplySleeveFlapPushout(CurrentTimeSeconds * ClipFrameRate);
             return isApplied;

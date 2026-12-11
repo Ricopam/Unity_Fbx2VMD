@@ -23,14 +23,15 @@ namespace Fbx2Vmd.FBXImporter
         private bool CanUseHandPushout => !_isPreparingHandPushout && _handContactField != null &&
             (_poseCorrectionDocument == null || _poseCorrectionDocument.FrameCount == 0);
 
-        private void RecordHandFrame(HumanoidHandContactField field, int frame, Vector3[] left, Vector3[] right)
+        private void RecordHandFrame(ContactRecording recording, int frame)
         {
-            left[frame] = MeasureHandPush(field, false);
-            right[frame] = MeasureHandPush(field, true);
+            recording.Left[frame] = MeasureHandPush(recording.Hands, false, out recording.IsLeftRejected[frame]);
+            recording.Right[frame] = MeasureHandPush(recording.Hands, true, out recording.IsRightRejected[frame]);
         }
 
         // 한 번 밀어 본 뒤 남은 깊이를 더 재서 깊은 관통도 표면까지 빼냄. 팔 자세는 다음 평가가 덮어씀.
-        private Vector3 MeasureHandPush(HumanoidHandContactField field, bool isRight)
+        // isRejected: 상한을 넘어 버린 프레임. 값 0만으로는 관통 없음과 구분되지 않아 손가락 순회가 건너뛸 수 있게 따로 알림.
+        private Vector3 MeasureHandPush(HumanoidHandContactField field, bool isRight, out bool isRejected)
         {
             Vector3 push = field.MeasurePush(isRight, out _);
             Transform[] arm = isRight ? _rightArm : _leftArm;
@@ -39,14 +40,19 @@ namespace Fbx2Vmd.FBXImporter
                 _armSupportPoseApplier.Apply();
                 push += field.MeasurePush(isRight, out _);
             }
-            return push.magnitude <= MaximumHandPushMeters ? push : Vector3.zero;
+            isRejected = push.magnitude > MaximumHandPushMeters;
+            return isRejected ? Vector3.zero : push;
         }
 
         // 기록한 하체 설정을 준비 뒤 바꾸면 궤적이 맞지 않으므로 설정 변경 시 다시 준비해야 함(세션 경로는 준비 뒤 바꾸지 않음).
         private void ApplyHandContactPushout(float frame)
         {
-            if (!CanUseHandPushout)
-                return;
+            if (CanUseHandPushout)
+                ApplyHandPushoutTracks(frame);
+        }
+
+        private void ApplyHandPushoutTracks(float frame)
+        {
             bool movedLeft = _leftHandPushout != null &&
                 HumanoidArmPushoutSolver.TryApply(_leftArm[0], _leftArm[1], _leftArm[2], _leftHandPushout.Sample(frame));
             bool movedRight = _rightHandPushout != null &&
@@ -74,6 +80,7 @@ namespace Fbx2Vmd.FBXImporter
             _leftHandPushout?.WriteCacheIdentity(writer);
             writer.Write(_rightHandPushout != null);
             _rightHandPushout?.WriteCacheIdentity(writer);
+            WriteFingerConformCacheIdentity(writer);
             writer.Flush();
             stream.Position = 0;
             using var hash = SHA256.Create();
@@ -85,6 +92,7 @@ namespace Fbx2Vmd.FBXImporter
             _handContactField = null;
             _leftHandPushout = _rightHandPushout = null;
             _leftArm = _rightArm = null;
+            ClearFingerContactConform();
         }
 
         // 클립 단위로 준비한 보정을 모두 비움.
