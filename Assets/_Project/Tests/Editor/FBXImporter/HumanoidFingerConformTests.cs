@@ -315,6 +315,11 @@ namespace Tests.Editor.FBXImporter
                 thumb.localRotation = writtenByOther;
                 fingers.RestoreApplied();
                 Assert.That(Quaternion.Angle(writtenByOther, thumb.localRotation), Is.LessThan(0.001f), "펴지 않은 엄지는 되돌리지 않음");
+
+                // 모델이 먼저 파괴된 뒤(Play 종료, 캐릭터 교체) 되돌려도 예외가 없어야 함.
+                fingers.Apply(bend);
+                Object.DestroyImmediate(animator.GetBoneTransform(HumanBodyBones.RightIndexDistal).gameObject);
+                Assert.DoesNotThrow(() => fingers.RestoreApplied(), "파괴된 본은 건너뜀");
             }
             finally
             {

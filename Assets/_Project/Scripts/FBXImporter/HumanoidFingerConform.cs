@@ -198,7 +198,12 @@ namespace Fbx2Vmd.FBXImporter
                     continue;
                 _isApplied[finger] = false;
                 for (int joint = 0; joint < 3; joint++)
-                    _fingers[finger][joint].localRotation = _rotationsBeforeApply[finger * 3 + joint];
+                {
+                    // Play 종료나 캐릭터 교체로 모델이 먼저 파괴되면 되돌릴 본이 없음.
+                    Transform bone = _fingers[finger][joint];
+                    if (bone != null)
+                        bone.localRotation = _rotationsBeforeApply[finger * 3 + joint];
+                }
             }
         }
 
