@@ -38,7 +38,7 @@ namespace Fbx2Vmd.ClothPhysics
 
             var inputs = new List<(SkinnedMeshRenderer smr, VertexAttribute[] attrs)>();
             CollectInputs(renderers, skirtBoneDepths, skirtWeightThreshold, fixedChainDepth,
-                result, inputs);
+                ref result, inputs);
             if (inputs.Count == 0)
                 return result; // 스커트 버텍스 없음 — MeshCloth 불가
             result.rendererCount = inputs.Count;
@@ -55,7 +55,7 @@ namespace Fbx2Vmd.ClothPhysics
             SkinnedMeshRenderer[] renderers,
             Dictionary<Transform, int> skirtBoneDepths,
             float skirtWeightThreshold, int fixedChainDepth,
-            Result result,
+            ref Result result,
             List<(SkinnedMeshRenderer smr, VertexAttribute[] attrs)> inputs)
         {
             foreach (var smr in renderers)

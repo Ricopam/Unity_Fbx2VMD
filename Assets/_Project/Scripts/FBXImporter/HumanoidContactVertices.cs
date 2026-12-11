@@ -41,13 +41,14 @@ namespace Fbx2Vmd.FBXImporter
                 return result;
             Dictionary<Transform, HumanoidContactPart> parts = HumanoidContactBodyParts.Map(animator);
             var byBone = new Dictionary<(Transform, HumanoidContactPart), BoneVertices>();
+            HashSet<Renderer> clothSources = HumanoidClothRendererFinder.FindSimulatedRenderers();
             foreach (SkinnedMeshRenderer renderer in animator.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                result.CollectRenderer(renderer, parts, byBone);
+                result.CollectRenderer(renderer, parts, byBone, clothSources.Contains(renderer));
             return result;
         }
 
         private void CollectRenderer(SkinnedMeshRenderer renderer, Dictionary<Transform, HumanoidContactPart> parts,
-            Dictionary<(Transform, HumanoidContactPart), BoneVertices> byBone)
+            Dictionary<(Transform, HumanoidContactPart), BoneVertices> byBone, bool isClothSource)
         {
             Mesh mesh = renderer.sharedMesh;
             if (mesh == null || !mesh.isReadable) return;
@@ -64,6 +65,7 @@ namespace Fbx2Vmd.FBXImporter
                 if (boneIndex < 0 || boneIndex >= bones.Length || boneIndex >= bindposes.Length ||
                     bones[boneIndex] == null || boneParts[boneIndex] == HumanoidContactPart.None)
                     continue;
+                if (isClothSource && IsSimulatedBone(bones[boneIndex], renderer)) continue;
                 bool isHelper = !parts.ContainsKey(bones[boneIndex]);
                 // 치마는 몸통 Humanoid 본(골반 등) 지배 정점만 남김. 허벅지에 직접 스키닝된 치마는 다리를 들 때 늘어나 손을 잘못 밀어냄.
                 bool keepsSkirt = !isHelper && boneParts[boneIndex] == HumanoidContactPart.Body;
@@ -72,6 +74,13 @@ namespace Fbx2Vmd.FBXImporter
                 Add(bones[boneIndex], boneParts[boneIndex], isHelper, byBone,
                     bindposes[boneIndex].MultiplyPoint3x4(vertices[i]), bindposes[boneIndex].MultiplyVector(normals[i]).normalized);
             }
+        }
+
+        // 천 물리 원본 렌더러에서 물리가 넘겨받은 정점은 렌더러 자신을 본으로 삼고 위치를 매 프레임 직접 씀.
+        // 본 행렬로는 따라갈 수 없어 굳은 사본이 손을 잘못 밀어내므로 접촉 표면에서 뺌.
+        internal static bool IsSimulatedBone(Transform bone, SkinnedMeshRenderer renderer)
+        {
+            return bone == renderer.transform;
         }
 
         private void Add(Transform bone, HumanoidContactPart part, bool isHelper,

@@ -167,6 +167,28 @@ namespace Tests.Editor.ClothPhysics
             Assert.IsTrue(sdata.angleLimitConstraint.useAngleLimit);
             Assert.IsTrue(sdata.angleRestorationConstraint.useAngleRestoration);
             Assert.AreEqual(1.0f, sdata.triangleBendingConstraint.stiffness);
+            // 결과가 값 형식이라 집계가 호출자에게 돌아오지 않던 회귀(보고가 늘 "고정 0 + 이동 0")를 막음.
+            Assert.AreEqual(1, result.fixedVertexCount);
+            Assert.AreEqual(1, result.moveVertexCount);
+        }
+
+        [Test]
+        public void Given_MeshClothWithoutVertexAttributes_When_CheckLost_Then_True()
+        {
+            var (root, depths, chain0, chain1, leg) = BuildSkirtRig();
+            var smr = MakeSmr(new[] { chain0[0], chain0[2] }, new[] { W(0, 1f), W(1, 1f) }, 2);
+            var result = SkirtClothBuilder.Create(
+                root, new[] { smr }, depths, new List<ColliderComponent>(), 0.6f, 0.5f, 0);
+            created.Add(result.cloth.gameObject);
+
+            Assert.IsFalse(CharacterPhysicsSetup.HasLostVertexAttributes(result.cloth), "방금 만든 천은 속성이 있음");
+            // 씬 저장 후 Play에서 되살아난 상태: MC2가 저장하지 않는 속성 목록만 비어 있음.
+            result.cloth.GetSerializeData2().vertexAttributeList.Clear();
+            Assert.IsTrue(CharacterPhysicsSetup.HasLostVertexAttributes(result.cloth));
+
+            result.cloth.SerializeData.clothType = ClothProcess.ClothType.BoneCloth;
+            Assert.IsFalse(CharacterPhysicsSetup.HasLostVertexAttributes(result.cloth), "본 방식 천은 대상이 아님");
+            Assert.IsFalse(CharacterPhysicsSetup.HasLostVertexAttributes(null));
         }
 
         /// <summary>혼합 삼각형도 추출되고 무효 버텍스가 Fixed로 격상되는지 검증.</summary>
