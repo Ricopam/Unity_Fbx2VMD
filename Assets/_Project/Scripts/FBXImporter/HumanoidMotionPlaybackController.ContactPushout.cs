@@ -27,6 +27,9 @@ namespace Fbx2Vmd.FBXImporter
             internal HumanoidFingerConform RightFingers;
             internal float[][] LeftCurls;
             internal float[][] RightCurls;
+            // 프레임별 엄지 펴기 한계(도). 재지 않은 프레임은 제한 없음(음의 무한대).
+            internal float[] LeftThumbLimits;
+            internal float[] RightThumbLimits;
             internal HumanoidSleeveFlapField Sleeves;
             internal Vector3[][] Flaps;
             internal Vector3[] FlapRow;
@@ -62,6 +65,8 @@ namespace Fbx2Vmd.FBXImporter
                     recording.RightFingers = HumanoidFingerConform.TryCreate(animator, true, hands);
                     recording.LeftCurls = recording.LeftFingers != null ? NewFingerCurlRecording(frames) : null;
                     recording.RightCurls = recording.RightFingers != null ? NewFingerCurlRecording(frames) : null;
+                    recording.LeftThumbLimits = NewThumbLimitRecording(frames);
+                    recording.RightThumbLimits = NewThumbLimitRecording(frames);
                 }
             }
             if (sleeves != null)

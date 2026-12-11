@@ -25,8 +25,11 @@ namespace Fbx2Vmd.FBXImporter
 
         private HumanoidFingerCurlTrack(float[] curls) => _curls = curls;
 
-        /// <summary>측정 간격마다 잰 원시 변화량의 사이 프레임을 채우고 평활함. 굽힐 프레임이 하나도 없으면 null.</summary>
-        internal static HumanoidFingerCurlTrack Build(float[] raw)
+        /// <summary>
+        /// 측정 간격마다 잰 원시 변화량의 사이 프레임을 채우고 평활함. 굽힐 프레임이 하나도 없으면 null.
+        /// <paramref name="extendLimits"/>(측정 프레임별 펴기 한계, 0 이하)를 주면 평활로 번진 펴기가 이웃 프레임의 한계를 넘지 않게 묶음.
+        /// </summary>
+        internal static HumanoidFingerCurlTrack Build(float[] raw, float[] extendLimits = null)
         {
             if (raw == null || Array.TrueForAll(raw, curl => Mathf.Abs(curl) <= NegligibleDegrees))
                 return null;
@@ -40,6 +43,7 @@ namespace Fbx2Vmd.FBXImporter
                     raw[frame] = Mathf.Lerp(raw[previous], raw[next], (float)(frame - previous) / MeasureFrameStride);
             }
             float[] envelope = Envelope(raw);
+            if (extendLimits != null) LimitExtension(envelope, extendLimits);
             var curls = new float[raw.Length];
             for (int frame = 0; frame < raw.Length; frame++)
             {
@@ -70,6 +74,18 @@ namespace Fbx2Vmd.FBXImporter
                 envelope[frame] = minimum;
             }
             return envelope;
+        }
+
+        // 평활 반경 안 이웃 중 가장 엄격한 한계로 묶어, 가우시안 평균이 어느 프레임의 한계도 넘지 않게 함.
+        private static void LimitExtension(float[] envelope, float[] extendLimits)
+        {
+            for (int frame = 0; frame < envelope.Length; frame++)
+            {
+                float limit = float.NegativeInfinity;
+                for (int k = -GaussianRadius; k <= GaussianRadius; k++)
+                    limit = Mathf.Max(limit, extendLimits[Mathf.Clamp(frame + k, 0, envelope.Length - 1)]);
+                envelope[frame] = Mathf.Max(envelope[frame], Mathf.Min(limit, 0f));
+            }
         }
 
         /// <summary>프레임 사이는 선형 보간, 범위 밖은 끝 프레임 값.</summary>

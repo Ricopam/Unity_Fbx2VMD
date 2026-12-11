@@ -3,12 +3,18 @@ using UnityEngine;
 namespace Fbx2Vmd.FBXImporter
 {
     /// <summary>
-    /// 몸에 닿은 손의 네 손가락(엄지 제외)을 표면에 맞게 다시 굽힘.
-    /// 손가락마다 굽힘 변화량(도) 하나만 두고, 옷에 잠긴 손가락은 펴고 가까이 뜬 손가락은 굽힘.
+    /// 몸에 닿은 손의 손가락을 표면에 맞게 다시 굽힘.
+    /// 손가락마다 굽힘 변화량(도) 하나만 두고, 옷에 잠긴 손가락은 펴고 가까이 뜬 네 손가락은 굽힘. 엄지는 펴기만 함.
     /// </summary>
     internal sealed class HumanoidFingerConform
     {
         internal const int FingerCount = 4;
+        // 네 손가락 뒤에 엄지를 둠. 엄지 본이나 표본이 없는 모델은 엄지만 건너뜀.
+        internal const int DigitCount = FingerCount + 1;
+        internal const int ThumbIndex = FingerCount;
+        // 엄지를 손등 쪽으로 펴는 한계. 손바닥 법선 기준으로 36도까지 폈을 때 잠긴 엄지 401개 중 297개가 목표에 닿음(2026-12-11 YYB 시험).
+        // ponytail: 엄지는 펴기만 함. 뜬 엄지를 표면 쪽으로 굽히는 것은 시험하지 않아 넣지 않음.
+        private const float MaximumThumbExtendDegrees = 36f;
         // 가장 깊은 마디 표본을 계산용 표면 바깥 이 거리에 둠(화면의 옷 표면이 계산용 표면보다 바깥에 있음).
         private const float TargetClearanceMeters = 0.004f;
         // 목표보다 이 거리 이내로 떠 있는 손가락만 표면 쪽으로 굽힘. 더 멀면 원본 손 모양을 그대로 둠.
@@ -21,7 +27,7 @@ namespace Fbx2Vmd.FBXImporter
         // 끝까지 펴도 이만큼도 못 빠지면 펴지 않음. 손등·손날이 표면을 향한 손, 뿌리만 잠긴 손가락이 한계 각도까지 돌아가는 것을 막음.
         private const float MinimumExtendGainMeters = 0.001f;
         // 탐색 규칙이나 적용 상수를 바꾸면 올려 이전 궤적 기준 캐시를 버리게 함.
-        internal const int CacheVersion = 2;
+        internal const int CacheVersion = 7;
         private const float FineStepDegrees = 1.5f;
         private const float MaximumExtendDegrees = 60f;
         private const float MaximumCurlDegrees = 30f;
@@ -43,6 +49,7 @@ namespace Fbx2Vmd.FBXImporter
             new[] { HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftMiddleIntermediate, HumanBodyBones.LeftMiddleDistal },
             new[] { HumanBodyBones.LeftRingProximal, HumanBodyBones.LeftRingIntermediate, HumanBodyBones.LeftRingDistal },
             new[] { HumanBodyBones.LeftLittleProximal, HumanBodyBones.LeftLittleIntermediate, HumanBodyBones.LeftLittleDistal },
+            new[] { HumanBodyBones.LeftThumbProximal, HumanBodyBones.LeftThumbIntermediate, HumanBodyBones.LeftThumbDistal },
         };
         private static readonly HumanBodyBones[][] RightFingerBones =
         {
@@ -50,6 +57,7 @@ namespace Fbx2Vmd.FBXImporter
             new[] { HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightMiddleIntermediate, HumanBodyBones.RightMiddleDistal },
             new[] { HumanBodyBones.RightRingProximal, HumanBodyBones.RightRingIntermediate, HumanBodyBones.RightRingDistal },
             new[] { HumanBodyBones.RightLittleProximal, HumanBodyBones.RightLittleIntermediate, HumanBodyBones.RightLittleDistal },
+            new[] { HumanBodyBones.RightThumbProximal, HumanBodyBones.RightThumbIntermediate, HumanBodyBones.RightThumbDistal },
         };
 
         private readonly HumanoidHandContactField _field;
@@ -60,8 +68,8 @@ namespace Fbx2Vmd.FBXImporter
         private readonly int[] _palmSamples;
         private readonly Quaternion[] _restored = new Quaternion[3];
         private readonly bool[] _isSearched = new bool[FingerCount];
-        private readonly Quaternion[] _rotationsBeforeApply = new Quaternion[FingerCount * 3];
-        private bool _hasApplied;
+        private readonly Quaternion[] _rotationsBeforeApply = new Quaternion[DigitCount * 3];
+        private readonly bool[] _isApplied = new bool[DigitCount];
         private readonly float[] _extendDepths = new float[Mathf.CeilToInt(MaximumExtendDegrees / CoarseStepDegrees)];
 
         private HumanoidFingerConform(HumanoidHandContactField field, bool isRight, Transform hand, Transform[][] fingers, int[][] samples)
@@ -77,7 +85,7 @@ namespace Fbx2Vmd.FBXImporter
             _samples = samples;
         }
 
-        /// <summary>네 손가락의 세 마디와 손가락별 표본이 모두 있을 때만 만듦. 본 구성이 다른 모델은 null로 기능이 꺼짐.</summary>
+        /// <summary>네 손가락의 세 마디와 손가락별 표본이 모두 있을 때만 만듦. 본 구성이 다른 모델은 null로 기능이 꺼짐. 엄지는 없어도 만듦.</summary>
         internal static HumanoidFingerConform TryCreate(Animator animator, bool isRight, HumanoidHandContactField field)
         {
             if (animator == null || field == null)
@@ -85,22 +93,32 @@ namespace Fbx2Vmd.FBXImporter
             Transform hand = animator.GetBoneTransform(isRight ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
             if (hand == null)
                 return null;
-            var fingers = new Transform[FingerCount][];
-            var samples = new int[FingerCount][];
-            for (int finger = 0; finger < FingerCount; finger++)
+            var fingers = new Transform[DigitCount][];
+            var samples = new int[DigitCount][];
+            for (int finger = 0; finger < DigitCount; finger++)
             {
-                fingers[finger] = new Transform[3];
-                for (int joint = 0; joint < 3; joint++)
-                {
-                    fingers[finger][joint] = animator.GetBoneTransform((isRight ? RightFingerBones : LeftFingerBones)[finger][joint]);
-                    if (fingers[finger][joint] == null)
-                        return null;
-                }
-                samples[finger] = field.CollectSamplesUnder(isRight, fingers[finger][0]);
-                if (samples[finger].Length == 0)
+                fingers[finger] = FindChain(animator, (isRight ? RightFingerBones : LeftFingerBones)[finger]);
+                samples[finger] = fingers[finger] != null ? field.CollectSamplesUnder(isRight, fingers[finger][0]) : null;
+                bool isUsable = samples[finger] != null && samples[finger].Length > 0;
+                if (isUsable)
+                    continue;
+                if (finger != ThumbIndex)
                     return null;
+                fingers[finger] = null;
             }
             return new HumanoidFingerConform(field, isRight, hand, fingers, samples);
+        }
+
+        private static Transform[] FindChain(Animator animator, HumanBodyBones[] bones)
+        {
+            var chain = new Transform[bones.Length];
+            for (int joint = 0; joint < bones.Length; joint++)
+            {
+                chain[joint] = animator.GetBoneTransform(bones[joint]);
+                if (chain[joint] == null)
+                    return null;
+            }
+            return chain;
         }
 
         /// <summary>
@@ -113,27 +131,59 @@ namespace Fbx2Vmd.FBXImporter
         /// 현재 자세에서 손가락별 굽힘 변화량(도, 음수는 펴기)을 잼. 자세는 바꾸지 않음.
         /// 표면 후보가 없는 손가락은 0.
         /// </summary>
-        internal void Measure(float[] curls)
+        /// <returns>이 자세에서 엄지를 펴도 되는 한계(도, 0 이하). 제한이 없으면 음의 무한대.</returns>
+        internal float Measure(float[] curls)
         {
-            System.Array.Clear(curls, 0, FingerCount);
+            System.Array.Clear(curls, 0, DigitCount);
             if (!_field.GatherAroundHand(_isRight))
-                return;
+                return float.NegativeInfinity;
             Vector3 palmNormal = PalmNormal(_hand, _fingers[0][0], _fingers[FingerCount - 1][0], _isRight);
             for (int finger = 0; finger < FingerCount; finger++)
                 _isSearched[finger] = TryMeasureFinger(finger, palmNormal, out curls[finger]);
             CoupleCurls(curls, _isSearched);
+            if (_fingers[ThumbIndex] == null)
+                return float.NegativeInfinity;
+            // 엄지는 네 손가락과 따로 움직이므로 묶지 않음.
+            TryMeasureFinger(ThumbIndex, palmNormal, out curls[ThumbIndex]);
+            // 탐색이 고른 펴기는 이 자세에서 깊이를 줄인 각도이므로 한계가 깎지 않음(첫 걸음에 깊이가 잠깐 늘다가 더 펴야 빠지는 자세가 있음).
+            return Mathf.Min(MeasureThumbExtendLimit(palmNormal), curls[ThumbIndex]);
+        }
+
+        // 엄지를 펴면 계산용 표면 안으로 들어가거나 이미 들어간 엄지가 더 깊어지기 시작하는 각도 직전까지를 한계로 잼.
+        // 표면 밖 여유 구간에서 조금 가까워지는 것까지 막으면 잠긴 엄지를 거의 못 폄(2026-12-11 YYB 실측: 오른손 잠김 388→321에 그침).
+        // 엄지는 펴는 쪽에 몸이 있는 자세가 있어, 이웃 프레임에서 번져 온 펴기가 엄지를 몸에 넣는 것을 궤적 단계에서 막는 데 씀(2026-12-11 YYB 실측: 번진 펴기로 최대 36mm 더 잠김).
+        private float MeasureThumbExtendLimit(Vector3 palmNormal)
+        {
+            Transform[] chain = _fingers[ThumbIndex];
+            for (int joint = 0; joint < 3; joint++) _restored[joint] = chain[joint].localRotation;
+            // 지금은 표면 후보가 없는 엄지도 펴면 닿을 수 있어 그대로 훑음.
+            float baseDepth = _field.MaximumDepth(_isRight, _samples[ThumbIndex]);
+            float allowedDepth = Mathf.Max(baseDepth, 0f) + MinimumGainPerStepMeters;
+            float limit = 0f;
+            for (float trial = -CoarseStepDegrees; trial >= -MaximumThumbExtendDegrees; trial -= CoarseStepDegrees)
+            {
+                if (DepthAt(chain, ThumbIndex, palmNormal, trial) > allowedDepth)
+                    break;
+                limit = trial;
+            }
+            Restore(chain);
+            return limit;
         }
 
         /// <summary>현재 자세의 손가락을 변화량만큼 굽힘. 굽히기 전 회전은 <see cref="RestoreApplied"/>가 되돌릴 수 있게 저장함.</summary>
         internal void Apply(float[] curls)
         {
-            for (int finger = 0; finger < FingerCount; finger++)
+            Vector3 palmNormal = PalmNormal(_hand, _fingers[0][0], _fingers[FingerCount - 1][0], _isRight);
+            for (int finger = 0; finger < DigitCount; finger++)
+            {
+                // 굽히지 않는 손가락은 저장·복원도 하지 않아, 다른 보정(엄지 변형 가드 등)이 그 본에 쓴 값을 덮지 않음.
+                _isApplied[finger] = _fingers[finger] != null && !Mathf.Approximately(curls[finger], 0f);
+                if (!_isApplied[finger])
+                    continue;
                 for (int joint = 0; joint < 3; joint++)
                     _rotationsBeforeApply[finger * 3 + joint] = _fingers[finger][joint].localRotation;
-            _hasApplied = true;
-            Vector3 palmNormal = PalmNormal(_hand, _fingers[0][0], _fingers[FingerCount - 1][0], _isRight);
-            for (int finger = 0; finger < FingerCount; finger++)
                 ApplyCurl(_fingers[finger], palmNormal, curls[finger]);
+            }
         }
 
         /// <summary>
@@ -142,12 +192,14 @@ namespace Fbx2Vmd.FBXImporter
         /// </summary>
         internal void RestoreApplied()
         {
-            if (!_hasApplied)
-                return;
-            _hasApplied = false;
-            for (int finger = 0; finger < FingerCount; finger++)
+            for (int finger = 0; finger < DigitCount; finger++)
+            {
+                if (!_isApplied[finger])
+                    continue;
+                _isApplied[finger] = false;
                 for (int joint = 0; joint < 3; joint++)
                     _fingers[finger][joint].localRotation = _rotationsBeforeApply[finger * 3 + joint];
+            }
         }
 
         // 잠긴 손가락은 목표 거리에 올 때까지 펴고, 가까이 뜬 손가락은 목표 거리를 넘기 직전까지 굽힘.
@@ -161,14 +213,16 @@ namespace Fbx2Vmd.FBXImporter
             bool isNearSurface = !float.IsNegativeInfinity(baseDepth);
             // 거친 간격으로 목표를 넘는 구간을 찾고 그 안만 촘촘히 다시 봄(전 프레임을 촘촘히 훑으면 준비 시간이 4배가 됨).
             bool isLocked = isNearSurface && baseDepth > target;
-            bool isWithinCurlGap = isNearSurface && !isLocked && baseDepth > target - MaximumCurlGapMeters;
+            bool isThumb = finger == ThumbIndex;
+            bool isWithinCurlGap = !isThumb && isNearSurface && !isLocked && baseDepth > target - MaximumCurlGapMeters;
+            int maximumSteps = isThumb ? Mathf.CeilToInt(MaximumThumbExtendDegrees / CoarseStepDegrees) : _extendDepths.Length;
             if (isLocked)
             {
                 // 첫 걸음은 뿌리 표본에 막혀 효과가 없다가 더 펴야 빠지는 자세가 있어 끝까지 훑고 고름.
                 float best = baseDepth;
                 bool hasReachedTarget = false;
                 int steps = 0;
-                for (; steps < _extendDepths.Length && !hasReachedTarget; steps++)
+                for (; steps < maximumSteps && !hasReachedTarget; steps++)
                 {
                     _extendDepths[steps] = DepthAt(chain, finger, palmNormal, -CoarseStepDegrees * (steps + 1));
                     best = Mathf.Min(best, _extendDepths[steps]);

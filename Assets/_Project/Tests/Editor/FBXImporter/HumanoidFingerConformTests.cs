@@ -11,6 +11,24 @@ namespace Tests.Editor.FBXImporter
         private static readonly Vector3 PalmDown = Vector3.down;
 
         [Test]
+        public void Given_NeighborFrameForbidsExtending_When_BuildingTrack_Then_ExtensionStaysWithinLimit()
+        {
+            var raw = new float[60];
+            var limits = new float[60];
+            for (int frame = 0; frame < 60; frame++) limits[frame] = float.NegativeInfinity;
+            for (int frame = 20; frame <= 30; frame += 2) raw[frame] = -30f;
+            limits[34] = 0f;
+            HumanoidFingerCurlTrack unlimited = HumanoidFingerCurlTrack.Build(raw);
+            HumanoidFingerCurlTrack limited = HumanoidFingerCurlTrack.Build(raw, limits);
+            Assert.That(unlimited.Sample(34), Is.LessThan(-5f), "한계가 없으면 펴기가 이웃 프레임으로 번짐");
+            Assert.That(limited.Sample(34), Is.EqualTo(0f).Within(0.01f), "펴면 안 되는 프레임에서는 펴지 않음");
+            Assert.That(limited.Sample(22), Is.LessThan(-20f), "한계에서 먼 프레임의 펴기는 유지함");
+            limits[34] = float.NegativeInfinity;
+            limits[26] = -12f;
+            Assert.That(HumanoidFingerCurlTrack.Build(raw, limits).Sample(26), Is.EqualTo(-12f).Within(0.01f), "한계 각도까지만 폄");
+        }
+
+        [Test]
         public void Given_SingleFrameCurl_When_BuildingTrack_Then_RampsWithoutJump()
         {
             // 프레임별 풀이는 접촉 경계에서 수십 도씩 튀므로 궤적은 프레임당 6도 이내로만 바뀌어야 함.
@@ -234,9 +252,9 @@ namespace Tests.Editor.FBXImporter
                     Transform distal = animator.GetBoneTransform(isRight ? HumanBodyBones.RightIndexDistal : HumanBodyBones.LeftIndexDistal);
                     Quaternion before = distal.rotation;
                     Assert.That(fingers.MeasurePalmPush(), Is.EqualTo(Vector3.zero), "몸에서 먼 손은 더 밀지 않음");
-                    var curls = new[] { 9f, 9f, 9f, 9f };
-                    fingers.Measure(curls);
-                    Assert.That(curls, Is.EqualTo(new float[4]), "쉬는 자세의 손은 몸에서 멀어 보정하지 않음");
+                    var curls = new[] { 9f, 9f, 9f, 9f, 9f };
+                    Assert.That(fingers.Measure(curls), Is.EqualTo(float.NegativeInfinity), "몸에서 먼 손은 엄지 펴기 한계가 없음");
+                    Assert.That(curls, Is.EqualTo(new float[HumanoidFingerConform.DigitCount]), "쉬는 자세의 손은 몸에서 멀어 보정하지 않음");
                     Assert.That(Quaternion.Angle(before, distal.rotation), Is.LessThan(0.001f), "재는 동안 자세를 바꾸지 않음");
                 }
             }
@@ -260,26 +278,43 @@ namespace Tests.Editor.FBXImporter
                 animator.GetBoneTransform(HumanBodyBones.RightHand).position = animator.GetBoneTransform(HumanBodyBones.Chest).position;
                 Assert.That(field.GatherAroundHand(true), Is.True, "가슴에 묻힌 손은 표면 후보가 있어 탐색을 탐");
                 Assert.That(fingers.MeasurePalmPush().magnitude, Is.InRange(0.001f, 0.0151f), "묻힌 손바닥은 상한 안에서 더 밂");
-                var joints = new[] { HumanBodyBones.RightIndexProximal, HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightLittleDistal };
+                var joints = new[]
+                {
+                    HumanBodyBones.RightIndexProximal, HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightLittleDistal,
+                    HumanBodyBones.RightThumbProximal, HumanBodyBones.RightThumbDistal,
+                };
                 var before = new Quaternion[joints.Length];
                 for (int i = 0; i < joints.Length; i++) before[i] = animator.GetBoneTransform(joints[i]).localRotation;
-                var curls = new float[HumanoidFingerConform.FingerCount];
-                fingers.Measure(curls);
+                var curls = new float[HumanoidFingerConform.DigitCount];
+                float thumbLimit = fingers.Measure(curls);
+                Assert.That(thumbLimit, Is.LessThanOrEqualTo(curls[HumanoidFingerConform.ThumbIndex]), "한계는 이 자세에서 고른 엄지 펴기를 깎지 않음");
                 for (int i = 0; i < joints.Length; i++)
                     Assert.That(Quaternion.Angle(before[i], animator.GetBoneTransform(joints[i]).localRotation), Is.LessThan(0.001f), "탐색 뒤 자세를 되돌림");
                 foreach (float curl in curls)
                     Assert.That(curl, Is.InRange(-60f, 30f));
+                Assert.That(curls[HumanoidFingerConform.ThumbIndex], Is.InRange(-36f, 0f), "엄지는 한계 안에서 펴기만 함");
 
                 // 재생기가 손가락 본을 다시 쓰지 않는 모델에서 굽힘이 평가마다 누적되지 않아야 함.
-                var bend = new[] { 20f, 20f, 20f, 20f };
+                Transform thumb = animator.GetBoneTransform(HumanBodyBones.RightThumbProximal);
+                Quaternion thumbBefore = thumb.localRotation;
+                var bend = new[] { 20f, 20f, 20f, 20f, -20f };
                 fingers.Apply(bend);
                 Assert.That(Quaternion.Angle(before[0], animator.GetBoneTransform(joints[0]).localRotation), Is.GreaterThan(1f), "굽힘이 적용됨");
+                Assert.That(Quaternion.Angle(thumbBefore, thumb.localRotation), Is.GreaterThan(1f), "엄지도 펴짐");
                 fingers.RestoreApplied();
+                Assert.That(Quaternion.Angle(thumbBefore, thumb.localRotation), Is.LessThan(0.001f), "엄지도 되돌림");
                 for (int i = 0; i < joints.Length; i++)
                     Assert.That(Quaternion.Angle(before[i], animator.GetBoneTransform(joints[i]).localRotation), Is.LessThan(0.001f), "되돌리면 굽히기 전 자세");
                 fingers.RestoreApplied();
                 for (int i = 0; i < joints.Length; i++)
                     Assert.That(Quaternion.Angle(before[i], animator.GetBoneTransform(joints[i]).localRotation), Is.LessThan(0.001f), "두 번 되돌려도 그대로");
+
+                // 굽히지 않은 손가락은 되돌리지도 않아 다른 보정이 그 본에 쓴 값이 남아야 함.
+                fingers.Apply(new[] { 20f, 0f, 0f, 0f, 0f });
+                Quaternion writtenByOther = thumbBefore * Quaternion.Euler(0f, 0f, 15f);
+                thumb.localRotation = writtenByOther;
+                fingers.RestoreApplied();
+                Assert.That(Quaternion.Angle(writtenByOther, thumb.localRotation), Is.LessThan(0.001f), "펴지 않은 엄지는 되돌리지 않음");
             }
             finally
             {

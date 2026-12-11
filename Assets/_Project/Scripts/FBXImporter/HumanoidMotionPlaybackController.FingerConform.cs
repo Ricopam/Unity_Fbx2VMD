@@ -9,7 +9,7 @@ namespace Fbx2Vmd.FBXImporter
         private HumanoidFingerConform _rightFingerConform;
         private HumanoidFingerCurlTrack[] _leftFingerCurls;
         private HumanoidFingerCurlTrack[] _rightFingerCurls;
-        private readonly float[] _fingerCurlRow = new float[HumanoidFingerConform.FingerCount];
+        private readonly float[] _fingerCurlRow = new float[HumanoidFingerConform.DigitCount];
         private const int MaximumPalmPushAttempts = 2;
         private const float NegligiblePalmPushMeters = 0.0001f;
 
@@ -21,9 +21,16 @@ namespace Fbx2Vmd.FBXImporter
 
         private static float[][] NewFingerCurlRecording(int frames)
         {
-            var curls = new float[HumanoidFingerConform.FingerCount][];
+            var curls = new float[HumanoidFingerConform.DigitCount][];
             for (int finger = 0; finger < curls.Length; finger++) curls[finger] = new float[frames];
             return curls;
+        }
+
+        private static float[] NewThumbLimitRecording(int frames)
+        {
+            var limits = new float[frames];
+            System.Array.Fill(limits, float.NegativeInfinity);
+            return limits;
         }
 
         // 손 밀기 궤적을 만든 뒤 다시 순회해, 재생과 같은 손 위치에서 손바닥 추가 밀기와 손가락 굽힘을 잼.
@@ -43,20 +50,20 @@ namespace Fbx2Vmd.FBXImporter
                 ApplyHandPushoutTracks(frame);
                 // 손 밀기가 오측정으로 버린 프레임은 표면 기준을 믿을 수 없어 손바닥·손가락도 재지 않음.
                 if (!recording.IsLeftRejected[frame])
-                    RecordFingerFrame(recording.LeftFingers, _leftArm, _leftHandPushout, frame, leftPalm, recording.LeftCurls);
+                    RecordFingerFrame(recording.LeftFingers, _leftArm, _leftHandPushout, frame, leftPalm, recording.LeftCurls, recording.LeftThumbLimits);
                 if (!recording.IsRightRejected[frame])
-                    RecordFingerFrame(recording.RightFingers, _rightArm, _rightHandPushout, frame, rightPalm, recording.RightCurls);
+                    RecordFingerFrame(recording.RightFingers, _rightArm, _rightHandPushout, frame, rightPalm, recording.RightCurls, recording.RightThumbLimits);
             }
             _leftHandPushout = HumanoidHandPushoutTrack.Sum(_leftHandPushout, HumanoidHandPushoutTrack.Build(FillSkippedFrames(leftPalm, stride)), MaximumHandPushMeters);
             _rightHandPushout = HumanoidHandPushoutTrack.Sum(_rightHandPushout, HumanoidHandPushoutTrack.Build(FillSkippedFrames(rightPalm, stride)), MaximumHandPushMeters);
-            _leftFingerCurls = BuildFingerCurlTracks(recording.LeftCurls);
-            _rightFingerCurls = BuildFingerCurlTracks(recording.RightCurls);
+            _leftFingerCurls = BuildFingerCurlTracks(recording.LeftCurls, recording.LeftThumbLimits);
+            _rightFingerCurls = BuildFingerCurlTracks(recording.RightCurls, recording.RightThumbLimits);
             _leftFingerConform = _leftFingerCurls != null ? recording.LeftFingers : null;
             _rightFingerConform = _rightFingerCurls != null ? recording.RightFingers : null;
         }
 
         private void RecordFingerFrame(
-            HumanoidFingerConform fingers, Transform[] arm, HumanoidHandPushoutTrack handPushout, int frame, Vector3[] palmPushes, float[][] curls)
+            HumanoidFingerConform fingers, Transform[] arm, HumanoidHandPushoutTrack handPushout, int frame, Vector3[] palmPushes, float[][] curls, float[] thumbLimits)
         {
             if (fingers == null)
                 return;
@@ -72,7 +79,7 @@ namespace Fbx2Vmd.FBXImporter
                 palmPush += step;
             }
             palmPushes[frame] = palmPush;
-            fingers.Measure(_fingerCurlRow);
+            thumbLimits[frame] = fingers.Measure(_fingerCurlRow);
             for (int finger = 0; finger < _fingerCurlRow.Length; finger++)
                 curls[finger][frame] = _fingerCurlRow[finger];
         }
@@ -99,7 +106,7 @@ namespace Fbx2Vmd.FBXImporter
             return measured;
         }
 
-        private static HumanoidFingerCurlTrack[] BuildFingerCurlTracks(float[][] curls)
+        private static HumanoidFingerCurlTrack[] BuildFingerCurlTracks(float[][] curls, float[] thumbLimits)
         {
             if (curls == null)
                 return null;
@@ -107,7 +114,7 @@ namespace Fbx2Vmd.FBXImporter
             bool hasTrack = false;
             for (int finger = 0; finger < curls.Length; finger++)
             {
-                tracks[finger] = HumanoidFingerCurlTrack.Build(curls[finger]);
+                tracks[finger] = HumanoidFingerCurlTrack.Build(curls[finger], finger == HumanoidFingerConform.ThumbIndex ? thumbLimits : null);
                 hasTrack |= tracks[finger] != null;
             }
             return hasTrack ? tracks : null;
