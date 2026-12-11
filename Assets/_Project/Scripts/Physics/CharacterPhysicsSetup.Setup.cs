@@ -275,6 +275,9 @@ namespace Fbx2Vmd.ClothPhysics
             report.AddRange(garment.report); // 채택/스킵 사유를 모두 남긴다 (미탐지 진단용)
         }
 
+        // 천 물리 도구가 천 하나에 받는 충돌체 상한.
+        const int MaxCollidersPerCloth = 32;
+
         private void BuildSkirtCloth(Animator animator,
             System.Func<HumanBodyBones, Transform> resolver,
             SkinnedMeshRenderer[] smrs, float torso,
@@ -292,7 +295,12 @@ namespace Fbx2Vmd.ClothPhysics
             var skirtColliders = HairPartColliderMapper.Select(
                 ColliderCategory.Waist | ColliderCategory.Hips | ColliderCategory.Legs
                     | ColliderCategory.Feet | ColliderCategory.Hands,
-                colResult.byCategory, 32);
+                colResult.byCategory, MaxCollidersPerCloth);
+            // 손가락 캡슐은 치마에만 붙임. 몸 충돌체가 먼저이고 천 하나의 충돌체 상한을 넘는 몫은 버림.
+            List<ColliderComponent> fingerColliders = FingerColliderBuilder.Build(
+                resolver, MaxCollidersPerCloth - skirtColliders.Count);
+            skirtColliders.AddRange(fingerColliders);
+            generatedColliders.AddRange(fingerColliders);
 
             // 스커트 본의 클립 구동 여부 판정 — 비구동이면 백스톱/포즈 제약의
             // 기준이 바인드 포즈에 고정되므로 커스텀 스키닝 폴백을 검토한다.
