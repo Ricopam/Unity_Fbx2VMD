@@ -99,17 +99,24 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         // 정점별 재질 제외 규칙. 머리카락이 우선함(한 정점이 여러 부분 메시에 걸치면 더 강한 제외).
-        private static MaterialExclusion[] FindMaterialExclusions(SkinnedMeshRenderer renderer, Mesh mesh)
+        // 어떤 면에도 쓰이지 않는 정점은 화면에 없으므로 늘 뺌(치마 면을 천 물리용 메시로 떼어 낸 뒤 원본에 남는 정점 등).
+        internal static MaterialExclusion[] FindMaterialExclusions(SkinnedMeshRenderer renderer, Mesh mesh)
         {
             var exclusions = new MaterialExclusion[mesh.vertexCount];
+            var isDrawn = new bool[mesh.vertexCount];
             Material[] materials = renderer.sharedMaterials;
-            for (int sub = 0; sub < mesh.subMeshCount && sub < materials.Length; sub++)
+            for (int sub = 0; sub < mesh.subMeshCount; sub++)
             {
-                MaterialExclusion exclusion = ExclusionOf(materials[sub] != null ? materials[sub].name : string.Empty);
-                if (exclusion == MaterialExclusion.None) continue;
-                foreach (int index in mesh.GetTriangles(sub))
-                    if (exclusions[index] != MaterialExclusion.Always) exclusions[index] = exclusion;
+                Material material = sub < materials.Length ? materials[sub] : null;
+                MaterialExclusion exclusion = ExclusionOf(material != null ? material.name : string.Empty);
+                foreach (int index in mesh.GetIndices(sub))
+                {
+                    isDrawn[index] = true;
+                    if (exclusion != MaterialExclusion.None && exclusions[index] != MaterialExclusion.Always) exclusions[index] = exclusion;
+                }
             }
+            for (int index = 0; index < isDrawn.Length; index++)
+                if (!isDrawn[index]) exclusions[index] = MaterialExclusion.Always;
             return exclusions;
         }
 

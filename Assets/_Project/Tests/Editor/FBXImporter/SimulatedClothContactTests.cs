@@ -34,6 +34,27 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_VertexUsedByNoTriangle_When_FindingExclusions_Then_AlwaysExcluded()
+        {
+            var root = new GameObject("renderer");
+            var mesh = new Mesh();
+            try
+            {
+                mesh.vertices = new[] { Vector3.zero, Vector3.right, Vector3.up, Vector3.one };
+                mesh.triangles = new[] { 0, 1, 2 };
+                var renderer = root.AddComponent<SkinnedMeshRenderer>();
+                HumanoidContactVertices.MaterialExclusion[] exclusions = HumanoidContactVertices.FindMaterialExclusions(renderer, mesh);
+                Assert.AreEqual(HumanoidContactVertices.MaterialExclusion.None, exclusions[0], "면에 쓰인 정점은 유지");
+                Assert.AreEqual(HumanoidContactVertices.MaterialExclusion.Always, exclusions[3], "면이 없는 정점은 화면에 없으므로 제외");
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(mesh);
+            }
+        }
+
+        [Test]
         public void Given_PointBehindCloth_When_CoveredDepth_Then_ReturnsDepthOnlyUnderVertex()
         {
             var hit = new HumanoidContactHit(new Vector3(0.2f, 0.8f, 0f), Vector3.right, 0f);
