@@ -7,10 +7,9 @@ on:
         description: '성능 베이스라인 갱신 모드 — PerfBaselines 아티팩트로 baselines.json 반출'
         type: boolean
         default: false
-  push:
-    branches: [ main, prototype/Ricopam ]
-  pull_request:
-    branches: [ main ]
+  # push/pull_request 자동 실행은 끔.
+  # 유료 에셋(MagicaCloth2·FinalIK)은 업로드 금지라 새 클론에서 컴파일되지 않으므로
+  # 자동 실행은 항상 실패함. 품질 기준은 로컬 전체 EditMode·E2E 결과로 둠.
 
 permissions:
   checks: write
@@ -18,7 +17,7 @@ permissions:
 
 jobs:
   editmode-test:
-    name: EditMode Tests (Unity 2022.3)
+    name: EditMode Tests (Unity 6000.3)
     runs-on: ubuntu-latest
     # FBX 파일은 gitignore 처리되어 CI에 없으므로 PlayMode/Smoke 테스트는 제외한다.
     # EditMode 전용 테스트만 실행한다.
@@ -51,7 +50,8 @@ jobs:
           # 이후 러너에서 상대 게이팅이 활성화된다.
           FBX2VMD_PERF_UPDATE_BASELINE: ${{ github.event.inputs.update_baselines && '1' || '0' }}
         with:
-          unityVersion: 2022.3.62f3
+          # ProjectSettings/ProjectVersion.txt와 같은 버전으로 맞춤
+          unityVersion: 6000.3.29f1
           testMode: editMode
           artifactsPath: test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
