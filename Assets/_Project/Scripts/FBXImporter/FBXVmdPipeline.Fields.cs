@@ -75,8 +75,26 @@ namespace Fbx2Vmd.FBXImporter
             get => _targetCharacter;
             set
             {
+                // 준비된 모션은 이전 캐릭터의 본에 묶여 있으므로 대상이 바뀌면 재생 전에 해제함.
+                bool shouldReleaseMotion =
+                    ShouldReleaseMotionOnTargetChange(_targetCharacter, value, HasPreparedImportedMotion);
+                bool wasRecording = shouldReleaseMotion && IsImportedMotionRecording;
+                if (shouldReleaseMotion)
+                {
+                    ReleaseImportedMotionForTargetChange();
+                }
                 _targetCharacter = value;
                 DisableIndependentRecorderAutoStart();
+                if (shouldReleaseMotion)
+                {
+                    // 상태 알림은 새 대상 기준으로 나가도록 대상 교체 뒤에 보냄.
+                    SetSessionState(
+                        FBXSessionState.Idle,
+                        wasRecording
+                            ? "캐릭터가 바뀌어 녹화와 FBX 모션을 중단했습니다. FBX를 다시 불러와 주세요."
+                            : "캐릭터가 바뀌어 FBX 모션을 해제했습니다. FBX를 다시 불러와 주세요.",
+                        0f);
+                }
             }
         }
 

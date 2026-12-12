@@ -123,5 +123,18 @@ namespace Fbx2Vmd.FBXImporter
             _preparedMotionName = string.Empty;
         }
 
+        internal static bool ShouldReleaseMotionOnTargetChange(
+            GameObject previousTarget, GameObject nextTarget, bool hasPreparedMotion) =>
+            // 이미 파괴된 대상에서 null로 바뀌는 경우도 해제해야 하므로 참조로 비교함.
+            hasPreparedMotion && !ReferenceEquals(previousTarget, nextTarget);
+
+        // 이전 캐릭터가 파괴·비활성화되기 전에 재생·녹화·보정 준비를 정리하고,
+        // 비활성으로 보존되는 씬 캐릭터가 모션 중간 자세로 남지 않게 대기 자세로 되돌림.
+        private void ReleaseImportedMotionForTargetChange()
+        {
+            CleanupHumanoidMotionPlayback();
+            _idlePoseGuard?.Apply();
+        }
+
     }
 }
