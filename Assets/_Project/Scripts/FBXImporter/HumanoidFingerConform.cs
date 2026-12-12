@@ -26,8 +26,11 @@ namespace Fbx2Vmd.FBXImporter
         private const float MinimumGainPerStepMeters = 0.0005f;
         // 끝까지 펴도 이만큼도 못 빠지면 펴지 않음. 손등·손날이 표면을 향한 손, 뿌리만 잠긴 손가락이 한계 각도까지 돌아가는 것을 막음.
         private const float MinimumExtendGainMeters = 0.001f;
+        // 엄지 펴기로 빠지는 깊이가 펴는 크기(각도 × 첫 두 마디 길이)의 이 비율보다 작으면 펴지 않음.
+        // 2026-12-12 YYB 실측: 0.1은 잠긴 행 158→166으로 거의 유지하며 켬이 더 깊은 큰 사례(최대 +7mm)를 없앰. 0.2는 308, 0.35는 451로 풀리는 엄지가 크게 줆.
+        private const float MinimumGainPerTravel = 0.1f;
         // 탐색 규칙이나 적용 상수를 바꾸면 올려 이전 궤적 기준 캐시를 버리게 함.
-        internal const int CacheVersion = 7;
+        internal const int CacheVersion = 8;
         private const float FineStepDegrees = 1.5f;
         private const float MaximumExtendDegrees = 60f;
         private const float MaximumCurlDegrees = 30f;
@@ -145,9 +148,53 @@ namespace Fbx2Vmd.FBXImporter
                 return float.NegativeInfinity;
             // 엄지는 네 손가락과 따로 움직이므로 묶지 않음.
             TryMeasureFinger(ThumbIndex, palmNormal, out curls[ThumbIndex]);
+            curls[ThumbIndex] = KeepWorthwhileThumbExtension(palmNormal, curls[ThumbIndex]);
             // 탐색이 고른 펴기는 이 자세에서 깊이를 줄인 각도이므로 한계가 깎지 않음(첫 걸음에 깊이가 잠깐 늘다가 더 펴야 빠지는 자세가 있음).
             return Mathf.Min(MeasureThumbExtendLimit(palmNormal), curls[ThumbIndex]);
         }
+
+        // 고른 펴기로 빠지는 깊이가 펴는 크기에 비해 작으면 펴지 않음. 이웃 프레임에서 번져 온 펴기는 궤적 검증 단계가 깊어질 때만 막음.
+        private float KeepWorthwhileThumbExtension(Vector3 palmNormal, float curl)
+        {
+            if (Mathf.Approximately(curl, 0f))
+                return 0f;
+            Transform[] chain = _fingers[ThumbIndex];
+            for (int joint = 0; joint < 3; joint++) _restored[joint] = chain[joint].localRotation;
+            float baseDepth = _field.MaximumDepth(_isRight, _samples[ThumbIndex]);
+            float gain = baseDepth - DepthAt(chain, ThumbIndex, palmNormal, curl);
+            Restore(chain);
+            float length = Vector3.Distance(chain[0].position, chain[1].position) + Vector3.Distance(chain[1].position, chain[2].position);
+            return IsExtensionWorthwhile(gain, curl, length) ? curl : 0f;
+        }
+
+        /// <summary>
+        /// 펴서 빠지는 깊이가 펴는 크기(각도 × 첫 두 마디 길이)의 일정 비율 이상인지. 마디별 가중치와 관절 한계는 반영하지 않은 어림값임.
+        /// 펴는 쪽에 몸이 있는 자세는 많이 펴도 조금밖에 안 빠져, 평활된 궤적이 엄지를 벌린 채 몸 쪽으로 두게 됨(2026-12-12 실측: 36도에 2.3mm).
+        /// 길이 비율이라 모델 크기와 무관함.
+        /// </summary>
+        internal static bool IsExtensionWorthwhile(float gainMeters, float curlDegrees, float chainLengthMeters) =>
+            gainMeters >= MinimumGainPerTravel * Mathf.Abs(curlDegrees) * Mathf.Deg2Rad * chainLengthMeters;
+
+        /// <summary>
+        /// 현재 자세에서 엄지를 주어진 만큼 폈을 때 펴지 않은 것보다 표면 쪽으로 더 들어가는지. 자세는 바꾸지 않음.
+        /// 탐색은 프레임마다 고른 각도만 확인하지만 재생은 평활로 생긴 중간 각도를 쓰므로, 만든 궤적을 결과로 확인하는 데 씀.
+        /// </summary>
+        internal bool DoesThumbCurlDeepen(float curl)
+        {
+            Transform[] chain = _fingers[ThumbIndex];
+            if (chain == null || Mathf.Approximately(curl, 0f) || !_field.GatherAroundHand(_isRight))
+                return false;
+            Vector3 palmNormal = PalmNormal(_hand, _fingers[0][0], _fingers[FingerCount - 1][0], _isRight);
+            for (int joint = 0; joint < 3; joint++) _restored[joint] = chain[joint].localRotation;
+            float untouchedDepth = _field.MaximumDepth(_isRight, _samples[ThumbIndex]);
+            float depth = DepthAt(chain, ThumbIndex, palmNormal, curl);
+            Restore(chain);
+            return IsDeeperThanUntouched(untouchedDepth, depth);
+        }
+
+        /// <summary>목표 거리보다 바깥에서 조금 가까워지는 것은 문제로 보지 않고, 목표 거리 안에서 손대지 않은 것보다 깊어질 때만 참.</summary>
+        internal static bool IsDeeperThanUntouched(float untouchedDepth, float depth) =>
+            depth > -TargetClearanceMeters && depth > untouchedDepth + MinimumGainPerStepMeters;
 
         // 엄지를 펴면 계산용 표면 안으로 들어가거나 이미 들어간 엄지가 더 깊어지기 시작하는 각도 직전까지를 한계로 잼.
         // 표면 밖 여유 구간에서 조금 가까워지는 것까지 막으면 잠긴 엄지를 거의 못 폄(2026-12-11 YYB 실측: 오른손 잠김 388→321에 그침).

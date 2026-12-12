@@ -139,6 +139,28 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_ExtensionGainVersusTipTravel_When_Judging_Then_OnlyEfficientExtensionIsWorthwhile()
+        {
+            // 마디 길이 5cm를 36도 펴면 끝이 약 31mm 움직임.
+            Assert.That(HumanoidFingerConform.IsExtensionWorthwhile(0.0023f, -36f, 0.05f), Is.False, "많이 펴도 2.3mm만 빠지면 펴지 않음");
+            Assert.That(HumanoidFingerConform.IsExtensionWorthwhile(0.005f, -36f, 0.05f), Is.True, "같은 각도로 5mm 빠지면 폄");
+            Assert.That(HumanoidFingerConform.IsExtensionWorthwhile(0.0023f, -6f, 0.05f), Is.True, "6도 펴서 2.3mm 빠지면 폄");
+            Assert.That(HumanoidFingerConform.IsExtensionWorthwhile(0.023f, -36f, 0.5f), Is.False, "열 배 큰 모델에서도 같은 비율로 판정함");
+            Assert.That(HumanoidFingerConform.IsExtensionWorthwhile(-0.001f, -12f, 0.05f), Is.False, "더 깊어지는 펴기는 하지 않음");
+        }
+
+        [Test]
+        public void Given_DepthAfterThumbCurl_When_ComparingWithUntouched_Then_OnlyDeeperInsideClearanceCounts()
+        {
+            Assert.That(HumanoidFingerConform.IsDeeperThanUntouched(0.0017f, 0.0088f), Is.True, "잠긴 엄지가 더 깊어지면 막음");
+            Assert.That(HumanoidFingerConform.IsDeeperThanUntouched(-0.0042f, 0.0024f), Is.True, "밖에 있던 엄지가 안으로 들어가면 막음");
+            Assert.That(HumanoidFingerConform.IsDeeperThanUntouched(0.008f, -0.002f), Is.False, "빠지는 펴기는 둠");
+            Assert.That(HumanoidFingerConform.IsDeeperThanUntouched(-0.03f, -0.01f), Is.False, "목표 거리 밖에서 가까워지는 것은 둠");
+            Assert.That(HumanoidFingerConform.IsDeeperThanUntouched(0.002f, 0.0023f), Is.False, "측정 오차 수준의 차이는 둠");
+            Assert.That(HumanoidFingerConform.IsDeeperThanUntouched(float.NegativeInfinity, 0.001f), Is.True, "표면 후보가 없던 엄지가 안으로 들어가면 막음");
+        }
+
+        [Test]
         public void Given_OnlyOneFingerSearched_When_Coupling_Then_FarFingersDoNotReduceItsExtension()
         {
             // 멀리 뜬 손가락이 0으로 평균에 들어가면 잠긴 한 손가락의 펴기가 12도 제한에 깎임.
@@ -287,9 +309,10 @@ namespace Tests.Editor.FBXImporter
                 for (int i = 0; i < joints.Length; i++) before[i] = animator.GetBoneTransform(joints[i]).localRotation;
                 var curls = new float[HumanoidFingerConform.DigitCount];
                 float thumbLimit = fingers.Measure(curls);
-                Assert.That(thumbLimit, Is.LessThanOrEqualTo(curls[HumanoidFingerConform.ThumbIndex]), "한계는 이 자세에서 고른 엄지 펴기를 깎지 않음");
+                fingers.DoesThumbCurlDeepen(-18f);
+                Assert.That(thumbLimit, Is.LessThanOrEqualTo(curls[HumanoidFingerConform.ThumbIndex]), "고른 엄지 펴기는 깊어지지 않는 한계 안에 있음");
                 for (int i = 0; i < joints.Length; i++)
-                    Assert.That(Quaternion.Angle(before[i], animator.GetBoneTransform(joints[i]).localRotation), Is.LessThan(0.001f), "탐색 뒤 자세를 되돌림");
+                    Assert.That(Quaternion.Angle(before[i], animator.GetBoneTransform(joints[i]).localRotation), Is.LessThan(0.001f), "탐색과 엄지 깊이 확인 뒤 자세를 되돌림");
                 foreach (float curl in curls)
                     Assert.That(curl, Is.InRange(-60f, 30f));
                 Assert.That(curls[HumanoidFingerConform.ThumbIndex], Is.InRange(-36f, 0f), "엄지는 한계 안에서 펴기만 함");

@@ -12,6 +12,9 @@ namespace Fbx2Vmd.FBXImporter
         private readonly float[] _fingerCurlRow = new float[HumanoidFingerConform.DigitCount];
         private const int MaximumPalmPushAttempts = 2;
         private const float NegligiblePalmPushMeters = 0.0001f;
+        // 막은 프레임 주변의 궤적이 바뀌면 다른 프레임이 새로 깊어질 수 있어 몇 번 되풀이함.
+        private const int MaximumThumbVerifyPasses = 3;
+        private const float NegligibleThumbCurlDegrees = 0.1f;
 
         /// <summary>
         /// 몸에 닿은 손의 손가락 자세 보정(손바닥 추가 밀기 포함) 사용 여부.
@@ -58,8 +61,55 @@ namespace Fbx2Vmd.FBXImporter
             _rightHandPushout = HumanoidHandPushoutTrack.Sum(_rightHandPushout, HumanoidHandPushoutTrack.Build(FillSkippedFrames(rightPalm, stride)), MaximumHandPushMeters);
             _leftFingerCurls = BuildFingerCurlTracks(recording.LeftCurls, recording.LeftThumbLimits);
             _rightFingerCurls = BuildFingerCurlTracks(recording.RightCurls, recording.RightThumbLimits);
+            VerifyThumbTracks(recording, stride);
             _leftFingerConform = _leftFingerCurls != null ? recording.LeftFingers : null;
             _rightFingerConform = _rightFingerCurls != null ? recording.RightFingers : null;
+        }
+
+        // 평활된 엄지 궤적을 재생과 같은 손 위치에 적용해 보고, 펴지 않았을 때보다 깊어지는 프레임은 펴기를 막은 뒤 궤적을 다시 만듦.
+        // 모델·모션마다 깊이가 각도에 따라 들쭉날쭉한 자세가 달라, 탐색 규칙이 아니라 만든 결과로 확인함.
+        private void VerifyThumbTracks(ContactRecording recording, int stride)
+        {
+            for (int pass = 0; pass < MaximumThumbVerifyPasses; pass++)
+            {
+                bool hasBlocked = false;
+                for (int frame = 0; frame <= LastFrameIndex; frame += stride)
+                {
+                    float left = recording.IsLeftRejected[frame] ? 0f : ThumbCurlAt(_leftFingerCurls, frame);
+                    float right = recording.IsRightRejected[frame] ? 0f : ThumbCurlAt(_rightFingerCurls, frame);
+                    bool hasThumbCurl = left < -NegligibleThumbCurlDegrees || right < -NegligibleThumbCurlDegrees;
+                    if (!hasThumbCurl || !SeekFrame(frame))
+                        continue;
+                    ApplyHandPushoutTracks(frame);
+                    hasBlocked |= BlockDeepeningThumb(recording.LeftFingers, left, recording.LeftThumbLimits, frame);
+                    hasBlocked |= BlockDeepeningThumb(recording.RightFingers, right, recording.RightThumbLimits, frame);
+                }
+                if (!hasBlocked)
+                    return;
+                RebuildThumbTrack(_leftFingerCurls, recording.LeftCurls, recording.LeftThumbLimits);
+                RebuildThumbTrack(_rightFingerCurls, recording.RightCurls, recording.RightThumbLimits);
+            }
+            // 마지막에 다시 만든 궤적은 확인하지 못했으므로 남겨 둠.
+            Debug.LogWarning($"[FingerConform] 엄지 궤적 검증이 {MaximumThumbVerifyPasses}회 안에 끝나지 않아 마지막 궤적은 확인하지 못했습니다.");
+        }
+
+        private static float ThumbCurlAt(HumanoidFingerCurlTrack[] tracks, int frame) =>
+            tracks?[HumanoidFingerConform.ThumbIndex]?.Sample(frame) ?? 0f;
+
+        // 이미 막은 프레임은 다시 막아도 달라지지 않으므로 바뀐 것으로 세지 않음.
+        private static bool BlockDeepeningThumb(HumanoidFingerConform fingers, float curl, float[] thumbLimits, int frame)
+        {
+            bool isBlockable = fingers != null && curl < -NegligibleThumbCurlDegrees && thumbLimits[frame] < 0f;
+            if (!isBlockable || !fingers.DoesThumbCurlDeepen(curl))
+                return false;
+            thumbLimits[frame] = 0f;
+            return true;
+        }
+
+        private static void RebuildThumbTrack(HumanoidFingerCurlTrack[] tracks, float[][] curls, float[] thumbLimits)
+        {
+            if (tracks != null)
+                tracks[HumanoidFingerConform.ThumbIndex] = HumanoidFingerCurlTrack.Build(curls[HumanoidFingerConform.ThumbIndex], thumbLimits);
         }
 
         private void RecordFingerFrame(
