@@ -62,5 +62,35 @@ namespace Tests.Editor.FBXImporter
             Assert.That(SimulatedClothContact.CoveredDepth(hit, new Vector3(0.21f, 0.8f, 0f)), Is.EqualTo(0f), "바깥쪽 점은 0");
             Assert.That(SimulatedClothContact.CoveredDepth(hit, new Vector3(0.19f, 0.75f, 0f)), Is.EqualTo(0f), "가장자리 밖으로 비스듬히 벗어난 점은 0");
         }
+
+        [Test]
+        public void Given_SegmentThroughCloth_When_LengthPastFirstCrossing_Then_OnlyPiercingSegmentHasLength()
+        {
+            // x=0.2 평면에 놓인 천 조각. 치맛단(아래 끝)은 y=0.8.
+            var cloth = new SimulatedClothTriangles();
+            cloth.Add(new Vector3(0.2f, 0.8f, -0.1f), new Vector3(0.2f, 0.8f, 0.1f), new Vector3(0.2f, 1.0f, 0f));
+            var wrist = new Vector3(0.3f, 0.85f, 0f);
+
+            Assert.That(cloth.LengthPastFirstCrossing(wrist, new Vector3(0.15f, 0.85f, 0f)), Is.EqualTo(0.05f).Within(1e-5f),
+                "천 면을 지난 뒤의 길이");
+            Assert.That(cloth.LengthPastFirstCrossing(wrist, new Vector3(0.25f, 0.85f, 0f)), Is.EqualTo(0f), "천에 닿지 않은 점은 0");
+            Assert.That(cloth.LengthPastFirstCrossing(new Vector3(0.3f, 0.7f, 0f), new Vector3(0.15f, 0.75f, 0f)), Is.EqualTo(0f),
+                "치맛단 아래로 돌아 들어간 점은 0");
+            Assert.That(cloth.LengthPastFirstCrossing(new Vector3(0.2f, 0.85f, 0f), new Vector3(0.2f, 0.95f, 0f)), Is.EqualTo(0f),
+                "면과 나란한 선분은 0");
+
+            // 쥔 손 사이에 낀 천: 곧은 길은 천을 지나지만 뼈를 따라 치맛단 밑으로 도는 길은 지나지 않음.
+            var around = new[] { wrist, new Vector3(0.3f, 0.7f, 0f), new Vector3(0.15f, 0.75f, 0f), new Vector3(0.15f, 0.85f, 0f) };
+            Assert.That(cloth.LengthPastFirstCrossing(around), Is.EqualTo(0f), "천을 돌아간 꺾은선은 0");
+            var through = new[] { wrist, new Vector3(0.25f, 0.85f, 0f), new Vector3(0.15f, 0.85f, 0f), new Vector3(0.15f, 0.9f, 0f) };
+            Assert.That(cloth.LengthPastFirstCrossing(through), Is.EqualTo(0.1f).Within(1e-5f), "지난 뒤의 마디 길이까지 더함");
+
+            // 겹친 천은 담긴 순서와 상관없이 바깥쪽(먼저 만나는) 면부터 잼. 안쪽 면을 먼저 담아 확인함.
+            var layered = new SimulatedClothTriangles();
+            layered.Add(new Vector3(0.18f, 0.8f, -0.1f), new Vector3(0.18f, 0.8f, 0.1f), new Vector3(0.18f, 1.0f, 0f));
+            layered.Add(new Vector3(0.2f, 0.8f, -0.1f), new Vector3(0.2f, 0.8f, 0.1f), new Vector3(0.2f, 1.0f, 0f));
+            Assert.That(layered.LengthPastFirstCrossing(wrist, new Vector3(0.15f, 0.85f, 0f)), Is.EqualTo(0.05f).Within(1e-5f),
+                "겹친 천은 첫 면 기준");
+        }
     }
 }

@@ -13,7 +13,10 @@ namespace Fbx2Vmd.FBXImporter
     /// <summary>
     /// 준비된 재생을 한 프레임씩 차례로 넘기며(천 물리가 이어서 돎) 손과 치마의 겹침을 CSV로 남김.
     /// 프레임을 건너뛰어 한 틱에 재면 천이 따라오지 못한 모양을 재게 되므로 구간 앞을 미리 재생함.
-    /// 열: 본을 따라가는 표면 기준 손 깊이, 구운 치마 기준 손 깊이와 그 지점의 골반 기준 높이, 치마 정점이 다리 충돌체에 파고든 깊이.
+    /// 열: 본을 따라가는 표면 기준 손 깊이, 구운 치마 기준 손 깊이와 그 지점의 골반 기준 높이, 치마 정점이 다리 충돌체에 파고든 깊이,
+    /// 손목에서 손뼈를 따라가는 길이 치마 면을 지나는(뚫은) 손 표본 수와 그 깊이. 치맛단 밑으로 돌아 들어간 표본은 뚫음에서 빠지고,
+    /// 뚫음 깊이는 정점 기준 깊이와 치마 면을 지난 뒤의 길이 중 작은 값(접힌 치맛단·비스듬한 접촉에서 부푸는 쪽을 버림).
+    /// 길이 손목에서 시작하므로 팔뚝이 치마를 지나 손목까지 안쪽에 든 경우는 뚫음 0으로 나옴(그때는 치마 깊이 열로 봄).
     /// </summary>
     internal sealed class HandClothContactRunner
     {
@@ -29,6 +32,7 @@ namespace Fbx2Vmd.FBXImporter
         {
             internal string Name;
             internal bool IsRight;
+            internal Transform Wrist;
             internal Transform[] Bones;
             internal Vector3[] Points;
             internal Vector3[] World;
@@ -39,6 +43,9 @@ namespace Fbx2Vmd.FBXImporter
         {
             internal SkinnedMeshRenderer Renderer;
             internal int[] Vertices;
+            internal int[] Triangles;
+            internal Vector3[] World;
+            internal bool[] IsNearHands;
             internal Mesh Baked;
         }
 
@@ -51,12 +58,13 @@ namespace Fbx2Vmd.FBXImporter
         private readonly List<ColliderComponent> _colliders = new();
         private readonly HumanoidContactSurfaceGrid _grid = new(HumanoidContactSurface.ProbeReachMeters);
         private readonly List<(int frame, bool isMeasured)> _steps = new();
-        private readonly List<Vector3> _bakedVertices = new(), _bakedNormals = new();
+        private readonly SimulatedClothTriangles _triangles = new();
+        private readonly List<Vector3> _bakedVertices = new(), _bakedNormals = new(), _path = new();
         private readonly StringBuilder _csv = new();
         private readonly string _csvPath, _label;
         private readonly int _previousCaptureFramerate;
         private int _index, _seekPlayerFrame = -1, _measuredFrames;
-        private readonly int[] _skirtRows = new int[2], _bodyRows = new int[2];
+        private readonly int[] _skirtRows = new int[2], _bodyRows = new int[2], _pierceRows = new int[2];
         private readonly float[] _skirtWorst = new float[2], _bodyWorst = new float[2];
         private int _colliderRows;
         private float _colliderWorst;
@@ -70,13 +78,17 @@ namespace Fbx2Vmd.FBXImporter
             _hips = animator.GetBoneTransform(HumanBodyBones.Hips);
             HumanoidContactVertices vertices = HumanoidContactVertices.Collect(animator);
             _field = HumanoidHandContactField.TryCreate(vertices);
-            _hands = new[] { CreateHand("L", false, vertices.LeftHand), CreateHand("R", true, vertices.RightHand) };
+            _hands = new[]
+            {
+                CreateHand("L", false, vertices.LeftHand, animator.GetBoneTransform(HumanBodyBones.LeftHand)),
+                CreateHand("R", true, vertices.RightHand, animator.GetBoneTransform(HumanBodyBones.RightHand)),
+            };
             CollectSkirt(animator);
             foreach (Vector2Int range in ranges)
                 for (int frame = Mathf.Max(0, range.x - PreRollFrames); frame <= Mathf.Min(range.y, controller.LastFrameIndex); frame++)
                     _steps.Add((frame, frame >= range.x));
             _previousCaptureFramerate = Time.captureFramerate;
-            _csv.AppendLine("frame,hand,body_depth_mm,skirt_depth_mm,skirt_samples_over3mm,skirt_nearest_mm,skirt_hit_below_hips_mm,skirt_in_leg_max_mm,skirt_in_leg_over5mm");
+            _csv.AppendLine("frame,hand,body_depth_mm,skirt_depth_mm,skirt_samples_over3mm,skirt_nearest_mm,skirt_hit_below_hips_mm,skirt_in_leg_max_mm,skirt_in_leg_over5mm,skirt_pierce_samples,skirt_pierce_depth_mm");
         }
 
         internal static bool IsRunning => _active != null;
@@ -128,13 +140,14 @@ namespace Fbx2Vmd.FBXImporter
             return true;
         }
 
-        private static HandSamples CreateHand(string name, bool isRight, List<(Transform bone, Vector3 point)> vertices)
+        private static HandSamples CreateHand(
+            string name, bool isRight, List<(Transform bone, Vector3 point)> vertices, Transform wrist)
         {
-            if (vertices.Count == 0) return null;
+            if (vertices.Count == 0 || wrist == null) return null;
             int count = Mathf.Min(vertices.Count, MaximumSamplesPerHand);
             var hand = new HandSamples
             {
-                Name = name, IsRight = isRight, Bones = new Transform[count], Points = new Vector3[count],
+                Name = name, IsRight = isRight, Wrist = wrist, Bones = new Transform[count], Points = new Vector3[count],
                 World = new Vector3[count], AllIndices = new int[count],
             };
             for (int i = 0; i < count; i++)
@@ -171,17 +184,24 @@ namespace Fbx2Vmd.FBXImporter
             if (mesh == null || !mesh.isReadable) return;
             Material[] materials = renderer.sharedMaterials;
             var indices = new SortedSet<int>();
+            var triangles = new List<int>();
             for (int sub = 0; sub < mesh.subMeshCount && sub < materials.Length; sub++)
             {
                 string materialName = materials[sub] != null ? materials[sub].name : string.Empty;
                 if (HumanoidContactVertices.ExclusionOf(materialName) != HumanoidContactVertices.MaterialExclusion.UnlessBodyBone)
                     continue;
-                foreach (int index in mesh.GetTriangles(sub)) indices.Add(index);
+                int[] subTriangles = mesh.GetTriangles(sub);
+                triangles.AddRange(subTriangles);
+                foreach (int index in subTriangles) indices.Add(index);
             }
             if (indices.Count == 0) return;
             var vertices = new int[indices.Count];
             indices.CopyTo(vertices);
-            _cloths.Add(new ClothRenderer { Renderer = renderer, Vertices = vertices, Baked = new Mesh() });
+            _cloths.Add(new ClothRenderer
+            {
+                Renderer = renderer, Vertices = vertices, Triangles = triangles.ToArray(),
+                World = new Vector3[mesh.vertexCount], IsNearHands = new bool[mesh.vertexCount], Baked = new Mesh(),
+            });
         }
 
         private void Poll()
@@ -211,6 +231,8 @@ namespace Fbx2Vmd.FBXImporter
         {
             Bounds hands = UpdateWorld(_hands[0]);
             hands.Encapsulate(UpdateWorld(_hands[1]));
+            // 손목에서 표본까지의 선분이 지나는 삼각형이 빠지지 않게 손목도 범위에 넣음.
+            foreach (HandSamples hand in _hands) hands.Encapsulate(hand.Wrist.position);
             hands.Expand(HumanoidContactSurface.ProbeReachMeters * 2f);
             BakeSkirt(hands, out float colliderMax, out int colliderOver);
             if (colliderOver > 0) _colliderRows++;
@@ -220,33 +242,48 @@ namespace Fbx2Vmd.FBXImporter
                 HandSamples hand = _hands[h];
                 float body = _field != null && _field.GatherAroundHand(hand.IsRight)
                     ? _field.MaximumDepth(hand.IsRight, hand.AllIndices) : float.NegativeInfinity;
-                float skirt = 0f, nearest = float.PositiveInfinity, hitHeight = float.PositiveInfinity;
-                int over = 0;
-                foreach (Vector3 point in hand.World)
+                float skirt = 0f, nearest = float.PositiveInfinity, hitHeight = float.PositiveInfinity, pierce = 0f;
+                int over = 0, pierced = 0;
+                for (int i = 0; i < hand.World.Length; i++)
                 {
+                    Vector3 point = hand.World[i];
                     if (!_grid.TryFindNearest(point, out HumanoidContactHit hit)) continue;
                     nearest = Mathf.Min(nearest, Mathf.Sqrt(hit.SquaredDistance));
                     float depth = SimulatedClothContact.CoveredDepth(hit, point);
-                    if (depth > PenetrationMeters) over++;
+                    if (depth > PenetrationMeters)
+                    {
+                        over++;
+                        // 치마 안쪽에 있어도 손목에서 오는 길이 치마 면을 지나야 뚫은 것으로 셈.
+                        float pierceDepth = Mathf.Min(depth, _triangles.LengthPastFirstCrossing(BonePath(hand, i)));
+                        if (pierceDepth > PenetrationMeters)
+                        {
+                            pierced++;
+                            pierce = Mathf.Max(pierce, pierceDepth);
+                        }
+                    }
                     if (depth <= skirt) continue;
                     skirt = depth;
                     hitHeight = _hips.position.y - hit.Point.y;
                 }
                 if (skirt > ColliderWarningMeters) _skirtRows[h]++;
                 if (body > ColliderWarningMeters) _bodyRows[h]++;
+                if (pierce > ColliderWarningMeters) _pierceRows[h]++;
                 _skirtWorst[h] = Mathf.Max(_skirtWorst[h], skirt);
                 _bodyWorst[h] = Mathf.Max(_bodyWorst[h], body);
                 _csv.Append(frame).Append(',').Append(hand.Name).Append(',')
                     .Append(Millimeters(body)).Append(',').Append(Millimeters(skirt)).Append(',').Append(over).Append(',')
-                    .Append(Millimeters(nearest)).Append(',').Append(Millimeters(hitHeight)).Append(',').Append(Millimeters(colliderMax)).Append(',').Append(colliderOver).AppendLine();
+                    .Append(Millimeters(nearest)).Append(',').Append(Millimeters(hitHeight)).Append(',').Append(Millimeters(colliderMax)).Append(',').Append(colliderOver).Append(',')
+                    .Append(pierced).Append(',').Append(Millimeters(pierce)).AppendLine();
             }
             _measuredFrames++;
         }
 
-        // 화면에 그려진 치마(물리 결과)를 구워 손 주변 정점만 격자에 담고, 정점이 다리 충돌체에 파고든 정도도 함께 잼.
+        // 화면에 그려진 치마(물리 결과)를 구워 손 주변 정점은 격자에, 손 주변 삼각형은 가로지름 판정용으로 담고,
+        // 정점이 다리 충돌체에 파고든 정도도 함께 잼.
         private void BakeSkirt(Bounds hands, out float colliderMax, out int colliderOver)
         {
             _grid.Clear();
+            _triangles.Clear();
             colliderMax = 0f;
             colliderOver = 0;
             Vector3 axis = _hips.position;
@@ -260,7 +297,9 @@ namespace Fbx2Vmd.FBXImporter
                 {
                     int index = cloth.Vertices[i];
                     Vector3 world = toWorld.MultiplyPoint3x4(_bakedVertices[index]);
-                    if (hands.Contains(world))
+                    cloth.World[index] = world;
+                    cloth.IsNearHands[index] = hands.Contains(world);
+                    if (cloth.IsNearHands[index])
                     {
                         Vector3 normal = toWorld.MultiplyVector(_bakedNormals[index]).normalized;
                         _grid.Add(world, SimulatedClothContact.OutwardNormal(world, normal, axis));
@@ -273,7 +312,32 @@ namespace Fbx2Vmd.FBXImporter
                         if (depth > ColliderWarningMeters) { colliderOver++; break; }
                     }
                 }
+                // 꼭짓점 하나라도 손 범위에 든 삼각형만 담음(치마 삼각형은 변이 범위 여유보다 짧음).
+                for (int t = 0; t < cloth.Triangles.Length; t += 3)
+                {
+                    int a = cloth.Triangles[t], b = cloth.Triangles[t + 1], c = cloth.Triangles[t + 2];
+                    if (cloth.IsNearHands[a] || cloth.IsNearHands[b] || cloth.IsNearHands[c])
+                        _triangles.Add(cloth.World[a], cloth.World[b], cloth.World[c]);
+                }
             }
+        }
+
+        // 손목에서 표본의 뼈까지 뼈대를 따라간 뒤 표본으로 가는 길. 손 내부를 지나므로 쥔 손 사이의 천은 지나지 않음.
+        private List<Vector3> BonePath(HandSamples hand, int sample)
+        {
+            _path.Clear();
+            _path.Add(hand.World[sample]);
+            Transform bone = hand.Bones[sample];
+            while (bone != null && bone != hand.Wrist)
+            {
+                _path.Add(bone.position);
+                bone = bone.parent;
+            }
+            // 손목 아래 뼈가 아닌 표본(소매 쪽 정점 등)은 손목에서 곧게 가는 길로 잼.
+            if (bone == null) _path.RemoveRange(1, _path.Count - 1);
+            _path.Add(hand.Wrist.position);
+            _path.Reverse();
+            return _path;
         }
 
         private static Bounds UpdateWorld(HandSamples hand)
@@ -294,6 +358,7 @@ namespace Fbx2Vmd.FBXImporter
             File.WriteAllText(_csvPath, _csv.ToString(), new UTF8Encoding(false));
             Stop($"손-천 접촉 측정 완료 [{_label}]: {_measuredFrames}프레임 | " +
                 $"치마 5mm 초과 행 왼 {_skirtRows[0]}·오 {_skirtRows[1]}, 최대 왼 {_skirtWorst[0] * 1000f:F1}·오 {_skirtWorst[1] * 1000f:F1}mm | " +
+                $"그중 치마 면을 뚫은 5mm 초과 행 왼 {_pierceRows[0]}·오 {_pierceRows[1]} | " +
                 $"몸·보조 옷 5mm 초과 행 왼 {_bodyRows[0]}·오 {_bodyRows[1]}, 최대 왼 {_bodyWorst[0] * 1000f:F1}·오 {_bodyWorst[1] * 1000f:F1}mm | " +
                 $"치마가 다리 충돌체에 5mm 넘게 든 프레임 {_colliderRows}, 최대 {_colliderWorst * 1000f:F1}mm → {_csvPath}", false);
         }
