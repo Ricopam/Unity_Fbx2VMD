@@ -1,7 +1,8 @@
-# This .gitignore file should be placed at the root of your Unity project directory
+﻿# This .gitignore file should be placed at the root of your Unity project directory
 #
 # Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore
 #
+.DS_Store
 /[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/
@@ -18,10 +19,13 @@
 /[Rr]ecordings/
 
 # Unity/MCP capture outputs are QA artifacts.
-# Keep screenshots/videos under Docs/Machine_Spirit/Local instead.
+# Keep screenshots/videos under Docs/Workflow/Local instead.
 /[Ss]creenshots/
 /[Cc]aptures/
 /[Vv]ideos/
+/TestResults-*.log
+/TestResults-*.xml
+/TestResults/
 /[Aa]ssets/[Ss]creenshots/
 /[Aa]ssets/[Ss]creenshots.meta
 /[Aa]ssets/[Cc]aptures/
@@ -30,6 +34,39 @@
 /[Aa]ssets/[Rr]ecordings.meta
 /[Aa]ssets/[Vv]ideos/
 /[Aa]ssets/[Vv]ideos.meta
+
+# graphify generated knowledge graph outputs are local-only.
+/graphify-out/
+/.graphify_*
+
+# Local-only reference packs and temporary workspaces.
+/tmp/
+# Windows reserved device name; bash `> nul` redirects create a real file that breaks clones.
+/nul
+# Keep all project Docs folders local-only.
+/[Dd][Oo][Cc][Ss]/
+# Agent-generated issue/report drafts must live under Docs and stay out of Git.
+/.scratch/
+/[Ss]cratch/
+/[Ii]ssues/
+/[Rr]eport/
+/[Rr]eports/
+/[Pp][Rr][Dd]/
+/*[Ii]ssue*.[Mm][Dd]
+/*[Rr]eport*.[Mm][Dd]
+/*[Pp][Rr][Dd]*.[Mm][Dd]
+/*[Ww][Oo][Rr][Kk][Pp][Ll][Aa][Nn]*.[Mm][Dd]
+/Docs/ref/
+/Assets/GUIPack-Clean&Minimalist/
+/Assets/GUIPack-Clean&Minimalist.meta
+/Assets/UI/GUIPack-Clean&Minimalist/
+/Assets/UI/GUIPack-Clean&Minimalist.meta
+/Assets/_Project/UI/GUIPack-Clean&Minimalist/
+/Assets/_Project/UI/GUIPack-Clean&Minimalist.meta
+/Assets/MagicaCloth2/
+/Assets/MagicaCloth2.meta
+/Assets/_Project/Plugins/MagicaCloth2/
+/Assets/_Project/Plugins/MagicaCloth2.meta
 
 # Uncomment this line if you wish to ignore the asset store tools plugin
 # /[Aa]ssets/AssetStoreTools*
@@ -70,6 +107,7 @@ ExportedObj/
 sysinfo.txt
 
 # Builds
+/Builds/
 *.apk
 *.aab
 *.unitypackage
@@ -86,8 +124,83 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 
 # FBX 파일은 업로드 되지 않도록 설정
+*.fbx
+*.FBX
+*.[fF][bB][xX].meta
 Assets/_Project/FBX/
+Assets/_Project/FBX.meta
 Assets/Resources/Import_FBX/
+Assets/Resources/Import_FBX.meta
+Assets/ImportedCharacters/
+Assets/ImportedCharacters.meta
+
+# 음원 소스는 절대 업로드하지 않는다 (분리 결과물·원본·샘플 포함).
+*.wav
+*.wav.meta
+*.mp3
+*.mp3.meta
+*.ogg
+*.ogg.meta
+*.aif
+*.aif.meta
+*.aiff
+*.aiff.meta
+*.flac
+*.flac.meta
+*.m4a
+*.m4a.meta
+
+# 캐릭터 모델 데이터(MMD/VRM 등)는 업로드하지 않는다.
+*.pmx
+*.pmx.meta
+*.pmd
+*.pmd.meta
+
+# 음원 분리 도구가 내려받는 모델 가중치/캐시는 업로드하지 않는다.
+*.ckpt
+*.ckpt.meta
+*.pt
+*.pt.meta
+*.onnx
+*.onnx.meta
+*.th
+*.th.meta
+
+# 립싱크 등 파이프라인 생성 산출물(보컬 스템, 베이크 클립)은 로컬 전용.
+/Assets/Generated/
+/Assets/Generated.meta
+
+# 유료/재배포 불가 에셋과 캐릭터 레퍼런스는 Git 추적 대상이 아니다.
+/Assets/Plugins/RootMotion/
+/Assets/Plugins/RootMotion.meta
+/Assets/MMD4Mecanim/
+/Assets/MMD4Mecanim.meta
+/Assets/Plugins/VMDRecorderSample/
+/Assets/Plugins/VMDRecorderSample.meta
+/Assets/VMDRecorderSample.meta
+/Assets/_ManualReference/
+/Assets/_ManualReference.meta
+/Assets/_Project/Model/
+/Assets/_Project/Model.meta
+# 캐릭터 모델에서 생성된 클로스 프리빌드 데이터도 캐릭터 정보이므로 제외.
+/Assets/_Project/Physics/PreBuild/
+/Assets/_Project/Physics/PreBuild.meta
+
+# uLipSync 임베디드 패키지의 샘플(유니티짱 에셋·보이스 음원)은 업로드하지 않는다.
+# 에디터 종료 후 Samples → Samples~ 로 이름을 바꾸면 Unity가 임포트하지 않는다.
+/Packages/com.hecomi.ulipsync/Samples/
+/Packages/com.hecomi.ulipsync/Samples.meta
+
+# JetBrains Rider/IDEA 설정
+/.idea/
+
+# Python 로컬 환경(venv)은 업로드하지 않는다.
+**/.venv/
+**/venv/
+**/venv.meta
+
+# 보컬 분리 모델 캐시(수백MB 체크포인트/토치 허브)는 업로드하지 않는다.
+/Tools/LipSync/.models/
 
 # MMD4Mecanim iOS binary ignore
 Assets/MMD4Mecanim/Plugins/MMD4MecanimBulletPhysics/iOS/libBulletPhysics.a
@@ -96,62 +209,71 @@ Assets/MMD4Mecanim/Plugins/MMD4MecanimBulletPhysics/iOS/libBulletPhysics.a
 /Library/MCPForUnity/
 /ProjectSettings/McpUnitySettings.json
 
+# Local editor assistants and Unity MCP connection logs
+/.serena/
+/Assets/UnityMCP/
+/Assets/UnityMCP.meta
+
+# FBX Exporter stores a machine-specific integration path here.
+/ProjectSettings/FbxExportSettings.asset
+
+# 일반 Unity source/test의 companion .meta는 source와 함께 추적한다.
+
 /Memo/
 
+# Local tool dependency caches
+/Tools/**/node_modules/
+/Assets/_Project/Tools/**/node_modules/
+/Assets/_Project/Tools/**/node_modules.meta
+
 # BEGIN LOCAL PRIVATE WORKFLOW FILES
-/DOCS/Machine_Spirit.md
-/DOCS/Machine_Spirit/Machine_Spirit.md
-/DOCS/Machine_Spirit/
-/DOCS/Machine_Spirit
-/DOCS/Machine_Spirit/Share/
-/DOCS/Machine_Spirit/Tools/
-/DOCS/Machine_Spirit/Share/README.md
-/DOCS/Machine_Spirit/Local/
-/DOCS/Machine_Spirit/Local/README.md
-/DOCS/Machine Spirit.md
-/DOCS/Machine Spirit
+/DOCS/Workflow.md
+/DOCS/Workflow/Workflow.md
+/DOCS/Workflow/
+/DOCS/Workflow
+/DOCS/Workflow/Share/
+/DOCS/Workflow/Tools/
+/DOCS/Workflow/Share/README.md
+/DOCS/Workflow/Local/
+/DOCS/Workflow/Local/README.md
+/DOCS/Workflow/Share.md
 /DOCS/Share.md
-/DOCS/Machine_Spirit/Share.md
 /DOCS/Share
 /DOCS/Local.md
-/DOCS/Machine_Spirit/Local.md
+/DOCS/Workflow/Local.md
 /DOCS/Local
 /DOCS/Modfiy_Log.md
 /DOCS/CheckList.md
-/DOCS/Machine_Spirit/Modfiy_Log.md
-/DOCS/Machine_Spirit/CheckList.md
-/DOCS/Machine_Spirit/Local/Modfiy_Log.md
-/DOCS/Machine_Spirit/Local/CheckList.md
-/Docs/Machine_Spirit.md
-/Docs/Machine_Spirit/Machine_Spirit.md
-/Docs/Machine_Spirit/
-/Docs/Machine_Spirit
-/Docs/Machine_Spirit/Share/
-/Docs/Machine_Spirit/Tools/
-/Docs/Machine_Spirit/Share/README.md
-/Docs/Machine_Spirit/Local/
-/Docs/Machine_Spirit/Local/README.md
-/Docs/Machine Spirit.md
-/Docs/Machine Spirit
+/DOCS/Workflow/Modfiy_Log.md
+/DOCS/Workflow/CheckList.md
+/DOCS/Workflow/Local/Modfiy_Log.md
+/DOCS/Workflow/Local/CheckList.md
+/Docs/Workflow.md
+/Docs/Workflow/Workflow.md
+/Docs/Workflow/
+/Docs/Workflow
+/Docs/Workflow/Share/
+/Docs/Workflow/Tools/
+/Docs/Workflow/Share/README.md
+/Docs/Workflow/Local/
+/Docs/Workflow/Local/README.md
 /Docs/Share.md
-/Docs/Machine_Spirit/Share.md
+/Docs/Workflow/Share.md
 /Docs/Share
 /Docs/Local.md
-/Docs/Machine_Spirit/Local.md
+/Docs/Workflow/Local.md
 /Docs/Local
 /Docs/Modfiy_Log.md
 /Docs/CheckList.md
-/Docs/Machine_Spirit/Modfiy_Log.md
-/Docs/Machine_Spirit/CheckList.md
-/Docs/Machine_Spirit/Local/Modfiy_Log.md
-/Docs/Machine_Spirit/Local/CheckList.md
+/Docs/Workflow/Modfiy_Log.md
+/Docs/Workflow/CheckList.md
+/Docs/Workflow/Local/Modfiy_Log.md
+/Docs/Workflow/Local/CheckList.md
+
+/Workflow.md
+/Workflow
 /Machine Spirit.md
 /Machine Spirit
-/Machine_Spirit.md
-/Machine_Spirit
-/machine_sprit/
-/machine_sprit/Local/
-/machine_sprit/Local
 
 # Generated motion/model outputs
 *.vmd
@@ -159,9 +281,11 @@ Assets/MMD4Mecanim/Plugins/MMD4MecanimBulletPhysics/iOS/libBulletPhysics.a
 *.vrm
 *.vrm.meta
 /Assets/VMDRecorderSample/
+/Tools/Boogle/**/*.md
 /.claude/
 /.cluade/
 /.codex/
+/.hermes/
 /.openai/
 /.cursor/
 /.continue/
@@ -180,6 +304,7 @@ Assets/MMD4Mecanim/Plugins/MMD4MecanimBulletPhysics/iOS/libBulletPhysics.a
 /CODEX.md
 /Codex.md
 /.agents/
+/.codegraph/
 /.vscode/tasks.json
 /.vscode/mcp.json
 /DOCS/capture/
@@ -188,63 +313,229 @@ Assets/MMD4Mecanim/Plugins/MMD4MecanimBulletPhysics/iOS/libBulletPhysics.a
 /DOCS/qa/
 /DOCS/tasks/
 /DOCS/ai-worklog/
-/DOCS/Machine_Spirit/capture/
-/DOCS/Machine_Spirit/progress/
-/DOCS/Machine_Spirit/qa/
-/DOCS/Machine_Spirit/tasks/
-/DOCS/Machine_Spirit/ai-worklog/
-/DOCS/Machine_Spirit/Share/capture/
-/DOCS/Machine_Spirit/Local/progress/
-/DOCS/Machine_Spirit/Share/qa/
-/DOCS/Machine_Spirit/Share/tasks/
-/DOCS/Machine_Spirit/Local/ai-worklog/
-/DOCS/Machine_Spirit/Local/AI_history/
+/DOCS/Workflow/capture/
+/DOCS/Workflow/progress/
+/DOCS/Workflow/qa/
+/DOCS/Workflow/tasks/
+/DOCS/Workflow/ai-worklog/
+/DOCS/Workflow/Share/capture/
+/DOCS/Workflow/Local/progress/
+/DOCS/Workflow/Share/qa/
+/DOCS/Workflow/Share/tasks/
+/DOCS/Workflow/Local/ai-worklog/
+/DOCS/Workflow/Local/AI_history/
 /Docs/capture/
 /Docs/ref/
 /Docs/progress/
 /Docs/qa/
 /Docs/tasks/
 /Docs/ai-worklog/
-/Docs/Machine_Spirit/capture/
-/Docs/Machine_Spirit/progress/
-/Docs/Machine_Spirit/qa/
-/Docs/Machine_Spirit/tasks/
-/Docs/Machine_Spirit/ai-worklog/
-/Docs/Machine_Spirit/Share/capture/
-/Docs/Machine_Spirit/Local/progress/
-/Docs/Machine_Spirit/Share/qa/
-/Docs/Machine_Spirit/Share/tasks/
-/Docs/Machine_Spirit/Local/ai-worklog/
-/Docs/Machine_Spirit/Local/AI_history/
+/Docs/Workflow/capture/
+/Docs/Workflow/progress/
+/Docs/Workflow/qa/
+/Docs/Workflow/tasks/
+/Docs/Workflow/ai-worklog/
+/Docs/Workflow/Share/capture/
+/Docs/Workflow/Local/progress/
+/Docs/Workflow/Share/qa/
+/Docs/Workflow/Share/tasks/
+/Docs/Workflow/Local/ai-worklog/
+/Docs/Workflow/Local/AI_history/
 /docs/capture/
 /docs/ref/
 /docs/progress/
 /docs/qa/
 /docs/tasks/
 /docs/ai-worklog/
-/docs/Machine_Spirit/
-/docs/Machine_Spirit/Tools/
-/docs/Machine_Spirit/capture/
-/docs/Machine_Spirit/progress/
-/docs/Machine_Spirit/qa/
-/docs/Machine_Spirit/tasks/
-/docs/Machine_Spirit/ai-worklog/
-/docs/Machine_Spirit/Local/AI_history/
+/docs/Workflow/
+/docs/Workflow/Tools/
+/docs/Workflow/capture/
+/docs/Workflow/progress/
+/docs/Workflow/qa/
+/docs/Workflow/tasks/
+/docs/Workflow/ai-worklog/
+/docs/Workflow/Local/AI_history/
 /Modfiy_Log.md
 /CheckList.md
 /CheckMachine.bat
 /CheckTextIntegrity.bat
 /scripts/harness/
 /artifacts/
-/DOCS/Machine_Spirit/Tools/Share/scripts/harness/
-/Docs/Machine_Spirit/Tools/Share/scripts/harness/
-/docs/Machine_Spirit/Tools/Share/scripts/harness/
-/DOCS/Machine_Spirit/artifacts/
-/Docs/Machine_Spirit/artifacts/
-/docs/Machine_Spirit/artifacts/
-/DOCS/Machine_Spirit/Local/artifacts/
-/Docs/Machine_Spirit/Local/artifacts/
+/Artifacts/
+
+# Playwright MCP 작업 산출물(스크린샷/스냅샷)은 추적하지 않는다.
+/.playwright-mcp/
+/DOCS/Workflow/Tools/Share/scripts/harness/
+/Docs/Workflow/Tools/Share/scripts/harness/
+/docs/Workflow/Tools/Share/scripts/harness/
+/DOCS/Workflow/artifacts/
+/Docs/Workflow/artifacts/
+/docs/Workflow/artifacts/
+/DOCS/Workflow/Local/artifacts/
+/Docs/Workflow/Local/artifacts/
 /Docs/portable-*-workflow-tmp/
 /Docs/snippets/
 /Docs/archive/conflicting-or-obsolete/
 # END LOCAL PRIVATE WORKFLOW FILES
+
+# External MMD automation tooling (local only)
+/Docs/Workflow/Tools/Local/mmd_qa_mcp/
+/docs/Workflow/Tools/Local/mmd_qa_mcp/
+
+# Python bytecode/cache
+__pycache__/
+*.pyc
+
+# Local machine-specific config (do not commit)
+/Docs/Workflow/Tools/Local/mmd_qa_mcp/mmd_qa_mcp.config.json
+/docs/Workflow/Tools/Local/mmd_qa_mcp/mmd_qa_mcp.config.json
+.pytest_cache/
+
+# Local AI-agent artifacts and reference captures (do not commit)
+/[Pp][Ll][Aa][Nn][Ss]/
+/*[Pp][Ll][Aa][Nn]*.[Mm][Dd]
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+/*.gif
+/batch-*.log
+/Assets/Resources/PerformanceTestRun*.json
+/Assets/Resources/PerformanceTestRun*.json.meta
+.stitch/
+/Assets/_Project/Tools/MainRecordingSettings/DESIGN.md
+/Assets/_Project/Tools/MainRecordingSettings/DESIGN.md.meta
+# tester-army/e2e 실행 산출물 — replay 캐시만 CI 재생용으로 커밋 대상 유지
+/Assets/_Project/Tools/MainRecordingSettings/.e2e/*
+!/Assets/_Project/Tools/MainRecordingSettings/.e2e/cache/
+
+# UnderPressure 외부 평가 저장소 클론 (평가 라이선스·대용량 가중치 — 로컬 전용)
+/Tools/Boogle/external/
+
+# === 글로벌 테스트·미디어 기본 차단 해제 — 실제 에셋은 추적 ===
+# ~/.gitignore_global이 이미지·영상·md를 기본 차단한다.
+# Assets/Packages 아래는 Unity 에셋이므로 추적 대상으로 되돌린다.
+!Assets/**/*.png
+!Assets/**/*.png.meta
+!Assets/**/*.jpg
+!Assets/**/*.jpg.meta
+!Assets/**/*.jpeg
+!Assets/**/*.jpeg.meta
+!Assets/**/*.gif
+!Assets/**/*.gif.meta
+!Assets/**/*.bmp
+!Assets/**/*.bmp.meta
+!Assets/**/*.tga
+!Assets/**/*.tga.meta
+!Assets/**/*.tif
+!Assets/**/*.tif.meta
+!Assets/**/*.tiff
+!Assets/**/*.tiff.meta
+!Assets/**/*.webp
+!Assets/**/*.webp.meta
+!Assets/**/*.mp4
+!Assets/**/*.mp4.meta
+!Assets/**/*.webm
+!Assets/**/*.webm.meta
+!Assets/**/*.mov
+!Assets/**/*.mov.meta
+!Assets/**/*.avi
+!Assets/**/*.avi.meta
+!Assets/**/*.mkv
+!Assets/**/*.mkv.meta
+!Packages/**/*.png
+!Packages/**/*.png.meta
+!Packages/**/*.jpg
+!Packages/**/*.jpg.meta
+!Packages/**/*.jpeg
+!Packages/**/*.jpeg.meta
+!Packages/**/*.gif
+!Packages/**/*.gif.meta
+!Packages/**/*.bmp
+!Packages/**/*.bmp.meta
+!Packages/**/*.tga
+!Packages/**/*.tga.meta
+!Packages/**/*.tif
+!Packages/**/*.tif.meta
+!Packages/**/*.tiff
+!Packages/**/*.tiff.meta
+!Packages/**/*.webp
+!Packages/**/*.webp.meta
+!Packages/**/*.mp4
+!Packages/**/*.mp4.meta
+!Packages/**/*.webm
+!Packages/**/*.webm.meta
+!Packages/**/*.mov
+!Packages/**/*.mov.meta
+!Packages/**/*.avi
+!Packages/**/*.avi.meta
+!Packages/**/*.mkv
+!Packages/**/*.mkv.meta
+
+# e2e 실행 산출물 — 결과·스크린샷·봉인 스테이징 전부 로컬 전용
+/Assets/_Project/Tools/MainRecordingSettings/.e2e-*/
+
+# === 셰이더 개발 자료 비공개 (다듬어진 뒤 개별 공개 — 필요 시 git add -f 또는 이 블록 제거) ===
+/Assets/_Project/Shaders/
+/Assets/_Project/Scripts/Toon/
+/Assets/_Project/Scripts/Editor/Toon/
+/Assets/_Project/Materials/ToonPreset/
+/Assets/_Project/Scene/ToonShaderTest.unity
+/Assets/_Project/Scene/ToonShaderTest.unity.meta
+/Assets/_Project/Model/YYB Hatsune Miku_default/toon/
+/Assets/_Project/Model/YYB Hatsune Miku_default/Materials/Toon/
+
+# === 로컬 산출물·복구·캐시 — Git 업로드 대상 아님 ===
+/node_modules/
+/*TEMP/
+/toon-p12-captures/
+/Assets/_Recovery/
+/Assets/_Recovery.meta
+# Unity 생성 라이팅 산출물 — 커밋 선례 없음, 재생성됨
+/Assets/_Project/Scene/FbxImport_Capture/
+/Assets/_Project/Scene/FbxImport_Capture.meta
+/Assets/_Project/Scene/Main_Recoding/
+/Assets/_Project/Scene/Main_Recoding.meta
+/Assets/_Project/Scene/Sub_Manual/
+/Assets/_Project/Scene/Sub_Manual.meta
+
+# 테스트 중단 시 남는 회귀 픽스처 임시 폴더
+/Assets/HistoricalHumanoidRegression_*
+/Assets/HistoricalHumanoidRegression_*.meta
+
+# === md 문서는 사용자가 허락한 것만 업로드 ===
+# 기본은 모든 md 차단. 허락된 md는 아래 ! 예외로 하나씩 추가함.
+*.md
+!README.md
+
+# === 시연 영상 녹화·편집(Remotion) — 로컬 전용, Git 업로드 대상 아님 ===
+/Tools/DemoRecorder/
+/Tools/DemoVideo/
+/Assets/_Project/Scripts/Editor/DemoRecording/
+/Assets/_Project/Scripts/Editor/DemoRecording.meta
+/Assets/_Project/Tests/Editor/DemoRecording/
+/Assets/_Project/Tests/Editor/DemoRecording.meta
+
+# === 영상 파일은 사용자가 허락한 것만 업로드 ===
+# 위의 Assets/Packages 영상 예외보다 뒤에 두어 모든 위치에서 기본 차단함.
+# 허락된 영상은 이 블록 아래에 ! 예외로 하나씩 추가함.
+*.mp4
+*.mp4.meta
+*.webm
+*.webm.meta
+*.mov
+*.mov.meta
+*.avi
+*.avi.meta
+*.mkv
+*.mkv.meta
+*.m4v
+*.m4v.meta
+*.wmv
+*.wmv.meta
+*.flv
+*.flv.meta
+
+# === README 시연 GIF — 사용자 허락(2026-11-25)으로 이 폴더 GIF만 업로드 ===
+# 전역 설정의 *.gif 차단을 이 폴더에서만 해제함.
+!/Media/Readme/*.gif

@@ -430,6 +430,7 @@ MonoBehaviour:
   UseAbsoluteCoordinateSystem: 1
   IgnoreInitialPosition: 0
   IgnoreInitialRotation: 0
+  FreezeParentOfAllMotionWhenIgnoringInitialPosition: 0
   Offset: {x: 0, y: 0, z: 0}
   KeyReductionLevel: 3
 --- !u!114 &963194230

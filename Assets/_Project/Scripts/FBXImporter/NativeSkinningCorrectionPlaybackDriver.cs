@@ -1,0 +1,413 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Fbx2Vmd.Profiling;
+using UnityEngine;
+
+namespace Fbx2Vmd.FBXImporter
+{
+    /// <summary>
+    /// Native 보정의 준비와 최종 프레임 표시를 늦은 Unity 수명주기에서 실행함.
+    /// </summary>
+    [DefaultExecutionOrder(CorrectionPassOrder.PlaybackDriver)]
+    [DisallowMultipleComponent]
+    internal sealed partial class NativeSkinningCorrectionPlaybackDriver : MonoBehaviour
+    {
+        private HumanoidMotionPlaybackController _playbackController;
+        private Animator _animator;
+        private NativeSkinningSurfaceContract[] _contracts =
+            Array.Empty<NativeSkinningSurfaceContract>();
+        private NativeSkinningCorrectionPreprocessSession _preprocessSession;
+        private readonly List<NativeSkinningCorrectionPresenter> _presenters =
+            new List<NativeSkinningCorrectionPresenter>();
+        // 병렬 준비: 메인스레드가 스냅샷을 캡처해 큐에 넣으면 워커 Task가 배치로 계산한다.
+        private const int MaxPendingPreparedFrames = 96;
+        private const int MaxCapturesPerTick = 32;
+        private const int SolveBatchFrameCount = 24;
+        // LBS 검증 후에도 이 간격으로 베이크와 재비교해 늦게 드리프트하면 되돌린다.
+        private const int LbsRevalidationFrameInterval = 512;
+        private int _nextCaptureFrame;
+        private readonly Queue<NativeSkinningPreparedFrame> _pendingPreparedFrames =
+            new Queue<NativeSkinningPreparedFrame>();
+        private Task _solveTask;
+        // 버려진 솔버 태스크가 다음 세션의 계측을 오염시키지 않게 구분하는 세대 값.
+        private int _preparationGeneration;
+        // 준비 병목 분해 계측 — 완료/실패 시 [NativePrepTiming] 로그로 남긴다.
+        private readonly System.Diagnostics.Stopwatch _prepWallWatch =
+            new System.Diagnostics.Stopwatch();
+#if UNITY_EDITOR
+        private AnimationClip _cacheMotionClip;
+        private GameObject _cacheSourceModelAsset;
+
+        // 메뉴 설정과 다음 준비 사이에 도메인 리로드가 끼어도 유지되도록
+        // SessionState(에디터 세션 생존)에 보관한다.
+        private const string ForceRecalculateSessionKey =
+            "Fbx2Vmd.NativeSkinningCorrection.ForceRecalculate";
+
+        // 메뉴 등 수동 경로가 다음 준비에서 캐시 로드를 건너뛰고 재계산하게 함.
+        internal static bool ForceCacheRecalculate
+        {
+            get => UnityEditor.SessionState.GetBool(
+                ForceRecalculateSessionKey, false);
+            set => UnityEditor.SessionState.SetBool(
+                ForceRecalculateSessionKey, value);
+        }
+#endif
+
+        internal bool IsConfigured =>
+            _playbackController != null &&
+            _animator != null &&
+            _contracts.Length > 0;
+
+        internal bool IsPreparing =>
+            _preprocessSession != null && !_preprocessSession.IsFinished;
+
+        internal bool IsReady { get; private set; }
+
+        internal bool IsFaulted { get; private set; }
+
+        internal float Progress => _preprocessSession?.Progress ??
+            (IsReady ? 1f : 0f);
+
+        internal int ProcessedFrameCount =>
+            _preprocessSession?.ProcessedFrameCount ?? 0;
+
+        internal int TotalFrameCount =>
+            _playbackController == null
+                ? 0
+                : _playbackController.LastFrameIndex + 1;
+
+        internal string FailureMessage { get; private set; } = string.Empty;
+
+        internal NativeSkinningCorrectionPreprocessResult Result { get; private set; }
+
+        internal bool BeginPreparation()
+        {
+            using var perfScope = PerfScope.Measure("NativeSkinningCorrectionPlaybackDriver.BeginPreparation");
+            if (!IsConfigured || IsPreparing)
+            {
+                return false; }
+            if (IsReady)
+            {
+                return true; }
+            // 완료 직후 틱이 소비하기 전에 재요청되면 완료 처리부터 수행해 재계산을 막는다.
+            if (_preprocessSession != null)
+            {
+                return HandleOngoingSession(); }
+            ResetTransientState();
+            // 디스크 캐시 히트 시 캡처·솔버를 전부 건너뛰고 결과만 복원한다.
+            _prepWallWatch.Restart();
+            if (TryRestoreResultFromCache( out NativeSkinningCorrectionPreprocessResult cachedResult))
+            {
+                CompletePreparation(cachedResult);
+                return IsReady; }
+            return BeginFreshSession(); }
+
+        // 진행 중 사전 계산 세션의 결함·완료 상태를 처리한다.
+        bool HandleOngoingSession()
+        {
+            if (_preprocessSession.IsFaulted)
+            {
+                return Fail(_preprocessSession.FailureMessage); }
+            if (!_preprocessSession.IsComplete)
+            {
+                return false; }
+            CompletePreparation(_preprocessSession.Result);
+            return IsReady; }
+
+        // 캐시 미스 이후 메시 베이크·세션 생성·렌더러 캡처로 새 사전 계산을 연다.
+        bool BeginFreshSession()
+        {
+            _prepWallWatch.Reset();
+            if (!PrepareBakedMeshes())
+            {
+                return Fail("Native 보정 대상 Renderer가 사라졌습니다."); }
+            if (!CreatePreprocessSession())
+            {
+                return Fail("Native 보정 사전 계산 session을 만들지 못했습니다."); }
+            _prepWallWatch.Restart();
+            _seekTicks = _bakeTicks = _boneSampleTicks = _solveTicks = 0;
+            _solverIdleTicks = _solverBackloggedTicks = 0;
+            CaptureAndHideRenderers();
+            IsFaulted = false;
+            FailureMessage = string.Empty;
+            return true; }
+
+        internal void CancelPreparation()
+        {
+            _preprocessSession?.Cancel();
+            _preprocessSession = null;
+            ClearPreparationPipeline();
+            _playbackController?.Stop();
+            RestoreRendererStates();
+            DestroyBakedMeshes();
+            IsReady = false;
+            IsFaulted = false;
+            FailureMessage = string.Empty;
+            Result = null;
+        }
+
+        internal void Invalidate()
+        {
+            bool hadSession = _preprocessSession != null;
+            ResetTransientState();
+            if (hadSession)
+            {
+                _playbackController?.Stop();
+            }
+        }
+
+        internal void Release()
+        {
+            _preprocessSession?.Cancel();
+            _preprocessSession = null;
+            ClearPreparationPipeline();
+            RestoreRendererStates();
+            DestroyBakedMeshes();
+            DisposePresenters();
+            _playbackController = null;
+            _animator = null;
+            _contracts = Array.Empty<NativeSkinningSurfaceContract>();
+            // 드라이버 재사용 시 이전 조합의 캐시 식별자가 남지 않게 한다.
+            _cacheMotionName = string.Empty;
+            _runtimeCacheSourcePath = string.Empty;
+            _cacheKeyHash = null;
+            _resultFromCache = false;
+#if UNITY_EDITOR
+            _cacheMotionClip = null;
+            _cacheSourceModelAsset = null;
+#endif
+            IsReady = false;
+            IsFaulted = false;
+            FailureMessage = string.Empty;
+            Result = null;
+        }
+
+        private void Configure(
+            Animator animator,
+            HumanoidMotionPlaybackController playbackController,
+            NativeSkinningSurfaceContract[] contracts)
+        {
+            Release();
+            _animator = animator;
+            _playbackController = playbackController;
+            _contracts = contracts;
+        }
+
+        /// <summary>
+        /// 빌드 환경의 캐시 식별자 — 소스 FBX 경로를 키 입력으로 주입한다.
+        /// 주입되지 않으면 캐시 경로는 자동으로 비활성된다.
+        /// </summary>
+        internal void ConfigureRuntimeCacheIdentity(
+            string sourceFilePath,
+            string motionName)
+        {
+            _runtimeCacheSourcePath = sourceFilePath ?? string.Empty;
+            _cacheMotionName = motionName ?? string.Empty;
+        }
+
+#if UNITY_EDITOR
+        // 캐시 키 입력이 되는 식별자 — 파이프라인이 Attach 직후 주입한다.
+        // 주입되지 않으면 캐시 경로는 자동으로 비활성된다.
+        internal void ConfigureCacheIdentity(
+            AnimationClip motionClip,
+            string motionName,
+            GameObject sourceModelAsset)
+        {
+            _cacheMotionClip = motionClip;
+            _cacheMotionName = motionName ?? string.Empty;
+            _cacheSourceModelAsset = sourceModelAsset;
+        }
+#endif
+
+        private void LateUpdate()
+        {
+            // 워커가 세션을 완료하는 순간 IsFinished가 되어 IsPreparing이 꺼지므로,
+            // 완료 감지(CompletePreparation)까지 세션 생존 동안 틱을 유지한다.
+            if (_preprocessSession != null)
+            {
+                ProcessPreparationTick();
+                return;
+            }
+            if (IsReady)
+            {
+                PresentCurrentFrame();
+            }
+        }
+
+        // 매 틱: 완료 감지 → 스냅샷 캡처(메인스레드) → 병렬 솔버 배치 가동.
+        private void ProcessPreparationTick()
+        {
+            if (_solveTask != null && _solveTask.IsCompleted)
+            {
+                _solveTask = null;
+            }
+            if (_preprocessSession.IsFaulted)
+            {
+                Fail(_preprocessSession.FailureMessage);
+                return; }
+            if (_preprocessSession.IsComplete)
+            {
+                CompletePreparation(_preprocessSession.Result);
+                return; }
+            // 큐가 비고 솔버도 없으면 캡처가, 큐가 차 있으면 솔버가 병목이다.
+            if (_solveTask == null && _pendingPreparedFrames.Count == 0)
+            {
+                _solverIdleTicks++; }
+            if (_pendingPreparedFrames.Count >= MaxPendingPreparedFrames)
+            {
+                _solverBackloggedTicks++; }
+            // Seek + Bake + 본 변환은 Unity API라 메인스레드에서만 가능 — 틱당 상한까지 캡처.
+            if (!CapturePendingFrames())
+            {
+                return; }
+            // 대기 중인 스냅샷을 배치로 워커 솔버에 넘긴다.
+            DispatchSolveBatch(); }
+
+        // 프레임 하나의 솔버 입력(스키닝 정점 + 본 변환)을 메인스레드에서 캡처함.
+        private bool CapturePreparedFrame(int frameIndex)
+        {
+            var stageWatch = System.Diagnostics.Stopwatch.StartNew();
+            if (!_playbackController.SeekFrame(frameIndex))
+            {
+                Fail($"Native 보정 준비 중 frame {frameIndex}을 재생하지 못했습니다.");
+                return false;
+            }
+            _seekTicks += stageWatch.ElapsedTicks;
+            var baselineVertices =
+                new Dictionary<SkinnedMeshRenderer, Vector3[]>();
+            var skinningMatricesByRenderer = new Dictionary<
+                SkinnedMeshRenderer,
+                Matrix4x4[]>();
+            // LBS가 검증된 렌더러는 베이크를 건너뛰고 행렬만 넘긴다 —
+            // 워커가 베이스라인과 본 변환을 직접 계산한다. 주기적으로 한 번씩
+            // 베이크해 재비교하며 늦은 드리프트(블렌드셰이프 등)를 되돌린다.
+            bool revalidateLbs =
+                frameIndex % LbsRevalidationFrameInterval == 0;
+            if (!CaptureRendererInputs(
+                    frameIndex, stageWatch, revalidateLbs,
+                    baselineVertices, skinningMatricesByRenderer))
+            {
+                return false;
+            }
+            _pendingPreparedFrames.Enqueue(new NativeSkinningPreparedFrame( frameIndex, baselineVertices, skinningMatricesByRenderer));
+            return true; }
+
+        private void CompletePreparation(
+            NativeSkinningCorrectionPreprocessResult result)
+        {
+            LogPrepTimingSummary(_preprocessSession);
+            _playbackController.Stop();
+            RestoreRendererStates();
+            DestroyBakedMeshes();
+            _preprocessSession = null;
+            Result = result;
+            if (result != null && result.CollectedFailureCount > 0)
+            {
+                Debug.LogWarning( $"[NativePrep] 표면 보정 일부 프레임 건너뜀: {result.CollectedFailureCount}건(해당 프레임은 보정 없이 표시).", this);
+            }
+            try
+            {
+                foreach (NativeSkinningRendererCorrection correction in result.RendererCorrections) {
+                    _presenters.Add(new NativeSkinningCorrectionPresenter( correction.Renderer, correction.Cache));
+                }
+                IsReady = true;
+                TrySaveResultToCache(result);
+                if (!PresentCurrentFrame())
+                {
+                    Fail("첫 Native 보정 프레임을 표시하지 못했습니다.");
+                }
+            }
+            catch (Exception exception)
+            {
+                Fail($"Native 보정 표시 준비 중 예외가 발생했습니다: {exception.Message}"); } }
+
+        // 준비 병목 분해를 한 줄 로그로 남긴다 — 캡처(메인)와 솔버(워커)를 구분하는 게 목적.
+        private void LogPrepTimingSummary(
+            NativeSkinningCorrectionPreprocessSession session)
+        {
+            _prepWallWatch.Stop();
+            double frequency = System.Diagnostics.Stopwatch.Frequency;
+            Debug.Log(
+                "[NativePrepTiming] " +
+                $"wall={_prepWallWatch.ElapsedMilliseconds}ms " +
+                $"seek={_seekTicks * 1000.0 / frequency:F0}ms " +
+                $"bake={_bakeTicks * 1000.0 / frequency:F0}ms " +
+                $"boneSample={_boneSampleTicks * 1000.0 / frequency:F0}ms " +
+                $"solve={_solveTicks * 1000.0 / frequency:F0}ms " +
+                $"solverIdleTicks={_solverIdleTicks} " +
+                $"backloggedTicks={_solverBackloggedTicks} " +
+                $"frames={TotalFrameCount} " +
+                (session?.DescribeSolveTiming() ?? "solveTiming=n/a"),
+                this);
+        }
+
+        private bool PresentCurrentFrame()
+        {
+            int frameIndex = _playbackController.CurrentFrameIndex;
+            foreach (NativeSkinningCorrectionPresenter presenter in _presenters)
+            {
+                if (!presenter.TryPresentFrame(frameIndex, out _))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private Vector3[] ReadFrameVertices(
+            int frameIndex,
+            SkinnedMeshRenderer renderer)
+        {
+            if (!_bakedMeshes.TryGetValue(renderer, out Mesh bakedMesh))
+            {
+                return null;
+            }
+            NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
+            return bakedMesh.vertices;
+        }
+
+        private bool Fail(string message)
+        {
+            LogPrepTimingSummary(_preprocessSession);
+            _preprocessSession?.Cancel();
+            _preprocessSession = null;
+            ClearPreparationPipeline();
+            _playbackController?.Stop();
+            RestoreRendererStates();
+            DestroyBakedMeshes();
+            DisposePresenters();
+            IsReady = false;
+            IsFaulted = true;
+            FailureMessage = string.IsNullOrWhiteSpace(message)
+                ? "Native 보정 준비에 실패했습니다."
+                : message;
+            Result = null;
+            return false;
+        }
+
+        private void ResetTransientState()
+        {
+            _preprocessSession?.Cancel();
+            _preprocessSession = null;
+            ClearPreparationPipeline();
+            RestoreRendererStates();
+            DestroyBakedMeshes();
+            DisposePresenters();
+            IsReady = false;
+            IsFaulted = false;
+            FailureMessage = string.Empty;
+            Result = null;
+        }
+
+        // 파이프라인의 순서 상태를 비운다. 진행 중인 솔버 작업은 세션 취소로 종료된다.
+        private void ClearPreparationPipeline()
+        {
+            _nextCaptureFrame = 0;
+            _pendingPreparedFrames.Clear();
+            _solveTask = null;
+            System.Threading.Interlocked.Increment(ref _preparationGeneration);
+        }
+
+    }
+}
