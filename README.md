@@ -68,7 +68,7 @@ FBX를 가져오면 캐릭터 본에 맞춘 리타게팅과 표면 보정 준비
 
 ## 개발 환경
 
-- Unity 6000.3.12f1, Universal Render Pipeline
+- Unity 6000.3.29f1, Universal Render Pipeline
 
 - 캐릭터 로딩: MMD4Mecanim(MMD), UniVRM 0.130.1(VRM), FBX
 
