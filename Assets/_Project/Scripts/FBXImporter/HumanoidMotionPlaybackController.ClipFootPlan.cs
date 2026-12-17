@@ -145,12 +145,17 @@ namespace Fbx2Vmd.FBXImporter
             // 지면 탐색이 캐릭터 본 이동을 따라가도록 물리 변환을 한 번 맞춤(지면은 정지해 있음).
             Physics.SyncTransforms();
             bool hasAnyGround = false;
+            // 원본 모델 없이 준비한 재생은 원본 발끝이 없어 대상 자세로 접지를 판정함.
+            bool hasSourceToes = _poseReferencePlayer.IsInitialized && _poseReferencePlayer.SourceHumanScale > 0f;
+            Vector3[][] sourceToes = { new Vector3[count], new Vector3[count] };
+            float[][] sourceToeHeights = { new float[count], new float[count] };
             for (int frame = 0; frame < count; frame++)
             {
                 CurrentTimeSeconds = HumanoidMotionFrameCalculator.CalculateTimeSeconds(
                     frame, ClipLengthSeconds, ClipFrameRate);
                 if (!EvaluateCurrentPoseWithCorrection(applyFootStabilization: false))
                     return null;
+                hasSourceToes = hasSourceToes && RecordSourceToes(frame, sourceToes, sourceToeHeights);
                 for (int side = 0; side < 2; side++)
                 {
                     PlanLeg leg = _planLegs[side];
@@ -166,9 +171,35 @@ namespace Fbx2Vmd.FBXImporter
                     input.LegLengths[side] = leg.Length;
                 }
             }
+            if (hasSourceToes)
+                AttachSourceContact(input, sourceToes, sourceToeHeights);
+            else if (_poseReferencePlayer.IsInitialized)
+                Debug.LogWarning("원본 뼈대의 발끝을 읽지 못해 대상 자세로 접지를 판정합니다(원본 모델의 발가락 본 누락 또는 유한하지 않은 발끝 위치). 발 길이 비율이 다른 모델은 디딘 발이 뜰 수 있습니다.");
             // 지면이 한 번도 잡히지 않은 씬에서는 계획이 할 일이 없으므로 만들지 않음.
             isGroundMissing = !hasAnyGround;
             return hasAnyGround ? input : null;
+        }
+
+        private bool RecordSourceToes(int frame, Vector3[][] toes, float[][] heights)
+        {
+            if (!_poseReferencePlayer.TryEvaluateToesAt(CurrentTimeSeconds, out toes[0][frame], out toes[1][frame],
+                    out Vector2 frameHeights))
+                return false;
+            heights[0][frame] = frameHeights.x;
+            heights[1][frame] = frameHeights.y;
+            return true;
+        }
+
+        // 원본 발끝 높이를 원본 바닥 기준으로 바꿔 접지 판정 입력으로 넘김.
+        private void AttachSourceContact(ClipFootSolveInput input, Vector3[][] toes, float[][] heights)
+        {
+            float floor = ClipFootContactLabeler.ResolveSourceFloorHeight(heights[0], heights[1]);
+            foreach (float[] sideHeights in heights)
+                for (int frame = 0; frame < sideHeights.Length; frame++)
+                    sideHeights[frame] -= floor;
+            input.SourceToes = toes;
+            input.SourceToeHeights = heights;
+            input.SourceBodyScale = _poseReferencePlayer.SourceHumanScale;
         }
 
         // 가장 낮은 밑창 점이 그 아래 지면에서 떨어진 높이(m). 음수면 관통.

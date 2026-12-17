@@ -159,6 +159,18 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_ToeHeightsWithBriefPenetration_When_ResolvingSourceFloor_Then_ReturnsRestingHeight()
+        {
+            // 발끝 본이 바닥 위 1.2cm에 놓이는 원본에서 한 프레임만 3cm 파고든 경우 — 그 프레임에 바닥이 끌려 내려가면 안 됨.
+            float[] left = Enumerable.Range(0, 200).Select(frame => frame < 100 ? 0.012f : 0.3f).ToArray();
+            float[] right = Enumerable.Range(0, 200).Select(frame => frame == 50 ? -0.03f : 0.012f).ToArray();
+
+            float floor = ClipFootContactLabeler.ResolveSourceFloorHeight(left, right);
+
+            Assert.That(floor, Is.EqualTo(0.012f).Within(0.0001f));
+        }
+
+        [Test]
         public void Given_SmallerBody_When_Labeling_Then_SpeedLimitScalesDown()
         {
             // 0.18m/s는 사람 크기에서는 접지, 절반 크기 캐릭터에서는 이동.

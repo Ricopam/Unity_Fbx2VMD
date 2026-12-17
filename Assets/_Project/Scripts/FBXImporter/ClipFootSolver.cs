@@ -14,8 +14,13 @@ namespace Fbx2Vmd.FBXImporter
         internal float[] LegLengths;
         internal float FrameRate;
         internal float BodyScale;
+        // 원본 뼈대의 발끝 궤적과 원본 바닥 기준 발끝 높이(m), 원본 체형 배율. 원본 모델이 없으면 null이며 대상 자세로 접지를 판정함.
+        internal Vector3[][] SourceToes;
+        internal float[][] SourceToeHeights;
+        internal float SourceBodyScale;
 
         internal int FrameCount => Ankles[0].Length;
+        internal bool HasSourceContact => SourceToes != null && SourceToeHeights != null && SourceBodyScale > 0f;
     }
 
     /// <summary>프레임별 발 이동량과 골반 하강량. 발 회전은 바꾸지 않음.</summary>
@@ -49,28 +54,58 @@ namespace Fbx2Vmd.FBXImporter
         internal const double PelvisSmoothWeight = 2d;
         // 다리를 완전히 펴면 무릎이 튀므로 원본이 더 펴져 있지 않은 한 이 비율까지만 폄.
         internal const float MaximumLegExtension = 0.995f;
+        // 원본이 접지인 프레임에서 대상 밑창을 바닥까지 내려 맞추는 높이 상한. 발 길이 비율 차이로 생기는 틈은 덮고,
+        // 지면을 찾지 못한 프레임이나 원본 바닥 추정이 어긋나 한참 떠 있는 발은 끌어내리지 않음.
+        // ponytail: YYB/satisfaction_2에서 원본 접지 프레임의 대상 밑창 높이 최대 81mm(배율 0.981)를 덮는 초기값.
+        // 발이 더 짧은 모델에서 접지 프레임이 이 높이를 넘어 뜨면 값을 올림.
+        internal const float SourceContactDropLimitPerBodyScale = 0.12f;
 
+        // 원본 뼈대의 발끝 궤적이 있으면 접지를 원본에서 판정함. 대상 모델은 발 길이 비율이 달라 같은 자세에서도
+        // 발끝이 뜨거나 더 빨리 움직여(뒤꿈치를 든 자세) 대상 자세만으로는 원본이 디딘 프레임을 놓침.
         internal static ClipFootPlan Solve(ClipFootSolveInput input)
         {
             if (input == null) throw new ArgumentNullException(nameof(input));
             var plan = new ClipFootPlan { Contact = new bool[2][], FootOffsets = new Vector3[2][] };
+            bool usesSource = input.HasSourceContact;
+            bool isSourceLengthMismatched = usesSource && (input.SourceToes[0].Length != input.FrameCount ||
+                input.SourceToes[1].Length != input.FrameCount);
+            if (isSourceLengthMismatched) throw new ArgumentException("원본 발끝과 대상 자세의 프레임 수가 다릅니다.");
+            float contactScale = usesSource ? input.SourceBodyScale : input.BodyScale;
+            float dropLimit = usesSource ? SourceContactDropLimitPerBodyScale * input.BodyScale : float.PositiveInfinity;
             for (int side = 0; side < 2; side++)
             {
-                plan.Contact[side] = ClipFootContactLabeler.Label(input.Toes[side], input.SoleHeights[side],
-                    input.FrameRate, input.BodyScale, out bool[] isArrival);
+                Vector3[] contactToes = usesSource ? input.SourceToes[side] : input.Toes[side];
+                float[] contactHeights = usesSource ? input.SourceToeHeights[side] : input.SoleHeights[side];
+                plan.Contact[side] = ClipFootContactLabeler.Label(contactToes, contactHeights,
+                    input.FrameRate, contactScale, out bool[] isArrival);
+                bool[] isOnFloor = SelectFloorFrames(plan.Contact[side], isArrival, contactHeights, contactScale,
+                    input.SoleHeights[side], dropLimit);
                 plan.FootOffsets[side] = SolveFootOffsets(input.Toes[side], input.SoleHeights[side], plan.Contact[side],
-                    isArrival, input.BodyScale);
+                    isOnFloor);
             }
             plan.PelvisDrop = SolvePelvisDrop(input, plan.FootOffsets, out plan.PelvisCappedFrames);
             return plan;
         }
 
-        private static Vector3[] SolveFootOffsets(Vector3[] toes, float[] soleHeights, bool[] contact,
-            bool[] isArrival, float bodyScale)
+        // 다수결이 이웃 프레임에 맞춰 접지로 채운 프레임은 판정에 쓴 발이 실제로는 떠 있을 수 있어(이착지 경계, 지면 탐색 실패),
+        // 접지이면서 판정 높이가 접지 상한 안인 프레임만 바닥에 맞춤. 도착으로 이어 붙인 프레임만 도착 상한까지 넓힘.
+        private static bool[] SelectFloorFrames(bool[] contact, bool[] isArrival, float[] contactHeights,
+            float contactScale, float[] soleHeights, float dropLimit)
+        {
+            float heightLimit = ClipFootContactLabeler.HeightLimitPerBodyScale * contactScale;
+            float arrivalHeightLimit = ClipFootContactLabeler.ArrivalHeightLimitPerBodyScale * contactScale;
+            var isOnFloor = new bool[contact.Length];
+            for (int frame = 0; frame < contact.Length; frame++)
+                isOnFloor[frame] = contact[frame] && soleHeights[frame] < dropLimit &&
+                    contactHeights[frame] < (isArrival[frame] ? arrivalHeightLimit : heightLimit);
+            return isOnFloor;
+        }
+
+        private static Vector3[] SolveFootOffsets(Vector3[] toes, float[] soleHeights, bool[] contact, bool[] isOnFloor)
         {
             int count = toes.Length;
             double[] x = SolveHorizontal(toes, contact, 0), z = SolveHorizontal(toes, contact, 2);
-            double[] y = SolveVertical(soleHeights, contact, isArrival, bodyScale);
+            double[] y = SolveVertical(soleHeights, isOnFloor);
             var offsets = new Vector3[count];
             for (int frame = 0; frame < count; frame++)
             {
@@ -97,22 +132,16 @@ namespace Fbx2Vmd.FBXImporter
             return SolveOffsets(stepWeights, stepGoals, pointWeights, pointGoals);
         }
 
-        // 다수결이 이웃 프레임에 맞춰 접지로 채운 프레임은 밑창이 실제로는 떠 있을 수 있어(이착지 경계, 지면 탐색 실패),
-        // 접지이면서 밑창이 접지 높이 상한 안인 프레임만 바닥에 맞춤. 도착으로 이어 붙인 프레임만 도착 상한까지 넓힘.
-        private static double[] SolveVertical(float[] soleHeights, bool[] contact, bool[] isArrival, float bodyScale)
+        private static double[] SolveVertical(float[] soleHeights, bool[] isOnFloor)
         {
             int count = soleHeights.Length;
-            float heightLimit = ClipFootContactLabeler.HeightLimitPerBodyScale * bodyScale;
-            float arrivalHeightLimit = ClipFootContactLabeler.ArrivalHeightLimitPerBodyScale * bodyScale;
             double[] stepWeights = new double[count], stepGoals = new double[count];
             double[] pointWeights = new double[count], pointGoals = new double[count];
             for (int frame = 0; frame < count; frame++)
             {
                 stepWeights[frame] = HeightSmoothWeight;
-                bool isOnFloor = contact[frame] &&
-                    soleHeights[frame] < (isArrival[frame] ? arrivalHeightLimit : heightLimit);
-                pointWeights[frame] = isOnFloor ? FloorMatchWeight : HeightReturnWeight;
-                pointGoals[frame] = isOnFloor ? -soleHeights[frame] : 0d;
+                pointWeights[frame] = isOnFloor[frame] ? FloorMatchWeight : HeightReturnWeight;
+                pointGoals[frame] = isOnFloor[frame] ? -soleHeights[frame] : 0d;
             }
             return SolveOffsets(stepWeights, stepGoals, pointWeights, pointGoals);
         }

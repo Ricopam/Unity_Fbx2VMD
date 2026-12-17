@@ -144,6 +144,71 @@ namespace Tests.Editor.FBXImporter
             Assert.That(plan.FootOffsets[0][100].y, Is.GreaterThan(-0.005f));
         }
 
+        // 원본 뼈대의 발끝 궤적을 양쪽에 같은 값으로 붙임. 원본 체형 배율은 1.
+        private static ClipFootSolveInput WithSource(ClipFootSolveInput input, System.Func<int, Vector3> sourceToe,
+            System.Func<int, float> sourceToeHeight)
+        {
+            Vector3[] toes = Enumerable.Range(0, FrameCount).Select(sourceToe).ToArray();
+            float[] heights = Enumerable.Range(0, FrameCount).Select(sourceToeHeight).ToArray();
+            input.SourceToes = new[] { toes, toes };
+            input.SourceToeHeights = new[] { heights, heights };
+            input.SourceBodyScale = 1f;
+            return input;
+        }
+
+        [Test]
+        public void Given_SourceToePlantedWhileTargetToeMovesAndFloats_When_Solving_Then_TargetSoleIsOnFloor()
+        {
+            // 원본은 뒤꿈치를 든 채 발끝으로 디뎠는데, 발이 짧은 대상은 발끝이 0.36m/s로 움직이며 7cm 떠 있는 경우.
+            // 대상 자세만으로는 속도·높이 기준을 모두 넘어 접지에서 빠지고 발이 뜬 채 남음.
+            ClipFootSolveInput targetOnly = Input(frame => Vector3.forward * frame * 0.006f, _ => 0.07f);
+            ClipFootSolveInput withSource = WithSource(
+                Input(frame => Vector3.forward * frame * 0.006f, _ => 0.07f), _ => Vector3.zero, _ => 0f);
+
+            ClipFootPlan before = ClipFootSolver.Solve(targetOnly), after = ClipFootSolver.Solve(withSource);
+
+            Assert.That(before.Contact[0][120], Is.False, "대상 자세만으로는 놓치는 접지");
+            Assert.That(after.Contact[0][120], Is.True);
+            Assert.That(withSource.SoleHeights[0][120] + after.FootOffsets[0][120].y, Is.LessThan(0.002f));
+        }
+
+        [Test]
+        public void Given_SourceToeLiftedWhileTargetToeIsStillAndLow_When_Solving_Then_FootIsNotPlanted()
+        {
+            // 원본이 든 발은 대상 자세에서 낮고 멈춰 보여도 붙잡지 않음.
+            ClipFootSolveInput input = WithSource(Input(_ => Vector3.zero, _ => 0.03f), _ => Vector3.zero, _ => 0.2f);
+
+            ClipFootPlan plan = ClipFootSolver.Solve(input);
+
+            Assert.That(plan.Contact[0].Any(isContact => isContact), Is.False);
+            Assert.That(plan.FootOffsets[0].Max(offset => offset.magnitude), Is.LessThan(0.0001f));
+        }
+
+        [Test]
+        public void Given_SmallSourceBodyWithToeMovingAtItsScale_When_Solving_Then_SourceScaleDecidesContact()
+        {
+            // 원본 발끝 0.18m/s는 사람 크기 원본에서는 접지, 절반 크기 원본에서는 이동. 대상 배율(1)로 재면 둘 다 접지가 됨.
+            ClipFootSolveInput input = WithSource(Input(_ => Vector3.zero, _ => 0f),
+                frame => Vector3.forward * frame * 0.003f, _ => 0f);
+            Assert.That(ClipFootSolver.Solve(input).Contact[0][120], Is.True);
+
+            input.SourceBodyScale = 0.5f;
+
+            Assert.That(ClipFootSolver.Solve(input).Contact[0].Any(isContact => isContact), Is.False);
+        }
+
+        [Test]
+        public void Given_SourceToePlantedButTargetSoleFarAboveFloor_When_Solving_Then_SoleIsNotPulledDown()
+        {
+            // 지면을 찾지 못해 공중 높이로 기록된 밑창은 원본이 접지여도 끌어내리지 않음.
+            ClipFootSolveInput input = WithSource(Input(_ => Vector3.zero, _ => 10f), _ => Vector3.zero, _ => 0f);
+
+            ClipFootPlan plan = ClipFootSolver.Solve(input);
+
+            Assert.That(plan.Contact[0][120], Is.True);
+            Assert.That(plan.FootOffsets[0].Min(offset => offset.y), Is.GreaterThan(-0.001f));
+        }
+
         [Test]
         public void Given_CoupledFrames_When_SolvingOffsets_Then_MatchesHandSolvedMinimum()
         {

@@ -5,7 +5,8 @@ using UnityEngine;
 namespace Fbx2Vmd.FBXImporter
 {
     /// <summary>
-    /// 발끝 속도와 밑창 높이만으로 프레임별 접지 여부를 판정함. 사람이 붙인 표식은 입력으로 쓰지 않음.
+    /// 발끝 속도와 바닥 기준 높이만으로 프레임별 접지 여부를 판정함. 사람이 붙인 표식은 입력으로 쓰지 않음.
+    /// 입력은 원본 뼈대의 발끝(원본 모델이 있을 때) 또는 대상 자세의 발끝·밑창이며, 체형 배율도 같은 쪽 것을 넘김.
     /// </summary>
     internal static class ClipFootContactLabeler
     {
@@ -27,6 +28,23 @@ namespace Fbx2Vmd.FBXImporter
         internal const float SlideDistanceLimitPerBodyScale = 0.1f;
         // 한두 프레임짜리 켜짐·꺼짐을 지우는 다수결 창(60fps 기준 5프레임).
         internal const int VoteWindowFrames = 5;
+        // 원본 뼈대에는 밑창 메시가 없어, 클립에서 양 발끝이 가장 낮게 머문 높이(아래쪽 2%)를 원본 바닥으로 봄.
+        // 최저값 대신 분위를 써서 한두 프레임 관통·튐에 바닥이 끌려 내려가지 않게 함.
+        // ponytail: 발이 클립의 2%도 바닥에 닿지 않는 모션(매달리기·수영)은 바닥을 높게 잡음.
+        // 그런 클립이 나오면 원본 아바타 기준 자세의 발끝 높이를 바닥으로 씀.
+        internal const float SourceFloorPercentile = 0.02f;
+
+        /// <summary>양 발끝 높이 궤적에서 원본 바닥 높이를 구함.</summary>
+        internal static float ResolveSourceFloorHeight(IReadOnlyList<float> leftHeights, IReadOnlyList<float> rightHeights)
+        {
+            if (leftHeights == null || rightHeights == null) throw new ArgumentNullException(nameof(leftHeights));
+            var sorted = new List<float>(leftHeights.Count + rightHeights.Count);
+            sorted.AddRange(leftHeights);
+            sorted.AddRange(rightHeights);
+            if (sorted.Count == 0) throw new ArgumentException("발끝 높이가 비어 있습니다.");
+            sorted.Sort();
+            return sorted[(int)(sorted.Count * SourceFloorPercentile)];
+        }
 
         internal static bool[] Label(IReadOnlyList<Vector3> toes, IReadOnlyList<float> soleHeights,
             float frameRate, float bodyScale) => Label(toes, soleHeights, frameRate, bodyScale, out _);

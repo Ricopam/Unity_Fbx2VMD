@@ -102,6 +102,21 @@ namespace Fbx2Vmd.FBXImporter
             return IsFinite(left) && IsFinite(right);
         }
 
+        // 원본 뼈대의 양 발끝 위치와 원본 위쪽 축 기준 높이(x=왼쪽, y=오른쪽). 발끝 본이 없으면 접지 판정에 쓸 수 없어 실패함.
+        internal bool TryEvaluateToesAt(float timeSeconds, out Vector3 left, out Vector3 right, out Vector2 heights)
+        {
+            left = right = Vector3.zero;
+            heights = Vector2.zero;
+            if (!IsInitialized || _leftToes == null || _rightToes == null)
+                return false;
+            _animationPlayer.EvaluateAt(timeSeconds);
+            left = _leftToes.position;
+            right = _rightToes.position;
+            Vector3 referenceUp = InitialRootRotation * Vector3.up;
+            heights = new Vector2(Vector3.Dot(left, referenceUp), Vector3.Dot(right, referenceUp));
+            return IsFinite(left) && IsFinite(right);
+        }
+
         internal bool TryEvaluateFootSupportPointsAt(
             float timeSeconds,
             out Vector3 leftFoot,
