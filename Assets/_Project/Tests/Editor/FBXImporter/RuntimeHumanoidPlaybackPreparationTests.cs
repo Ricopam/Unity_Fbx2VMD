@@ -221,7 +221,7 @@ namespace Tests.Editor.FBXImporter
         {
             // testPrefab은 클립이 골반 본 위치를 다시 쓰지 않아, 계획의 골반 하강을 되돌리지 않으면 평가마다 누적돼 13m 아래로 꺼졌음.
             const string shortClipPath = "Assets/Resources/Import_FBX/Snake Hip Hop Dance.fbx";
-            const string hipsKeepingModelPath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab";
+            const string hipsKeepingModelPath = "Assets/_ManualReference/Models/TestModel/testPrefab.prefab";
             GameObject clipModelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(shortClipPath);
             GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(hipsKeepingModelPath);
             if (clipModelAsset == null || modelAsset == null)
@@ -290,7 +290,7 @@ namespace Tests.Editor.FBXImporter
         {
             // 프레임 편집이 하나라도 생기면 클립 전체의 발 접지가 기존 경로로 바뀌어, 팔만 고쳐도 다른 프레임의 다리가 달라졌음.
             const string shortClipPath = "Assets/Resources/Import_FBX/Snake Hip Hop Dance.fbx";
-            const string modelPath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab";
+            const string modelPath = "Assets/_ManualReference/Models/TestModel/testPrefab.prefab";
             const int editedFrame = 100, otherFrame = 200;
             GameObject clipModelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(shortClipPath);
             GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
@@ -372,7 +372,7 @@ namespace Tests.Editor.FBXImporter
         {
             // 계획을 적용하지 못하는 동안에는 다리가 보정 전 자세 그대로여야 하체 보정 끔 화면이 원본과 같음.
             const string shortClipPath = "Assets/Resources/Import_FBX/Snake Hip Hop Dance.fbx";
-            const string modelPath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab";
+            const string modelPath = "Assets/_ManualReference/Models/TestModel/testPrefab.prefab";
             const int checkedFrame = 200;
             GameObject clipModelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(shortClipPath);
             GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
@@ -467,7 +467,7 @@ namespace Tests.Editor.FBXImporter
         {
             // 발가락 본은 Humanoid 선택 본이라, 없는 모델은 발 계획 없이 보정 전 자세로 재생되어야 함.
             const string shortClipPath = "Assets/Resources/Import_FBX/Snake Hip Hop Dance.fbx";
-            const string modelPath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab";
+            const string modelPath = "Assets/_ManualReference/Models/TestModel/testPrefab.prefab";
             GameObject clipModelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(shortClipPath);
             GameObject modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
             if (clipModelAsset == null || modelAsset == null)

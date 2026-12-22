@@ -113,7 +113,7 @@ namespace Fbx2Vmd.Profiling
                 {
                     "FBXVmdPipeline.TickNativeSkinningCorrectionPreparation", "HumanoidMotionRecordingController.Tick", "HumanoidMotionPlaybackController.Tick", }, ["Recording"] = new[]
                 {
-                    "VMDRecordingController 녹화 루프", "HumanoidMotionRecordingController.Tick", },
+                    "HumanoidMotionRecordingController.Tick", },
             };
 
         private static readonly string[] FrameSpikeScopes = new[]

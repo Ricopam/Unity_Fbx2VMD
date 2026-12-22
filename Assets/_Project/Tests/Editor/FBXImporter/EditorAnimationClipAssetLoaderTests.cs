@@ -27,16 +27,6 @@ namespace Tests.Editor.FBXImporter
             Assert.That(clip, Is.Null);
         }
 
-        [Test]
-        public void Given_ExtractedLoader_When_CheckingRunner_Then_ModelSpecificRunnerHasNoAssetLoadingMethod()
-        {
-            MethodInfo method = typeof(YybVisualComparisonBatchRunner).GetMethod(
-                "LoadFirstAnimationClip",
-                BindingFlags.NonPublic | BindingFlags.Static);
-
-            Assert.That(method, Is.Null);
-        }
-
         private static AnimationClip LoadFirst(string assetPath)
         {
             Type loaderType = typeof(FbxEditorFeatureWiring).Assembly.GetType(

@@ -23,11 +23,6 @@ namespace Fbx2Vmd.FBXImporter
         private const float DEFAULT_THUMB_STRETCH_OFFSET = -0.1f;
         private const float LEGACY_THUMB_PROJECTION_MIN_PALM_NORMAL = 0.36f;
         private const float DEFAULT_THUMB_PROJECTION_MIN_PALM_NORMAL = 0.358f;
-        internal const float MMD_REFERENCE_FRAME_RATE = 30f;
-        internal const int MAX_RETARGET_PREWARM_FRAME_COUNT = 120;
-#if UNITY_EDITOR
-        internal const float EDITOR_DIAGNOSTIC_SMOKE_FRAME_RATE = 30f;
-#endif
         private static Func<IFileBrowserService> fileBrowserServiceFactory = () => new FileBrowserService();
         private static Func<AssimpFBXImporter> fbxImporterFactory = () => new AssimpFBXImporter();
 
@@ -63,9 +58,6 @@ namespace Fbx2Vmd.FBXImporter
         [Tooltip("체크 시 선택한 FBX 파일을 Import_FBX 폴더에 복사하여 저장")]
         [FormerlySerializedAs("saveToImportFolder")] [SerializeField] private bool _shouldSaveToImportFolder = false;
 
-        [Tooltip("진단 세션에서 FBX 임포트 후 VMD 녹화와 저장을 실행합니다. 일반 에디터 임포트는 이 값과 무관하게 첫 프레임에서 대기합니다.")]
-        [FormerlySerializedAs("recordVmdAfterImport")] [SerializeField] private bool _shouldRecordVmdAfterImport;
-
         [Header("Ghost Retargeting 설정")]
         [Tooltip("애니메이션을 적용할 대상 캐릭터 (Humanoid Avatar 필요)")]
         [FormerlySerializedAs("targetCharacter")]
@@ -84,7 +76,6 @@ namespace Fbx2Vmd.FBXImporter
                     ReleaseImportedMotionForTargetChange();
                 }
                 _targetCharacter = value;
-                DisableIndependentRecorderAutoStart();
                 if (shouldReleaseMotion)
                 {
                     // 상태 알림은 새 대상 기준으로 나가도록 대상 교체 뒤에 보냄.

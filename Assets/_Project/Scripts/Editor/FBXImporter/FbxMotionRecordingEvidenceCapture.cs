@@ -36,7 +36,6 @@ namespace Fbx2Vmd.FBXImporter
         // 0 이하: 레코더 자동 정지(구간 끝)까지 대기. 양수: 실시간 경과 후 수동 정지.
         private readonly float _stopAfterSeconds;
         private readonly bool _tryImportDuringRecording;
-        private readonly bool _originalAutoRecord;
         // 증거 수집이 강제한 직렬화 녹화 옵션의 원본 — 같은 Play 세션의 후속
         // 녹화 경로가 구간·출력 폴더를 상속받지 않게 종료 시 복원함.
         private readonly bool _originalSkipLeadingStill;
@@ -76,7 +75,6 @@ namespace Fbx2Vmd.FBXImporter
             _rangeEndFrame = request.recording_end_frame;
             _stopAfterSeconds = request.recording_stop_after_seconds;
             _tryImportDuringRecording = request.recording_try_import_during;
-            _originalAutoRecord = pipeline.ShouldRecordVmdAfterImport;
             _originalSkipLeadingStill = pipeline.motionVideoSkipLeadingStill;
             _originalRangeEnabled = pipeline.motionVideoRangeEnabled;
             _originalRangeStartFrame = pipeline.motionVideoRangeStartFrame;
@@ -137,8 +135,6 @@ namespace Fbx2Vmd.FBXImporter
                 capture = new FbxMotionRecordingEvidenceCapture(
                     pipeline, directory, requestGuid.ToString("D"), request);
                 capture._events.Add($"input={request.fbx_file}");
-                // VMD 자동 변환이 붙으면 임포트가 수 분 걸리므로 꺼둠 — Play 종료 시 원복됨.
-                pipeline.ShouldRecordVmdAfterImport = false;
                 if (!pipeline.TryStartFbxImportFromSharedSettings(input))
                 {
                     message = "제품 FBX 가져오기 요청이 거부되었습니다.";
@@ -149,11 +145,6 @@ namespace Fbx2Vmd.FBXImporter
             }
             catch (Exception error)
             {
-                // 임포트 시작이 throw하면 Finish/Dispose가 안 불리므로 여기서 원복함.
-                if (capture != null)
-                {
-                    pipeline.ShouldRecordVmdAfterImport = capture._originalAutoRecord;
-                }
                 capture = null;
                 message = $"영상 녹화 증거 시작 실패: {error.Message}";
                 return false;
@@ -374,11 +365,10 @@ namespace Fbx2Vmd.FBXImporter
             }
         }
 
-        // 강제한 녹화 옵션·자동 변환 플래그를 원본으로 되돌려 같은 Play 세션의
+        // 강제한 녹화 옵션을 원본으로 되돌려 같은 Play 세션의
         // 후속 녹화가 증거 수집 설정을 상속받지 않게 함.
         private void RestorePipelineOptions()
         {
-            _pipeline.ShouldRecordVmdAfterImport = _originalAutoRecord;
             _pipeline.SetMotionVideoRecordingOptionsForEvidence(
                 _originalSkipLeadingStill, _originalRangeEnabled,
                 _originalRangeStartFrame, _originalRangeEndFrame,

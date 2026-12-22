@@ -784,7 +784,7 @@
                   <div class="lb-param lb-param-toggle">
                     <div class="lb-param-label">
                       <span class="lb-param-name">오른손 엄지 회전 미러링</span>
-                      <p class="lb-hint">MMD·VMD 리깅 구조의 오른손 로컬 Z-Roll 역방향 자동 일치</p>
+                      <p class="lb-hint">MMD 리깅 구조의 오른손 로컬 Z-Roll 역방향 자동 일치</p>
                     </div>
                     <div class="lb-param-ctl">
                       <div class="lb-seg" data-default="on" role="group" aria-label="오른손 엄지 미러링">
@@ -1158,7 +1158,7 @@
                     <div class="lb-param-label">
                       <span class="lb-param-name lb-sub">애니메이션 포즈 반영률</span>
                       <button class="lb-row-reset" type="button" aria-label="포즈 반영률 초기화" title="기본값으로 초기화">↺</button>
-                      <p class="lb-hint">0 = 100% 순수 물리 반응, VMD 클립 격렬 댄스 시 0.5 권장</p>
+                      <p class="lb-hint">0 = 100% 순수 물리 반응, 격렬한 댄스 시 0.5 권장</p>
                     </div>
                     <div class="lb-param-ctl">
                       <input type="range" class="lb-slider" min="0" max="1" step="0.05" value="0" data-default="0" data-decimals="2" aria-label="애니메이션 포즈 반영률" />
@@ -2575,40 +2575,6 @@
                 </div>
               </article>
 
-              <article class="lb-card" id="camVmd">
-                <header class="lb-card-head">
-                  <div class="lb-card-title">
-                    <span class="lb-status" aria-hidden="true"></span>
-                    <h3>카메라 모션보내기 <span class="lb-dim">VMD</span></h3>
-                    <span class="lb-tag">MMD 30.0 FPS Sync</span>
-                    <button class="lb-reset" type="button" data-lb-reset aria-label="카메라보내기 초기화" title="이 섹션 초기화">↺</button>
-                  </div>
-                  <div class="lb-card-controls">
-                    <button class="lb-chev-btn" type="button" data-lb-collapse aria-label="섹션 접기"><span class="lb-chev-up" aria-hidden="true"></span></button>
-                  </div>
-                </header>
-                <div class="lb-card-body">
-                  <div class="lb-param">
-                    <div class="lb-param-label">
-                      <span class="lb-param-name lb-sub">파일명</span>
-                      <p class="lb-hint">카메라 모션 VMD 출력 파일</p>
-                    </div>
-                    <div class="lb-param-ctl">
-                      <input class="lb-input" type="text" value="Camera_Take_01.vmd" data-default="Camera_Take_01.vmd" aria-label="카메라 모션 파일명" />
-                    </div>
-                  </div>
-                  <div class="lb-param">
-                    <div class="lb-param-label">
-                      <span class="lb-param-name lb-sub">베이킹</span>
-                      <p class="lb-hint">현재 카메라 궤적을 MMD 카메라 키로 베이킹</p>
-                    </div>
-                    <div class="lb-param-ctl">
-                      <button id="camStartBake" class="lb-btn lb-btn-solid" type="button">모션 베이킹 시작</button>
-                    </div>
-                  </div>
-                </div>
-              </article>
-
               <div class="lb-dev-group" data-dev-only hidden>
                 <div class="lb-dev-title">개발자 모드</div>
 
@@ -2778,7 +2744,6 @@
                     <li><a class="lb-toc-sublink" href="#camProjection">• 투영 및 구도</a></li>
                     <li><a class="lb-toc-sublink" href="#camBackground">• 배경색 및 투명</a></li>
                     <li><a class="lb-toc-sublink" href="#camResolution">• 캡처 해상도</a></li>
-                    <li><a class="lb-toc-sublink" href="#camVmd">• 카메라 VMD보내기</a></li>
                   </ul>
                 </li>
                 <li class="lb-toc-group" data-dev-only hidden>

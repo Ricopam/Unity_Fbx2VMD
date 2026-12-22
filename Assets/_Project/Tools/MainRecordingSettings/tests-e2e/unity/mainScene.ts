@@ -13,7 +13,7 @@ export async function prepareMainScene(unity: UnityFixture): Promise<void> {
   if (env.scene_path !== MAIN_SCENE) problems.push(`씬 불일치: ${env.scene_path}`);
   if (env.scene_dirty === true) problems.push("씬이 dirty");
   if (env.avatar_valid !== true) problems.push("Humanoid Avatar 없음");
-  if (env.is_recording === true || env.recorder_recording === true) problems.push("녹화 중");
+  if (env.is_recording === true) problems.push("녹화 중");
   if (env.capture_framerate !== 0) problems.push("captureFramerate 잔류");
   if (env.has_prepared_motion === true) problems.push("준비된 모션 잔류");
   if (problems.length > 0) {

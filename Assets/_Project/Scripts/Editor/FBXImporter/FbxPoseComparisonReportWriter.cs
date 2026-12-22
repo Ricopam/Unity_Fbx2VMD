@@ -191,20 +191,14 @@ namespace Fbx2Vmd.FBXImporter
                     string projectRoot)
                 {
                     string runtimeRowsCsvPath = Path.Combine(reportDirectory, "runtime_importer_rows.csv");
-                    string runtimeVmdSamplesCsvPath = Path.Combine(reportDirectory, "runtime_importer_vmd_samples.csv");
                     string rawAssimpRowsCsvPath = Path.Combine(reportDirectory, "raw_assimp_vs_runtime_importer_rows.csv");
-                    string rawAssimpVmdSamplesCsvPath = Path.Combine(reportDirectory, "raw_assimp_vmd_samples.csv");
                     WriteRowsCsv(runtimeRowsCsvPath, comparison.Rows);
-                    File.WriteAllText(runtimeVmdSamplesCsvPath, BuildRuntimeImporterVmdSampleCsv(comparison.VmdSampleRows), Encoding.UTF8);
                     WriteRowsCsv(rawAssimpRowsCsvPath, comparison.RawAssimpRows);
-                    File.WriteAllText(rawAssimpVmdSamplesCsvPath, BuildRuntimeImporterVmdSampleCsv(comparison.RawAssimpVmdSampleRows), Encoding.UTF8);
 
                     builder.AppendLine("  \"runtime_importer_comparison\": {");
                     WriteJsonProperty(builder, 2, "asset_path", comparison.AssetPath, comma: true);
                     WriteJsonProperty(builder, 2, "runtime_clip_name", comparison.RuntimeClipName, comma: true);
                     WriteJsonProperty(builder, 2, "rows_csv_path", MakeProjectRelativePath(projectRoot, runtimeRowsCsvPath), comma: true);
-                    WriteJsonProperty(builder, 2, "vmd_samples_csv_path", MakeProjectRelativePath(projectRoot, runtimeVmdSamplesCsvPath), comma: true);
-                    WriteJsonProperty(builder, 2, "vmd_sample_count", comparison.VmdSampleRows.Count, comma: true);
                     builder.AppendLine("    \"summary\": {");
                     WriteSummaryJson(builder, comparison.Summary, 3);
                     builder.AppendLine("    },");
@@ -225,8 +219,6 @@ namespace Fbx2Vmd.FBXImporter
                     builder.AppendLine("    \"raw_assimp_channel_comparison\": {");
                     WriteJsonProperty(builder, 3, "animation_name", comparison.RawAssimpAnimationName, comma: true);
                     WriteJsonProperty(builder, 3, "rows_csv_path", MakeProjectRelativePath(projectRoot, rawAssimpRowsCsvPath), comma: true);
-                    WriteJsonProperty(builder, 3, "vmd_samples_csv_path", MakeProjectRelativePath(projectRoot, rawAssimpVmdSamplesCsvPath), comma: true);
-                    WriteJsonProperty(builder, 3, "vmd_sample_count", comparison.RawAssimpVmdSampleRows.Count, comma: true);
                     builder.AppendLine("      \"summary\": {");
                     WriteSummaryJson(builder, comparison.RawAssimpSummary, 4);
                     builder.AppendLine("      },");
@@ -275,9 +267,7 @@ namespace Fbx2Vmd.FBXImporter
                     {
                         Runner.RawAssimpImportVariantComparison variant = variants[i];
                         string rowsPath = Path.Combine(variantDirectory, variant.VariantName + "_rows.csv");
-                        string vmdSamplesPath = Path.Combine(variantDirectory, variant.VariantName + "_vmd_samples.csv");
                         WriteRowsCsv(rowsPath, variant.Rows);
-                        File.WriteAllText(vmdSamplesPath, BuildRuntimeImporterVmdSampleCsv(variant.VmdSampleRows), Encoding.UTF8);
 
                         builder.AppendLine("        {");
                         WriteJsonProperty(builder, 5, "variant_name", variant.VariantName, comma: true);
@@ -285,8 +275,6 @@ namespace Fbx2Vmd.FBXImporter
                         WriteJsonProperty(builder, 5, "post_process_label", variant.PostProcessLabel, comma: true);
                         WriteJsonProperty(builder, 5, "animation_name", variant.AnimationName, comma: true);
                         WriteJsonProperty(builder, 5, "rows_csv_path", MakeProjectRelativePath(projectRoot, rowsPath), comma: true);
-                        WriteJsonProperty(builder, 5, "vmd_samples_csv_path", MakeProjectRelativePath(projectRoot, vmdSamplesPath), comma: true);
-                        WriteJsonProperty(builder, 5, "vmd_sample_count", variant.VmdSampleRows.Count, comma: true);
                         builder.AppendLine("          \"comparison_to_default\": {");
                         WriteSummaryJson(builder, variant.ComparisonToDefault, 6);
                         builder.AppendLine("          }");
@@ -295,53 +283,6 @@ namespace Fbx2Vmd.FBXImporter
                     }
 
                     builder.AppendLine("      ]");
-                }
-
-                internal static string BuildRuntimeImporterVmdSampleCsv(IEnumerable<Runner.RuntimeImporterVmdSampleRow> rows)
-                {
-                    var builder = new StringBuilder();
-                    builder.AppendLine("frameNumber,boneName,boneIndex,sourceMode,exportSourceMode,ghostVsSourceLocalDeltaDegrees,parentRestBasisCorrectedVsSourceLocalDeltaDegrees,exportVsSourceLocalDeltaDegrees,sourceLocalDeltaX,sourceLocalDeltaY,sourceLocalDeltaZ,sourceLocalDeltaW,exportLocalX,exportLocalY,exportLocalZ,exportLocalW,exportVmdX,exportVmdY,exportVmdZ,exportVmdW,humanBone,timeSeconds");
-                    foreach (Runner.RuntimeImporterVmdSampleRow row in rows)
-                    {
-                        builder.Append(row.Frame.ToString(CultureInfo.InvariantCulture));
-                        builder.Append(',');
-                        builder.Append(EscapeCsv(row.VmdBoneName));
-                        builder.Append(',');
-                        builder.Append(row.BoneIndex.ToString(CultureInfo.InvariantCulture));
-                        builder.Append(',');
-                        builder.Append(EscapeCsv(string.IsNullOrWhiteSpace(row.SourceMode) ? "runtime_importer_local" : row.SourceMode));
-                        builder.Append(',');
-                        builder.Append(EscapeCsv(string.IsNullOrWhiteSpace(row.ExportSourceMode) ? "flip_xz_runtime_importer_local" : row.ExportSourceMode));
-                        builder.Append(",,,,");
-                        AppendQuaternion(builder, row.LocalRotation);
-                        builder.Append(',');
-                        AppendQuaternion(builder, row.LocalRotation);
-                        builder.Append(',');
-                        AppendQuaternion(builder, row.ExportVmdRotation);
-                        builder.Append(',');
-                        builder.Append(EscapeCsv(row.HumanBone));
-                        builder.Append(',');
-                        builder.Append(F(row.TimeSeconds));
-                        builder.AppendLine();
-                    }
-
-                    return builder.ToString();
-                }
-
-                private static void AppendQuaternion(StringBuilder builder, Quaternion value)
-                {
-                    builder.Append(F(value.x));
-                    builder.Append(',');
-                    builder.Append(F(value.y));
-                    builder.Append(',');
-                    builder.Append(F(value.z));
-                    builder.Append(',');
-                    builder.Append(F(value.w));
-                }
-
-                internal static Quaternion ConvertUnityRotationToVmdRotation(Quaternion unityRotation)
-                {
-                    return new Quaternion(-unityRotation.x, unityRotation.y, -unityRotation.z, unityRotation.w);
                 }
 
                 private static void WriteImportVariantJson(StringBuilder builder, Runner.ImportVariantComparison comparison, bool last)

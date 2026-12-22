@@ -272,7 +272,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 352780157}
-  - component: {fileID: 352780158}
   m_Layer: 0
   m_Name: Center
   m_TagString: Untagged
@@ -295,18 +294,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &352780158
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 352780156}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5a2642d2ccec776419eb847727885c96, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1001 &421532800
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -326,18 +313,6 @@ PrefabInstance:
     - target: {fileID: 6818878734488371576, guid: 27f02e37811a5ed42a4ae6ecb210145b, type: 3}
       propertyPath: m_Name
       value: YYB Hatsune Miku
-      objectReference: {fileID: 0}
-    - target: {fileID: 8151235911576539714, guid: 27f02e37811a5ed42a4ae6ecb210145b, type: 3}
-      propertyPath: _progressText
-      value: 
-      objectReference: {fileID: 729755636}
-    - target: {fileID: 8151235911576539714, guid: 27f02e37811a5ed42a4ae6ecb210145b, type: 3}
-      propertyPath: _progressSlider
-      value: 
-      objectReference: {fileID: 1850806469}
-    - target: {fileID: 8151235911576539714, guid: 27f02e37811a5ed42a4ae6ecb210145b, type: 3}
-      propertyPath: AutoStartRecording
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8224678450106526242, guid: 27f02e37811a5ed42a4ae6ecb210145b, type: 3}
       propertyPath: m_LocalPosition.x
@@ -528,7 +503,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   saveToImportFolder: 0
-  recordVmdAfterImport: 0
   targetCharacter: {fileID: 643269947}
   useLegacyPoseSpaceFacingCorrection: 0
   preserveFbxRootRotation: 0
@@ -651,20 +625,6 @@ MonoBehaviour:
   ThumbIndexSpreadGuardWeight: 1
   ThumbMaxSegmentBendAngle: 10
   ThumbSegmentStraightenWeight: 0.9
-  startDelay: 1
-  vmdRecordingPlaybackSpeed: 1
-  useKnownMmdReferenceTiming: 0
-  RetargetPrewarmFrameCount: 6
-  additionalVmdCopyFolder: 
-  enableRecordingDiagnostics: 0
-  useDeterministicCaptureFramerateForDiagnostics: 0
-  enableDiagnosticFingerCloseups: 1
-  recordingCaptureQuality: 0
-  customRecordingCaptureWidth: 3840
-  customRecordingCaptureHeight: 2160
-  failEditorSmokeOnThumbRisk: 1
-  editorSmokeMaxGenericThumbAnatomyRisk: 0.4
-  editorSmokeMaxYybDeformationRisk: 0.35
   faceTargetToCameraOnIdle: 1
   detachTargetAnimatorControllerOnIdle: 1
   lockTargetPoseUntilImport: 1
@@ -980,8 +940,6 @@ GameObject:
   - component: {fileID: 963194228}
   - component: {fileID: 963194227}
   - component: {fileID: 963194226}
-  - component: {fileID: 963194229}
-  - component: {fileID: 963194230}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1063,39 +1021,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
---- !u!114 &963194229
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 963194225}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fccde3db44d69db47a1456aeadb8e7a4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  RecordMainCamera: 0
-  UseAbsoluteCoordinateSystem: 1
-  IgnoreInitialPosition: 0
-  IgnoreInitialRotation: 0
-  Offset: {x: 0, y: 0, z: 0}
-  KeyReductionLevel: 3
---- !u!114 &963194230
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 963194225}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d070a772a8326304db08dfda42792a55, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  CameraVMDName: testCameraVMD.vmd
-  StartRecordingTime: 0.5
-  StopRecordingTime: 30
 --- !u!850595691 &989140628
 LightingSettings:
   m_ObjectHideFlags: 0
@@ -1619,6 +1544,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1850806468}
   - component: {fileID: 1850806469}
+  - component: {fileID: 1850806470}
   m_Layer: 5
   m_Name: ProgressBar
   m_TagString: Untagged
@@ -1698,6 +1624,21 @@ MonoBehaviour:
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1850806470
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1850806467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7a4f1d2e85b4c0f9a3661be07d2f458, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _pipeline: {fileID: 721950035}
+  _progressSlider: {fileID: 1850806469}
+  _statusLabel: {fileID: 729755636}
 --- !u!1 &2002197810
 GameObject:
   m_ObjectHideFlags: 0
@@ -1820,18 +1761,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 240061972463066284, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6726102989094768490, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: _progressText
-      value: 
-      objectReference: {fileID: 729755636}
-    - target: {fileID: 6726102989094768490, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: _progressSlider
-      value: 
-      objectReference: {fileID: 1850806469}
-    - target: {fileID: 6726102989094768490, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: AutoStartRecording
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

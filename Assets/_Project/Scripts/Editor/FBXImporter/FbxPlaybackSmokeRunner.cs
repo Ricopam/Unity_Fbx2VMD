@@ -21,9 +21,6 @@ namespace Fbx2Vmd.FBXImporter
         private const string MainRecordingScenePath = "Assets/_Project/Scene/Main_Recoding.unity";
         private const string E2eModelName = "YYB Hatsune Miku";
         private const string ImportFbxRelativeDirectory = "Resources/Import_FBX";
-        private const string RunAllImportFbxHeadCommand = "run_all_import_fbx_31s";
-        private const string RunAllImportFbxMiddleCommand = "run_all_import_fbx_middle_31s";
-        private const string RunAllImportFbxTailCommand = "run_all_import_fbx_tail_31s";
         private const string CapturePreselectionStateCommand = "capture_preselection_state";
         private const string CapturePlaybackSeekEvidenceCommand = "capture_playback_seek_evidence";
         private const string CaptureProductUiFlowCommand = "capture_product_ui_flow";
@@ -39,88 +36,10 @@ namespace Fbx2Vmd.FBXImporter
         private const string OpenE2eSceneCommand = "open_e2e_scene";
         private const string ExitE2ePlayCommand = "exit_e2e_play";
         private const string VerifyThumbGuardCommand = "verify_thumb_guard";
-        private const string CaptureSatisfactionThumbEvidenceCommand = "capture_satisfaction_thumb_evidence_14s";
-        private const string CaptureSatisfactionFullRegressionEvidenceCommand = "capture_satisfaction_full_regression_evidence_208s_4k";
         private const string CaptureSatisfactionVrmCommand = "capture_satisfaction_vrm";
-        private const string CaptureSatisfactionHead31Command = "capture_satisfaction_head_31s";
-        private const string CaptureSatisfactionMiddle31Command = "capture_satisfaction_middle_31s";
-        private const string CaptureSatisfactionTail31Command = "capture_satisfaction_tail_31s";
-        private const string CaptureAntennaTailHelperEvidenceCommand = "capture_antenna_tail_helper_evidence";
-        private const string CaptureAntennaTailHelperEvidenceCleanCommand = "capture_antenna_tail_helper_evidence_clean";
-        private const string CaptureAntennaTailHelperEvidenceResumeAfterCleanCommand = "capture_antenna_tail_helper_evidence_resume_after_clean";
         private const string SatisfactionFbxFileName = "satisfaction_2.fbx";
-        private const float SmokeDurationSeconds = 31f;
-        private const float SmokeFrameRate = 30f;
-        private const float SmokeStartDelaySeconds = 0.2f;
-        private const float SatisfactionFullRegressionEvidenceDurationSeconds = 207.7833f;
-        private const float FullRegressionEvidenceRecordingStartTimeOverrideSeconds = 0f;
-        private const int FullRegressionEvidenceCaptureWidth = 3840;
-        private const int FullRegressionEvidenceCaptureHeight = 2160;
-        private const float SatisfactionSmokeMidPeakTimeSeconds = 16.9f;
-        private const float SatisfactionSmokeLatePeakTimeSeconds = 27.2f;
-        private const float SatisfactionMiddleHelperEvidenceTimeSeconds = 102.125f;
-        private const float SatisfactionTailHelperEvidenceTimeSeconds = 181.25f;
-        private const float NeoMiddleHelperEvidenceTimeSeconds = 98.575f;
-        private const float NeoTailHelperEvidenceTimeSeconds = 183.85f;
-        private const float AntennaTailHelperEvidenceTimeSeconds = 188.567f;
-        private static readonly float[] SatisfactionSmokeSampleTimes =
-        {
-            ThumbEvidenceEarlyTimeSeconds,
-            ThumbEvidenceEarlyPeakTimeSeconds,
-            ThumbEvidencePeakTimeSeconds,
-            ThumbEvidenceTimeSeconds,
-            SatisfactionSmokeMidPeakTimeSeconds,
-            SatisfactionSmokeLatePeakTimeSeconds
-        };
-        private const float ThumbEvidenceEarlyTimeSeconds = 0.6f;
-        private const float ThumbEvidenceEarlyPeakTimeSeconds = 1f;
-        private const float ThumbEvidencePeakTimeSeconds = 12.6f;
-        private const float ThumbEvidenceTimeSeconds = 13.1f;
-        private const float ThumbEvidenceDurationSeconds = 14f;
-        private static readonly float[] ThumbEvidenceSampleTimes =
-        {
-            ThumbEvidenceEarlyTimeSeconds,
-            ThumbEvidenceEarlyPeakTimeSeconds,
-            ThumbEvidencePeakTimeSeconds,
-            ThumbEvidenceTimeSeconds
-        };
-        private static readonly float[] SatisfactionFullRegressionEvidenceSampleTimes =
-        {
-            ThumbEvidenceEarlyTimeSeconds,
-            ThumbEvidenceEarlyPeakTimeSeconds,
-            ThumbEvidencePeakTimeSeconds,
-            ThumbEvidenceTimeSeconds,
-            SatisfactionMiddleHelperEvidenceTimeSeconds,
-            SatisfactionTailHelperEvidenceTimeSeconds
-        };
-        private static readonly float[] SatisfactionMiddleHelperEvidenceSampleTimes =
-        {
-            SatisfactionMiddleHelperEvidenceTimeSeconds
-        };
-        private static readonly float[] SatisfactionTailHelperEvidenceSampleTimes =
-        {
-            SatisfactionTailHelperEvidenceTimeSeconds
-        };
-        private static readonly float[] NeoMiddleHelperEvidenceSampleTimes =
-        {
-            NeoMiddleHelperEvidenceTimeSeconds
-        };
-        private static readonly float[] NeoTailHelperEvidenceSampleTimes =
-        {
-            NeoTailHelperEvidenceTimeSeconds
-        };
 
-        private static readonly Queue<string> PendingSmokeFiles = new Queue<string>();
-        private static readonly List<string> BatchSuccesses = new List<string>();
-        private static readonly List<string> BatchFailures = new List<string>();
         private static readonly FbxPlaybackSmokeAutomationStore AutomationStore;
-        private static FBXVmdPipeline _batchFBXVmdPipeline;
-        private static FBXVmdPipeline _singleFBXVmdPipeline;
-        private static string _activeSingleFbxFileName;
-        private static string _singleSmokeMode;
-        private static string _activeBatchFbxFileName;
-        private static int _batchTotalCount;
-        private static FBXVmdPipeline.EditorDiagnosticSmokeSegment _batchSegment = FBXVmdPipeline.EditorDiagnosticSmokeSegment.Head;
         private static string _activeAutomationRequestId;
         private static string _activeAutomationCommand;
         private static string _activeAutomationRequestedCommand;
@@ -211,180 +130,6 @@ namespace Fbx2Vmd.FBXImporter
             EditorSceneManager.OpenScene(MainRecordingScenePath, OpenSceneMode.Single);
         }
 
-        [MenuItem(MenuRoot + "Run All Import_FBX 31s", false, 2090)]
-        private static void RunAllImportFbxSmoke()
-        {
-            if (!TryGetFBXVmdPipeline(null, out FBXVmdPipeline fileManager))
-            {
-                return;
-            }
-
-            string[] fbxFileNames = GetImportFbxFileNames();
-            if (fbxFileNames.Length == 0)
-            {
-                EditorUtility.DisplayDialog("FBX Smoke", "Import_FBX 폴더에 FBX 파일이 없습니다.", "확인");
-                return;
-            }
-
-            StartSmokeBatch(fileManager, fbxFileNames, FBXVmdPipeline.EditorDiagnosticSmokeSegment.Head);
-        }
-
-        [MenuItem(MenuRoot + "Run All Import_FBX Middle 31s", false, 2091)]
-        private static void RunAllImportFbxMiddleSmoke()
-        {
-            if (!TryGetFBXVmdPipeline(null, out FBXVmdPipeline fileManager))
-            {
-                return;
-            }
-
-            string[] fbxFileNames = GetImportFbxFileNames();
-            if (fbxFileNames.Length == 0)
-            {
-                EditorUtility.DisplayDialog("FBX Smoke", "Import_FBX 폴더에 FBX 파일이 없습니다.", "확인");
-                return;
-            }
-
-            StartSmokeBatch(fileManager, fbxFileNames, FBXVmdPipeline.EditorDiagnosticSmokeSegment.Middle);
-        }
-
-        [MenuItem(MenuRoot + "Run All Import_FBX Tail 31s", false, 2092)]
-        private static void RunAllImportFbxTailSmoke()
-        {
-            if (!TryGetFBXVmdPipeline(null, out FBXVmdPipeline fileManager))
-            {
-                return;
-            }
-
-            string[] fbxFileNames = GetImportFbxFileNames();
-            if (fbxFileNames.Length == 0)
-            {
-                EditorUtility.DisplayDialog("FBX Smoke", "Import_FBX 폴더에 FBX 파일이 없습니다.", "확인");
-                return;
-            }
-
-            StartSmokeBatch(fileManager, fbxFileNames, FBXVmdPipeline.EditorDiagnosticSmokeSegment.Tail);
-        }
-
-        [MenuItem(MenuRoot + "Run satisfaction_2 31s", false, 2100)]
-        private static void RunSatisfactionSmoke()
-        {
-            RunSingleSmoke(
-                SatisfactionFbxFileName,
-                SmokeDurationSeconds,
-                enableFingerCloseups: false,
-                sampleTimesOverride: SatisfactionSmokeSampleTimes);
-        }
-
-        [MenuItem(MenuRoot + "Run Antenna39 31s", false, 2101)]
-        private static void RunAntennaSmoke()
-        {
-            RunSingleSmoke("Antenna39 try_006 g.fbx");
-        }
-
-        [MenuItem(MenuRoot + "Run Snake 31s", false, 2102)]
-        private static void RunSnakeSmoke()
-        {
-            RunSingleSmoke("Snake Hip Hop Dance.fbx");
-        }
-
-        [MenuItem(MenuRoot + "Run mikumikuni_retake_000 31s", false, 2103)]
-        private static void RunMikumikuniSmoke()
-        {
-            RunSingleSmoke("mikumikuni_retake_000.fbx");
-        }
-
-        [MenuItem(MenuRoot + "Run neo_1_001 31s", false, 2104)]
-        private static void RunNeoSmoke()
-        {
-            RunSingleSmoke("neo_1_001.fbx");
-        }
-
-        [MenuItem(MenuRoot + "Capture satisfaction_2 Thumb Evidence 0.6s+1.0s+12.6s+13.1s", false, 2105)]
-        private static void CaptureSatisfactionThumbEvidence()
-        {
-            RunSingleSmoke(
-                SatisfactionFbxFileName,
-                ThumbEvidenceDurationSeconds,
-                enableFingerCloseups: true,
-                sampleTimesOverride: ThumbEvidenceSampleTimes,
-                mode: "thumb-evidence");
-        }
-
-        [MenuItem(MenuRoot + "Capture satisfaction_2 Full Regression Evidence 208s 4K", false, 2106)]
-        private static void CaptureSatisfactionFullRegressionEvidence()
-        {
-            RunSingleSmoke(
-                SatisfactionFbxFileName,
-                SatisfactionFullRegressionEvidenceDurationSeconds,
-                enableFingerCloseups: true,
-                sampleTimesOverride: SatisfactionFullRegressionEvidenceSampleTimes,
-                mode: "full-regression-evidence",
-                segment: FBXVmdPipeline.EditorDiagnosticSmokeSegment.Head,
-                captureWidthOverride: FullRegressionEvidenceCaptureWidth,
-                captureHeightOverride: FullRegressionEvidenceCaptureHeight,
-                recordingStartTimeOverrideSeconds: FullRegressionEvidenceRecordingStartTimeOverrideSeconds);
-        }
-
-        [MenuItem(MenuRoot + "Capture satisfaction_2 Middle Helper Evidence 102.125s", false, 2107)]
-        private static void CaptureSatisfactionMiddleHelperEvidence()
-        {
-            RunSingleSmoke(
-                SatisfactionFbxFileName,
-                SmokeDurationSeconds,
-                enableFingerCloseups: true,
-                sampleTimesOverride: SatisfactionMiddleHelperEvidenceSampleTimes,
-                mode: "helper-evidence-middle",
-                segment: FBXVmdPipeline.EditorDiagnosticSmokeSegment.Middle);
-        }
-
-        [MenuItem(MenuRoot + "Capture satisfaction_2 Tail Helper Evidence 181.25s", false, 2108)]
-        private static void CaptureSatisfactionTailHelperEvidence()
-        {
-            RunSingleSmoke(
-                SatisfactionFbxFileName,
-                SmokeDurationSeconds,
-                enableFingerCloseups: true,
-                sampleTimesOverride: SatisfactionTailHelperEvidenceSampleTimes,
-                mode: "helper-evidence-tail",
-                segment: FBXVmdPipeline.EditorDiagnosticSmokeSegment.Tail);
-        }
-
-        [MenuItem(MenuRoot + "Capture neo_1_001 Middle Helper Evidence 98.575s", false, 2109)]
-        private static void CaptureNeoMiddleHelperEvidence()
-        {
-            RunSingleSmoke(
-                "neo_1_001.fbx",
-                SmokeDurationSeconds,
-                enableFingerCloseups: true,
-                sampleTimesOverride: NeoMiddleHelperEvidenceSampleTimes,
-                mode: "helper-evidence-middle",
-                segment: FBXVmdPipeline.EditorDiagnosticSmokeSegment.Middle);
-        }
-
-        [MenuItem(MenuRoot + "Capture neo_1_001 Tail Helper Evidence 183.85s", false, 2110)]
-        private static void CaptureNeoTailHelperEvidence()
-        {
-            RunSingleSmoke(
-                "neo_1_001.fbx",
-                SmokeDurationSeconds,
-                enableFingerCloseups: true,
-                sampleTimesOverride: NeoTailHelperEvidenceSampleTimes,
-                mode: "helper-evidence-tail",
-                segment: FBXVmdPipeline.EditorDiagnosticSmokeSegment.Tail);
-        }
-
-        [MenuItem(MenuRoot + "Capture Antenna39 Tail Helper Evidence 188.567s", false, 2111)]
-        private static void CaptureAntennaTailHelperEvidence()
-        {
-            RunSingleSmoke(
-                "Antenna39 try_006 g.fbx",
-                SmokeDurationSeconds,
-                enableFingerCloseups: true,
-                sampleTimesOverride: new[] { AntennaTailHelperEvidenceTimeSeconds },
-                mode: "helper-evidence-tail",
-                segment: FBXVmdPipeline.EditorDiagnosticSmokeSegment.Tail);
-        }
-
         [MenuItem(MenuRoot + "Dump Active FBXVmdPipeline Probe", false, 2112)]
         private static void DumpActiveFBXVmdPipelineProbe()
         {
@@ -397,25 +142,9 @@ namespace Fbx2Vmd.FBXImporter
             string fileManagerState = runtimeFBXVmdPipeline != null
                 ? $"found={GetHierarchyPath(runtimeFBXVmdPipeline.transform)}"
                 : "found=<none>";
-            Debug.Log($"[FbxPlaybackSmokeRunner] FBXVmdPipeline probe: {BuildMainSceneRuntimeSummary()}, runtimeLookup={fileManagerState}, thumbReference[{BuildRetargeterThumbReferenceSummary(runtimeFBXVmdPipeline)}]");
+            Debug.Log($"[FbxPlaybackSmokeRunner] FBXVmdPipeline probe: {BuildMainSceneRuntimeSummary()}, runtimeLookup={fileManagerState}");
         }
 
-        [MenuItem(MenuRoot + "Run All Import_FBX 31s", true)]
-        [MenuItem(MenuRoot + "Run All Import_FBX Middle 31s", true)]
-        [MenuItem(MenuRoot + "Run All Import_FBX Tail 31s", true)]
-        [MenuItem(MenuRoot + "Run satisfaction_2 31s", true)]
-        [MenuItem(MenuRoot + "Run Antenna39 31s", true)]
-        [MenuItem(MenuRoot + "Run Snake 31s", true)]
-        [MenuItem(MenuRoot + "Run mikumikuni_retake_000 31s", true)]
-        [MenuItem(MenuRoot + "Run neo_1_001 31s", true)]
-        [MenuItem(MenuRoot + "Run satisfaction_2 Quick VMD Smoke 2s", true)]
-        [MenuItem(MenuRoot + "Capture satisfaction_2 Thumb Evidence 0.6s+1.0s+12.6s+13.1s", true)]
-        [MenuItem(MenuRoot + "Capture satisfaction_2 Full Regression Evidence 208s 4K", true)]
-        [MenuItem(MenuRoot + "Capture satisfaction_2 Middle Helper Evidence 102.125s", true)]
-        [MenuItem(MenuRoot + "Capture satisfaction_2 Tail Helper Evidence 181.25s", true)]
-        [MenuItem(MenuRoot + "Capture neo_1_001 Middle Helper Evidence 98.575s", true)]
-        [MenuItem(MenuRoot + "Capture neo_1_001 Tail Helper Evidence 183.85s", true)]
-        [MenuItem(MenuRoot + "Capture Antenna39 Tail Helper Evidence 188.567s", true)]
         [MenuItem(MenuRoot + "Dump Active FBXVmdPipeline Probe", true)]
         private static bool ValidateSmokeMenu()
         {
@@ -543,11 +272,6 @@ namespace Fbx2Vmd.FBXImporter
                 return;
             }
 
-            if (TryBootstrapCleanAutomationRequest(request))
-            {
-                return;
-            }
-
             if (!TryStartAutomationRequest(request, out string startMessage))
             {
                 TraceAutomation($"request start failed id={request.request_id} command={request.command} requested={request.requested_command} message={startMessage}");
@@ -603,9 +327,6 @@ namespace Fbx2Vmd.FBXImporter
             public string character_manager_active_id;
             public bool is_playing_motion;
             public bool is_recording;
-            public bool recorder_recording;
-            public string recorder_output_name;
-            public string recorder_last_saved_path;
             public int capture_framerate;
             public float time_scale;
             public float motion_time_seconds;
@@ -661,10 +382,6 @@ namespace Fbx2Vmd.FBXImporter
                     FBXVmdPipeline pipeline = FindRuntimeFBXVmdPipeline();
                     GameObject model = pipeline != null ? pipeline.targetCharacter : null;
                     Animator animator = model != null ? model.GetComponentInChildren<Animator>(true) : null;
-                    UnityHumanoidVMDRecorder recorder = model != null
-                        ? model.GetComponentInChildren<UnityHumanoidVMDRecorder>(true) : null;
-                    HumanoidSampleCode recordingControl = model != null
-                        ? model.GetComponentInChildren<HumanoidSampleCode>(true) : null;
                     E2eEnvironmentEvidence state = new E2eEnvironmentEvidence
                     {
                         play_mode = EditorApplication.isPlaying,
@@ -691,11 +408,6 @@ namespace Fbx2Vmd.FBXImporter
                             ? Fbx2Vmd.CharacterLibrary.CharacterLibraryCoordinator.Current.ActiveEntryId : string.Empty,
                         is_playing_motion = pipeline != null && pipeline.IsImportedMotionPlaying,
                         is_recording = pipeline != null && pipeline.IsImportedMotionRecording,
-                        recorder_recording = recorder != null && recorder.IsRecording,
-                        recorder_output_name = recordingControl != null
-                            ? recordingControl.HumanoidVMDName : string.Empty,
-                        recorder_last_saved_path = recordingControl != null
-                            ? recordingControl.LastSavedFilePath : string.Empty,
                         capture_framerate = Time.captureFramerate,
                         time_scale = Time.timeScale,
                         // E2E가 두 시점 샘플의 motion_time_seconds 차이로 실제 재생 속도를 계산함.
@@ -850,8 +562,11 @@ namespace Fbx2Vmd.FBXImporter
                     }
                     if (bytes == null || bytes.Length < 20)
                         throw new InvalidDataException("VRM 내보내기 결과가 비어 있습니다.");
-                    string outputPath = Path.Combine(Application.dataPath,
-                        "VMDRecorderSample", "satisfaction_2.vrm");
+                    string outputDirectory = Path.Combine(
+                        Directory.GetParent(Application.dataPath)?.FullName ?? Application.dataPath,
+                        "Docs", "Workflow", "Local", "evidence", "boogle", "vrm-export");
+                    Directory.CreateDirectory(outputDirectory);
+                    string outputPath = Path.Combine(outputDirectory, "satisfaction_2.vrm");
                     File.WriteAllBytes(outputPath, bytes);
                     WriteStatus(new FbxPlaybackSmokeAutomationStatus
                     {
@@ -999,7 +714,7 @@ namespace Fbx2Vmd.FBXImporter
                 throw new InvalidOperationException("저장된 Main_Recoding 단일 씬에서 시험을 준비해야 합니다.");
             FBXVmdPipeline pipeline = FindRuntimeFBXVmdPipeline();
             if (pipeline == null || pipeline.IsProcessing || pipeline.HasPreparedImportedMotion ||
-                pipeline.IsImportedMotionRecording || IsBatchRunning() || _singleFBXVmdPipeline != null)
+                pipeline.IsImportedMotionRecording)
                 throw new InvalidOperationException("모션·다른 검증이 진행 중이거나 파이프라인이 없습니다.");
             var manager = Fbx2Vmd.CharacterLibrary.CharacterLibraryCoordinator.Current;
             if (manager != null && (manager.IsLoading || !string.IsNullOrEmpty(manager.ActiveEntryId)))
@@ -1114,12 +829,6 @@ namespace Fbx2Vmd.FBXImporter
                 return false;
             }
 
-            if (IsBatchRunning() || _singleFBXVmdPipeline != null)
-            {
-                message = "smoke runner is already active";
-                return false;
-            }
-
             switch (request.command)
             {
                 case CapturePreselectionStateCommand:
@@ -1146,59 +855,6 @@ namespace Fbx2Vmd.FBXImporter
                         request, out _motionRecordingEvidence, out message);
                 case CaptureInvalidInputEvidenceCommand:
                     return TryStartInvalidInputEvidence(request.request_id, out message);
-                case CaptureSatisfactionThumbEvidenceCommand:
-                    return TryStartAutomationSingleSmoke(
-                        "satisfaction_2.fbx",
-                        ThumbEvidenceDurationSeconds,
-                        true,
-                        ThumbEvidenceSampleTimes,
-                        "thumb-evidence",
-                        FBXVmdPipeline.EditorDiagnosticSmokeSegment.Head,
-                        out message);
-                case CaptureSatisfactionFullRegressionEvidenceCommand:
-                    return TryStartAutomationSingleSmoke(
-                        "satisfaction_2.fbx",
-                        SatisfactionFullRegressionEvidenceDurationSeconds,
-                        true,
-                        SatisfactionFullRegressionEvidenceSampleTimes,
-                        "full-regression-evidence",
-                        FBXVmdPipeline.EditorDiagnosticSmokeSegment.Head,
-                        out message,
-                        FullRegressionEvidenceCaptureWidth,
-                        FullRegressionEvidenceCaptureHeight,
-                        FullRegressionEvidenceRecordingStartTimeOverrideSeconds);
-                case CaptureSatisfactionHead31Command:
-                case CaptureSatisfactionMiddle31Command:
-                case CaptureSatisfactionTail31Command:
-                    FBXVmdPipeline.EditorDiagnosticSmokeSegment segment =
-                        request.command == CaptureSatisfactionMiddle31Command
-                            ? FBXVmdPipeline.EditorDiagnosticSmokeSegment.Middle
-                            : request.command == CaptureSatisfactionTail31Command
-                                ? FBXVmdPipeline.EditorDiagnosticSmokeSegment.Tail
-                                : FBXVmdPipeline.EditorDiagnosticSmokeSegment.Head;
-                    return TryStartAutomationSingleSmoke(
-                        SatisfactionFbxFileName,
-                        SmokeDurationSeconds,
-                        false,
-                        null,
-                        "single",
-                        segment,
-                        out message);
-                case CaptureAntennaTailHelperEvidenceCommand:
-                    return TryStartAutomationSingleSmoke(
-                        "Antenna39 try_006 g.fbx",
-                        SmokeDurationSeconds,
-                        true,
-                        new[] { AntennaTailHelperEvidenceTimeSeconds },
-                        "helper-evidence-tail",
-                        FBXVmdPipeline.EditorDiagnosticSmokeSegment.Tail,
-                        out message);
-                case RunAllImportFbxHeadCommand:
-                    return TryStartAutomationBatch(FBXVmdPipeline.EditorDiagnosticSmokeSegment.Head, out message);
-                case RunAllImportFbxMiddleCommand:
-                    return TryStartAutomationBatch(FBXVmdPipeline.EditorDiagnosticSmokeSegment.Middle, out message);
-                case RunAllImportFbxTailCommand:
-                    return TryStartAutomationBatch(FBXVmdPipeline.EditorDiagnosticSmokeSegment.Tail, out message);
                 default:
                     message = $"unsupported command: {request.command}";
                     return false;
@@ -1248,12 +904,9 @@ namespace Fbx2Vmd.FBXImporter
             Animator animator = pipeline != null && pipeline.targetCharacter != null
                 ? pipeline.targetCharacter.GetComponentInChildren<Animator>(true)
                 : null;
-            UnityHumanoidVMDRecorder recorder = pipeline != null && pipeline.targetCharacter != null
-                ? pipeline.targetCharacter.GetComponentInChildren<UnityHumanoidVMDRecorder>(true)
-                : null;
             if (scene.name != MainRecordingSceneName || pipeline == null || pipeline.IsProcessing ||
                 pipeline.HasPreparedImportedMotion || pipeline.IsImportedMotionPlaying ||
-                pipeline.IsImportedMotionRecording || (recorder != null && recorder.IsRecording) ||
+                pipeline.IsImportedMotionRecording ||
                 Time.captureFramerate != 0 ||
                 animator == null || !animator.gameObject.activeInHierarchy || !animator.isHuman ||
                 animator.avatar == null || !animator.avatar.isValid ||
@@ -1339,17 +992,13 @@ namespace Fbx2Vmd.FBXImporter
             Animator animator = _preselectionPipeline != null && _preselectionPipeline.targetCharacter != null
                 ? _preselectionPipeline.targetCharacter.GetComponentInChildren<Animator>(true)
                 : null;
-            UnityHumanoidVMDRecorder recorder = _preselectionPipeline != null && _preselectionPipeline.targetCharacter != null
-                ? _preselectionPipeline.targetCharacter.GetComponentInChildren<UnityHumanoidVMDRecorder>(true)
-                : null;
             bool passed = screenshotReady && contextReady && drift <= 0.5f &&
                 plane != null && plane.activeInHierarchy && planeCollider != null &&
                 planeCollider.enabled && !planeCollider.isTrigger &&
                 Mathf.Abs(plane.transform.position.y) <= 0.001f &&
                 Vector3.Angle(plane.transform.up, Vector3.up) <= 1f &&
                 camera != null && camera.isActiveAndEnabled && camera.targetTexture == null &&
-                animator != null && animator.isHuman && animator.avatar != null && animator.avatar.isValid &&
-                (recorder == null || !recorder.IsRecording);
+                animator != null && animator.isHuman && animator.avatar != null && animator.avatar.isValid;
             var evidence = new PreselectionEvidence
             {
                 scene = SceneManager.GetActiveScene().name,
@@ -1367,8 +1016,7 @@ namespace Fbx2Vmd.FBXImporter
                 capture_height = Screen.height,
                 capture_framerate = Time.captureFramerate,
                 has_prepared_motion = _preselectionPipeline != null && _preselectionPipeline.HasPreparedImportedMotion,
-                is_recording = (_preselectionPipeline != null && _preselectionPipeline.IsImportedMotionRecording) ||
-                    (recorder != null && recorder.IsRecording),
+                is_recording = (_preselectionPipeline != null && _preselectionPipeline.IsImportedMotionRecording),
                 max_pose_drift_mm = drift,
                 capture_path = screenshotReady ? _preselectionCapturePath : string.Empty,
                 structural_passed = passed,
@@ -2032,6 +1680,19 @@ namespace Fbx2Vmd.FBXImporter
             }).ToArray();
         }
 
+        private static object ReadMemberValue(Type type, object instance, string memberName)
+        {
+            const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            PropertyInfo property = type.GetProperty(memberName, Flags);
+            if (property != null)
+            {
+                return property.GetValue(instance);
+            }
+
+            FieldInfo field = type.GetField(memberName, Flags);
+            return field != null ? field.GetValue(instance) : null;
+        }
+
         private static bool TryCaptureSourceView(
             HumanoidMotionPlaybackController controller,
             float timeSeconds,
@@ -2067,7 +1728,7 @@ namespace Fbx2Vmd.FBXImporter
                 float bodyHeight = Mathf.Max(0.1f, head.position.y - feetCenter.y);
                 if (!TryCapturePoseView(animator.transform.right, center, path, true,
                     1 << 31, bodyHeight * 0.75f)) return false;
-                MotionComparisonProbe.WriteSideContactCsv(animator, path);
+                SideContactCsvWriter.Write(animator, path);
                 return true;
             }
             finally
@@ -2477,564 +2138,6 @@ namespace Fbx2Vmd.FBXImporter
             _invalidInputEvidencePath = null;
         }
 
-        private static bool TryBootstrapCleanAutomationRequest(FbxPlaybackSmokeAutomationRequest request)
-        {
-            if (request == null || string.IsNullOrWhiteSpace(request.command))
-            {
-                return false;
-            }
-
-            if (string.Equals(request.command, CaptureAntennaTailHelperEvidenceCleanCommand, StringComparison.Ordinal))
-            {
-                request.command = CaptureAntennaTailHelperEvidenceResumeAfterCleanCommand;
-                PersistRequest(request);
-                TraceAutomation(
-                    $"clean bootstrap request id={request.request_id} requested={request.requested_command} action=" +
-                    (EditorApplication.isPlaying ? "restart-playmode" : "enter-playmode"));
-                WriteStatus(new FbxPlaybackSmokeAutomationStatus
-                {
-                    request_id = request.request_id ?? string.Empty,
-                    status = "running",
-                    updated_at = DateTime.Now.ToString("o", CultureInfo.InvariantCulture),
-                    command = CaptureAntennaTailHelperEvidenceCleanCommand,
-                    message = EditorApplication.isPlaying
-                        ? "restarting play mode for clean smoke"
-                        : "entering play mode for clean smoke",
-                    passed = false,
-                    failures = Array.Empty<string>()
-                });
-                EditorApplication.isPlaying = !EditorApplication.isPlaying;
-                return true;
-            }
-
-            if (!string.Equals(request.command, CaptureAntennaTailHelperEvidenceResumeAfterCleanCommand, StringComparison.Ordinal))
-            {
-                return false;
-            }
-
-            if (!EditorApplication.isPlaying)
-            {
-                TraceAutomation($"clean bootstrap resume request id={request.request_id} requested={request.requested_command} action=enter-playmode");
-                WriteStatus(new FbxPlaybackSmokeAutomationStatus
-                {
-                    request_id = request.request_id ?? string.Empty,
-                    status = "running",
-                    updated_at = DateTime.Now.ToString("o", CultureInfo.InvariantCulture),
-                    command = CaptureAntennaTailHelperEvidenceCleanCommand,
-                    message = "entering play mode for clean smoke",
-                    passed = false,
-                    failures = Array.Empty<string>()
-                });
-                EditorApplication.isPlaying = true;
-                return true;
-            }
-
-            request.command = CaptureAntennaTailHelperEvidenceCommand;
-            PersistRequest(request);
-            TraceAutomation($"clean bootstrap resume request id={request.request_id} requested={request.requested_command} action=run-base-command");
-            return false;
-        }
-
-        private static bool TryStartAutomationSingleSmoke(
-            string fbxFileName,
-            float durationSeconds,
-            bool enableFingerCloseups,
-            float[] sampleTimesOverride,
-            string mode,
-            FBXVmdPipeline.EditorDiagnosticSmokeSegment segment,
-            out string message,
-            int captureWidthOverride = 0,
-            int captureHeightOverride = 0,
-            float recordingStartTimeOverrideSeconds = float.NaN)
-        {
-            message = string.Empty;
-            if (!TryGetFBXVmdPipeline(fbxFileName, out FBXVmdPipeline fileManager, interactive: false, out message))
-            {
-                return false;
-            }
-
-            if (!StartSmoke(fileManager, fbxFileName, mode, segment, durationSeconds,
-                    enableFingerCloseups, sampleTimesOverride, captureWidthOverride,
-                    captureHeightOverride, recordingStartTimeOverrideSeconds))
-            {
-                message = $"smoke start failed: {fbxFileName}";
-                return false;
-            }
-
-            TrackSingleSmoke(fileManager, fbxFileName, mode);
-            return true;
-        }
-
-        private static bool TryStartAutomationBatch(FBXVmdPipeline.EditorDiagnosticSmokeSegment segment, out string message)
-        {
-            message = string.Empty;
-            if (!TryGetFBXVmdPipeline(null, out FBXVmdPipeline fileManager, interactive: false, out message))
-            {
-                return false;
-            }
-
-            string[] fbxFileNames = GetImportFbxFileNames();
-            if (fbxFileNames.Length == 0)
-            {
-                message = "Import_FBX directory is empty";
-                return false;
-            }
-
-            StartSmokeBatch(fileManager, fbxFileNames, segment);
-            return true;
-        }
-
-        private static void RunSingleSmoke(
-            string fbxFileName,
-            float durationSeconds = SmokeDurationSeconds,
-            bool enableFingerCloseups = false,
-            float[] sampleTimesOverride = null,
-            string mode = "single",
-            FBXVmdPipeline.EditorDiagnosticSmokeSegment segment = FBXVmdPipeline.EditorDiagnosticSmokeSegment.Head,
-            int captureWidthOverride = 0,
-            int captureHeightOverride = 0,
-            float recordingStartTimeOverrideSeconds = float.NaN)
-        {
-            if (IsBatchRunning())
-            {
-                EditorUtility.DisplayDialog("FBX Smoke", "전체 smoke 배치가 진행 중입니다. 완료 후 다시 실행하세요.", "확인");
-                return;
-            }
-
-            if (!TryGetFBXVmdPipeline(fbxFileName, out FBXVmdPipeline fileManager))
-            {
-                return;
-            }
-
-            if (StartSmoke(fileManager, fbxFileName, mode, segment, durationSeconds, enableFingerCloseups, sampleTimesOverride, captureWidthOverride, captureHeightOverride, recordingStartTimeOverrideSeconds))
-            {
-                TrackSingleSmoke(fileManager, fbxFileName, mode);
-            }
-        }
-
-        private static void StartSmokeBatch(FBXVmdPipeline fileManager, IEnumerable<string> fbxFileNames, FBXVmdPipeline.EditorDiagnosticSmokeSegment segment)
-        {
-            if (IsBatchRunning())
-            {
-                EditorUtility.DisplayDialog("FBX Smoke", "이미 전체 smoke 배치가 진행 중입니다.", "확인");
-                return;
-            }
-
-            PendingSmokeFiles.Clear();
-            BatchSuccesses.Clear();
-            BatchFailures.Clear();
-
-            foreach (string fbxFileName in fbxFileNames.OrderBy(name => name, StringComparer.OrdinalIgnoreCase))
-            {
-                PendingSmokeFiles.Enqueue(fbxFileName);
-            }
-
-            _batchFBXVmdPipeline = fileManager;
-            _batchTotalCount = PendingSmokeFiles.Count;
-            _activeBatchFbxFileName = null;
-            _batchSegment = segment;
-
-            _batchFBXVmdPipeline.EditorDiagnosticSmokeFinished -= HandleBatchSmokeFinished;
-            _batchFBXVmdPipeline.EditorDiagnosticSmokeFinished += HandleBatchSmokeFinished;
-            EditorApplication.playModeStateChanged -= HandlePlayModeStateChanged;
-            EditorApplication.playModeStateChanged += HandlePlayModeStateChanged;
-
-            string segmentLabel = VisualComparisonCaptureSegmentPlanner.GetSegmentLabel(segment);
-            Debug.Log($"[FbxPlaybackSmokeRunner] Import_FBX 전체 smoke 시작됨: segment={segmentLabel}, {_batchTotalCount} files, {SmokeDurationSeconds:F0}s cap");
-            StartNextBatchSmoke();
-        }
-
-        private static void StartNextBatchSmoke()
-        {
-            if (!IsBatchRunning())
-            {
-                return;
-            }
-
-            if (!EditorApplication.isPlaying || EditorApplication.isPaused || EditorApplication.isCompiling)
-            {
-                FinishBatch("Play Mode가 중단되어 전체 smoke 배치를 종료했습니다.", forceFailure: true);
-                return;
-            }
-
-            if (_batchFBXVmdPipeline == null)
-            {
-                FinishBatch("FBXVmdPipeline 참조가 없어 전체 smoke 배치를 종료했습니다.", forceFailure: true);
-                return;
-            }
-
-            if (_batchFBXVmdPipeline.IsProcessing)
-            {
-                EditorApplication.delayCall += StartNextBatchSmoke;
-                return;
-            }
-
-            if (PendingSmokeFiles.Count == 0)
-            {
-                FinishBatch("전체 Import_FBX smoke 배치 완료", forceFailure: false);
-                return;
-            }
-
-            _activeBatchFbxFileName = PendingSmokeFiles.Dequeue();
-            int currentIndex = _batchTotalCount - PendingSmokeFiles.Count;
-            string segmentLabel = VisualComparisonCaptureSegmentPlanner.GetSegmentLabel(_batchSegment);
-            Debug.Log($"[FbxPlaybackSmokeRunner] 전체 smoke 진행 {currentIndex}/{_batchTotalCount}: segment={segmentLabel}, {_activeBatchFbxFileName}");
-
-            if (!StartSmoke(_batchFBXVmdPipeline, _activeBatchFbxFileName, "batch", _batchSegment, SmokeDurationSeconds, enableFingerCloseups: false, sampleTimesOverride: null))
-            {
-                BatchFailures.Add($"{_activeBatchFbxFileName}: start failed");
-                _activeBatchFbxFileName = null;
-                EditorApplication.delayCall += StartNextBatchSmoke;
-            }
-        }
-
-        private static bool StartSmoke(
-            FBXVmdPipeline fileManager,
-            string fbxFileName,
-            string mode,
-            FBXVmdPipeline.EditorDiagnosticSmokeSegment segment = FBXVmdPipeline.EditorDiagnosticSmokeSegment.Head,
-            float durationSeconds = SmokeDurationSeconds,
-            bool enableFingerCloseups = false,
-            float[] sampleTimesOverride = null,
-            int captureWidthOverride = 0,
-            int captureHeightOverride = 0,
-            float recordingStartTimeOverrideSeconds = float.NaN)
-        {
-            if (fileManager == null)
-            {
-                Debug.LogError("[FbxPlaybackSmokeRunner] FBXVmdPipeline을 찾을 수 없습니다, smoke를 시작할 수 없습니다");
-                return false;
-            }
-
-            if (fileManager.IsProcessing)
-            {
-                Debug.LogWarning($"[FbxPlaybackSmokeRunner] FBXVmdPipeline이 사용 중입니다, smoke 시작 안 됨: {fbxFileName}");
-                return false;
-            }
-
-            float safeDuration = Mathf.Max(0.1f, durationSeconds);
-            int targetFrameCount = Mathf.CeilToInt(safeDuration * SmokeFrameRate);
-            // 진단 smoke는 VMD 산출물이 필요하다 — 씬 기본값이 꺼져 있으면
-            // Play 세션 안에서만 켜고, 종료 시 직렬화 기본값으로 자동 복원된다.
-            if (!fileManager.ShouldRecordVmdAfterImport)
-            {
-                fileManager.ShouldRecordVmdAfterImport = true;
-                Debug.Log("[FbxPlaybackSmokeRunner] smoke 진단 동안 VMD 자동 변환을 임시로 켭니다(씬 기본값 유지).");
-            }
-            bool started = EditorDiagnosticSmokeDriver.StartEditorDiagnosticSmoke(
-                fileManager,
-                fbxFileName,
-                safeDuration,
-                targetFrameCount,
-                enableDiagnostics: true,
-                enableFingerCloseups: enableFingerCloseups,
-                useDeterministicCaptureFramerate: true,
-                diagnosticStartDelay: SmokeStartDelaySeconds,
-                segment: segment,
-                sampleTimesOverride: sampleTimesOverride,
-                captureWidthOverride: captureWidthOverride,
-                captureHeightOverride: captureHeightOverride,
-                recordingStartTimeOverrideSeconds: recordingStartTimeOverrideSeconds);
-
-            if (started)
-            {
-                string segmentLabel = VisualComparisonCaptureSegmentPlanner.GetSegmentLabel(segment);
-                string sampleSummary = sampleTimesOverride != null && sampleTimesOverride.Length > 0
-                    ? string.Join("/", sampleTimesOverride.Select(time => time.ToString("0.###")))
-                    : "default";
-                Debug.Log($"[FbxPlaybackSmokeRunner] {fbxFileName} smoke 시작됨: mode={mode}, segment={segmentLabel}, {safeDuration:F1}s, {targetFrameCount} frames, fingerCloseups={enableFingerCloseups}, samples={sampleSummary}");
-            }
-
-            return started;
-        }
-
-        private static string GetFullRegressionEvidenceCommandForTest()
-        {
-            return CaptureSatisfactionFullRegressionEvidenceCommand;
-        }
-
-        private static float GetFullRegressionEvidenceDurationSecondsForTest()
-        {
-            return SatisfactionFullRegressionEvidenceDurationSeconds;
-        }
-
-        private static float GetFullRegressionEvidenceRecordingStartTimeOverrideSecondsForTest()
-        {
-            return FullRegressionEvidenceRecordingStartTimeOverrideSeconds;
-        }
-
-        private static string GetFullRegressionEvidenceFbxFileNameForTest()
-        {
-            return SatisfactionFbxFileName;
-        }
-
-        private static int[] GetFullRegressionEvidenceCaptureResolutionForTest()
-        {
-            return new[] { FullRegressionEvidenceCaptureWidth, FullRegressionEvidenceCaptureHeight };
-        }
-
-        private static float[] GetFullRegressionEvidenceSampleTimesForTest()
-        {
-            return (float[])SatisfactionFullRegressionEvidenceSampleTimes.Clone();
-        }
-
-        private static void TrackSingleSmoke(FBXVmdPipeline fileManager, string fbxFileName, string mode)
-        {
-            ClearSingleSmokeTracking();
-            _singleFBXVmdPipeline = fileManager;
-            _activeSingleFbxFileName = fbxFileName;
-            _singleSmokeMode = mode;
-            _singleFBXVmdPipeline.EditorDiagnosticSmokeFinished += HandleSingleSmokeFinished;
-        }
-
-        private static void HandleSingleSmokeFinished(string fbxFileName, VmdSaveResult result)
-        {
-            if (_singleFBXVmdPipeline == null)
-            {
-                return;
-            }
-
-            if (!string.IsNullOrEmpty(_activeSingleFbxFileName) &&
-                !string.Equals(_activeSingleFbxFileName, fbxFileName, StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
-            string resultLabel = result.Success
-                ? $"{fbxFileName}: {result.FrameCount} frames, {result.FileSizeBytes} bytes"
-                : $"{fbxFileName}: {result.ErrorMessage}";
-            string evidenceSummary = BuildSingleSmokeEvidenceSummary(_singleFBXVmdPipeline);
-
-            if (result.Success)
-            {
-                Debug.Log($"[FbxPlaybackSmokeRunner] 단일 smoke 성공: mode={_singleSmokeMode}, {resultLabel}{evidenceSummary}");
-            }
-            else
-            {
-                Debug.LogError($"[FbxPlaybackSmokeRunner] 단일 smoke 실패: mode={_singleSmokeMode}, {resultLabel}{evidenceSummary}");
-            }
-
-            if (!string.IsNullOrEmpty(_activeAutomationRequestId))
-            {
-                CompleteAutomationRequest(
-                    result.Success,
-                    result.Success ? "single smoke completed" : result.ErrorMessage,
-                    GetLastManifestPath(_singleFBXVmdPipeline),
-                    result.Success ? Array.Empty<string>() : new[] { result.ErrorMessage },
-                    totalJobs: 1,
-                    successJobs: result.Success ? 1 : 0,
-                    saveResult: result);
-            }
-
-            ClearSingleSmokeTracking();
-        }
-
-        private static string BuildSingleSmokeEvidenceSummary(FBXVmdPipeline fileManager)
-        {
-            if (fileManager == null || fileManager.targetCharacter == null)
-            {
-                return string.Empty;
-            }
-
-            MotionComparisonProbe probe = fileManager.targetCharacter.GetComponent<MotionComparisonProbe>();
-            if (probe == null)
-            {
-                return string.Empty;
-            }
-
-            List<string> details = new List<string>();
-            if (!string.IsNullOrEmpty(probe.LastSessionManifestPath))
-            {
-                details.Add($"manifest={probe.LastSessionManifestPath}");
-            }
-
-            if (!string.IsNullOrEmpty(probe.LastScreenshotFolder))
-            {
-                details.Add($"folder={probe.LastScreenshotFolder}");
-                string leftFront = FindRepresentativeScreenshot(probe.LastScreenshotFolder, "*left-hand-front*.png");
-                if (!string.IsNullOrEmpty(leftFront))
-                {
-                    details.Add($"leftFront={leftFront}");
-                }
-
-                string rightFront = FindRepresentativeScreenshot(probe.LastScreenshotFolder, "*right-hand-front*.png");
-                if (!string.IsNullOrEmpty(rightFront))
-                {
-                    details.Add($"rightFront={rightFront}");
-                }
-            }
-
-            return details.Count > 0 ? $", evidence[{string.Join(", ", details)}]" : string.Empty;
-        }
-
-        private static string FindRepresentativeScreenshot(string folderPath, string pattern)
-        {
-            if (string.IsNullOrEmpty(folderPath) || !Directory.Exists(folderPath))
-            {
-                return string.Empty;
-            }
-
-            string[] matches = Directory.GetFiles(folderPath, pattern, SearchOption.TopDirectoryOnly);
-            if (matches == null || matches.Length == 0)
-            {
-                matches = Directory.GetFiles(folderPath, "*.png", SearchOption.TopDirectoryOnly);
-            }
-
-            return matches != null && matches.Length > 0
-                ? matches.OrderBy(path => path, StringComparer.OrdinalIgnoreCase).FirstOrDefault() ?? string.Empty
-                : string.Empty;
-        }
-
-        private static void HandleBatchSmokeFinished(string fbxFileName, VmdSaveResult result)
-        {
-            if (!IsBatchRunning())
-            {
-                return;
-            }
-
-            string resultLabel = result.Success
-                ? $"{fbxFileName}: {result.FrameCount} frames, {result.FileSizeBytes} bytes"
-                : $"{fbxFileName}: {result.ErrorMessage}";
-
-            if (result.Success)
-            {
-                BatchSuccesses.Add(resultLabel);
-                Debug.Log($"[FbxPlaybackSmokeRunner] smoke 성공: {resultLabel}");
-            }
-            else
-            {
-                BatchFailures.Add(resultLabel);
-                Debug.LogError($"[FbxPlaybackSmokeRunner] smoke 실패: {resultLabel}");
-            }
-
-            _activeBatchFbxFileName = null;
-            if (_batchFBXVmdPipeline != null)
-            {
-                EditorDiagnosticSmokeDriver.ScheduleEditorDiagnosticBatchAdvance(
-                    _batchFBXVmdPipeline, StartNextBatchSmoke);
-            }
-            else
-            {
-                EditorApplication.delayCall += StartNextBatchSmoke;
-            }
-        }
-
-        private static void HandlePlayModeStateChanged(PlayModeStateChange state)
-        {
-            if (!IsBatchRunning())
-            {
-                return;
-            }
-
-            if (state == PlayModeStateChange.ExitingPlayMode || state == PlayModeStateChange.EnteredEditMode)
-            {
-                FinishBatch("Play Mode 종료로 전체 smoke 배치를 중단했습니다.", forceFailure: true);
-            }
-        }
-
-        private static void FinishBatch(string message, bool forceFailure)
-        {
-            if (_batchFBXVmdPipeline != null)
-            {
-                _batchFBXVmdPipeline.EditorDiagnosticSmokeFinished -= HandleBatchSmokeFinished;
-            }
-
-            EditorApplication.playModeStateChanged -= HandlePlayModeStateChanged;
-
-            if (forceFailure && !string.IsNullOrEmpty(_activeBatchFbxFileName))
-            {
-                BatchFailures.Add($"{_activeBatchFbxFileName}: {message}");
-            }
-
-            string successSummary = BatchSuccesses.Count == 0 ? "없음" : string.Join("; ", BatchSuccesses);
-            string failureSummary = BatchFailures.Count == 0 ? "없음" : string.Join("; ", BatchFailures);
-            Debug.Log(
-                $"[FbxPlaybackSmokeRunner] {message}. " +
-                $"success={BatchSuccesses.Count}/{_batchTotalCount}, fail={BatchFailures.Count}. " +
-                $"successes=[{successSummary}], failures=[{failureSummary}]");
-
-            if (!string.IsNullOrEmpty(_activeAutomationRequestId))
-            {
-                CompleteAutomationRequest(
-                    !forceFailure && BatchFailures.Count == 0,
-                    message,
-                    string.Empty,
-                    BatchFailures.ToArray(),
-                    _batchTotalCount,
-                    BatchSuccesses.Count);
-            }
-
-            PendingSmokeFiles.Clear();
-            BatchSuccesses.Clear();
-            BatchFailures.Clear();
-            _batchFBXVmdPipeline = null;
-            _activeBatchFbxFileName = null;
-            _batchTotalCount = 0;
-            _batchSegment = FBXVmdPipeline.EditorDiagnosticSmokeSegment.Head;
-        }
-
-        private static void ClearSingleSmokeTracking()
-        {
-            if (_singleFBXVmdPipeline != null)
-            {
-                _singleFBXVmdPipeline.EditorDiagnosticSmokeFinished -= HandleSingleSmokeFinished;
-            }
-
-            _singleFBXVmdPipeline = null;
-            _activeSingleFbxFileName = null;
-            _singleSmokeMode = null;
-        }
-
-        private static bool IsBatchRunning()
-        {
-            return _batchFBXVmdPipeline != null;
-        }
-
-        private static string GetLastManifestPath(FBXVmdPipeline fileManager)
-        {
-            if (fileManager == null || fileManager.targetCharacter == null)
-            {
-                return string.Empty;
-            }
-
-            MotionComparisonProbe probe = fileManager.targetCharacter.GetComponent<MotionComparisonProbe>();
-            return probe != null ? probe.LastSessionManifestPath ?? string.Empty : string.Empty;
-        }
-
-        private static void CompleteAutomationRequest(
-            bool passed,
-            string message,
-            string manifestPath,
-            string[] failures,
-            int totalJobs,
-            int successJobs,
-            VmdSaveResult? saveResult = null)
-        {
-            WriteStatus(new FbxPlaybackSmokeAutomationStatus
-            {
-                request_id = _activeAutomationRequestId ?? string.Empty,
-                status = passed ? "completed" : "failed",
-                updated_at = DateTime.Now.ToString("o", CultureInfo.InvariantCulture),
-                command = _activeAutomationRequestedCommand ?? _activeAutomationCommand ?? string.Empty,
-                message = message ?? string.Empty,
-                passed = passed,
-                manifest_path = manifestPath ?? string.Empty,
-                failure_stage = passed ? string.Empty : "product_path",
-                output_path = saveResult?.FilePath ?? string.Empty,
-                frame_count = saveResult?.FrameCount ?? 0,
-                file_size_bytes = saveResult?.FileSizeBytes ?? 0,
-                total_jobs = totalJobs,
-                success_jobs = successJobs,
-                failures = failures ?? Array.Empty<string>()
-            });
-            TraceAutomation(
-                $"completed request id={_activeAutomationRequestId} requested={_activeAutomationRequestedCommand} " +
-                $"command={_activeAutomationCommand} passed={passed} message={message}");
-
-            ClearAutomationRequestState();
-            TryDeleteRequestFile();
-        }
-
         private static void ClearAutomationRequestState()
         {
             _activeAutomationRequestId = null;
@@ -3086,11 +2189,6 @@ namespace Fbx2Vmd.FBXImporter
             }
         }
 
-        private static bool TryGetFBXVmdPipeline(string fbxFileName, out FBXVmdPipeline fileManager)
-        {
-            return TryGetFBXVmdPipeline(fbxFileName, out fileManager, interactive: true, out _);
-        }
-
         private static bool TryGetFBXVmdPipeline(string fbxFileName, out FBXVmdPipeline fileManager, bool interactive, out string errorMessage)
         {
             fileManager = null;
@@ -3107,7 +2205,7 @@ namespace Fbx2Vmd.FBXImporter
             }
 
             errorMessage = "현재 Play Mode 씬에서 FBXVmdPipeline를 찾지 못했습니다.";
-            Debug.LogWarning($"[FbxPlaybackSmokeRunner] FBXVmdPipeline 조회 실패: {BuildMainSceneRuntimeSummary()}, thumbReference[{BuildRetargeterThumbReferenceSummary(null)}]");
+            Debug.LogWarning($"[FbxPlaybackSmokeRunner] FBXVmdPipeline 조회 실패: {BuildMainSceneRuntimeSummary()}");
             if (interactive)
             {
                 EditorUtility.DisplayDialog("FBX Smoke", $"{errorMessage} 콘솔 로그를 확인하세요.", "확인");
@@ -3183,21 +2281,6 @@ namespace Fbx2Vmd.FBXImporter
         {
             return !string.IsNullOrEmpty(name) &&
                 name.StartsWith(E2eModelName, StringComparison.Ordinal);
-        }
-
-        private static string[] GetImportFbxFileNames()
-        {
-            string directory = GetImportFbxDirectory();
-            if (!Directory.Exists(directory))
-            {
-                return Array.Empty<string>();
-            }
-
-            return Directory.GetFiles(directory, "*.fbx", SearchOption.TopDirectoryOnly)
-                .Select(Path.GetFileName)
-                .Where(name => !string.IsNullOrWhiteSpace(name))
-                .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
-                .ToArray();
         }
 
         private static string GetImportFbxDirectory()
@@ -3304,71 +2387,6 @@ namespace Fbx2Vmd.FBXImporter
             }
 
             return summary;
-        }
-
-        private static string BuildRetargeterThumbReferenceSummary(FBXVmdPipeline runtimeFBXVmdPipeline)
-        {
-            Component[] retargeters = UnityEngine.Object.FindObjectsByType<Component>(FindObjectsSortMode.InstanceID)
-                .Where(component => component != null && component.GetType().Name == "PoseSpaceRetargeter")
-                .ToArray();
-            if (retargeters.Length == 0)
-            {
-                return "retargeters=<none>";
-            }
-
-            Animator fileManagerTargetAnimator = runtimeFBXVmdPipeline != null && runtimeFBXVmdPipeline.targetCharacter != null
-                ? runtimeFBXVmdPipeline.targetCharacter.GetComponent<Animator>()
-                : null;
-            IEnumerable<string> labels = retargeters
-                .Take(4)
-                .Select(retargeter => SummarizeRetargeterThumbReference(retargeter, fileManagerTargetAnimator));
-            string summary = string.Join("; ", labels);
-            if (retargeters.Length > 4)
-            {
-                summary += $"; ...(+{retargeters.Length - 4})";
-            }
-
-            return $"count={retargeters.Length}, fileManagerTargetAnimator={(fileManagerTargetAnimator != null ? GetHierarchyPath(fileManagerTargetAnimator.transform) : "<none>")}, retargeters=[{summary}]";
-        }
-
-        private static string SummarizeRetargeterThumbReference(Component retargeter, Animator fileManagerTargetAnimator)
-        {
-            Type retargeterType = retargeter.GetType();
-            Animator targetAnimator = ReadMemberValue(retargeterType, retargeter, "targetAnimator") as Animator;
-            Animator referenceAnimator = ReadMemberValue(retargeterType, retargeter, "_editorFingerReferenceAnimator") as Animator;
-            bool fileManagerTargetMatch = targetAnimator != null && targetAnimator == fileManagerTargetAnimator;
-
-            return
-                $"go={GetHierarchyPath(retargeter.transform)}, " +
-                $"targetAnimator={(targetAnimator != null ? GetHierarchyPath(targetAnimator.transform) : "<none>")}, " +
-                $"fileManagerMatch={fileManagerTargetMatch}, " +
-                $"manualFingerConfig={ReadBoolMember(retargeterType, retargeter, "ShouldUseManualAnimatorFingerPoseReference")}, " +
-                $"thumbLocalRefConfig={ReadBoolMember(retargeterType, retargeter, "useManualAnimatorThumbLocalRotationReference")}, " +
-                $"preserveThumbMuscles={ReadBoolMember(retargeterType, retargeter, "preserveManualFingerReferenceThumbMuscles")}, " +
-                $"editorFingerRuntime={ReadBoolMember(retargeterType, retargeter, "_useEditorFingerPoseReference")}, " +
-                $"referenceAnimator={(referenceAnimator != null ? GetHierarchyPath(referenceAnimator.transform) : "<none>")}, " +
-                $"manualThumbActive={ReadBoolMember(retargeterType, retargeter, "IsManualThumbLocalRotationReferenceActive")}, " +
-                $"suppressLeft={ReadBoolMember(retargeterType, retargeter, "ShouldSuppressLeftThumbPoseShapingGuard")}, " +
-                $"suppressRight={ReadBoolMember(retargeterType, retargeter, "ShouldSuppressRightThumbPoseShapingGuard")}";
-        }
-
-        private static object ReadMemberValue(Type type, object instance, string memberName)
-        {
-            const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-            PropertyInfo property = type.GetProperty(memberName, Flags);
-            if (property != null)
-            {
-                return property.GetValue(instance);
-            }
-
-            FieldInfo field = type.GetField(memberName, Flags);
-            return field != null ? field.GetValue(instance) : null;
-        }
-
-        private static string ReadBoolMember(Type type, object instance, string memberName)
-        {
-            object value = ReadMemberValue(type, instance, memberName);
-            return value is bool boolValue ? boolValue.ToString() : "n/a";
         }
 
         private static string GetHierarchyPath(Transform target)

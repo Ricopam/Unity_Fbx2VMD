@@ -23,12 +23,10 @@ namespace Tests.Editor.FBXImporter
 
             RunTest(results, nameof(tests.FbxImportCaptureScene_IsRegisteredAndConfiguredForCaptureOnly),
                 tests.FbxImportCaptureScene_IsRegisteredAndConfiguredForCaptureOnly);
-            RunTest(results, nameof(tests.MainRecordingScene_HasManualMmdRecordingButtonWiredToTarget),
-                tests.MainRecordingScene_HasManualMmdRecordingButtonWiredToTarget);
+            RunTest(results, nameof(tests.MainRecordingScene_HasNoMissingScripts),
+                tests.MainRecordingScene_HasNoMissingScripts);
             RunTest(results, nameof(tests.MainRecordingScene_DoesNotReplaceImportedFbxPoseWithManualFullBodyReference),
                 tests.MainRecordingScene_DoesNotReplaceImportedFbxPoseWithManualFullBodyReference);
-            RunTest(results, nameof(tests.CaptureScene_DoesNotExposeManualMmdRecordingButton),
-                tests.CaptureScene_DoesNotExposeManualMmdRecordingButton);
 
             double duration = Math.Max(0.001, (DateTimeOffset.UtcNow - start).TotalSeconds);
             string resultDirectory = Path.GetDirectoryName(resultPath);

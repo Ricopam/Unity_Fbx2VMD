@@ -27,43 +27,10 @@ namespace Fbx2Vmd.FBXImporter
             _motionVideoOutputFolder = outputDirectory;
         }
 
-#if UNITY_EDITOR
-        internal void CaptureEditorSmokeSettings()
-        {
-            EditorDiagnosticSession.CaptureSettings(
-                new FBXEditorDiagnosticSession.SettingsSnapshot(
-                    enableRecordingDiagnostics,
-                    enableDiagnosticFingerCloseups,
-                    useDeterministicCaptureFramerateForDiagnostics,
-                    startDelay,
-                    showGhostModel));
-        }
-
-        internal void ClearEditorSmokeOverride()
-        {
-            if (EditorDiagnosticSession.Clear(
-                    out FBXEditorDiagnosticSession.SettingsSnapshot settingsSnapshot))
-            {
-                enableRecordingDiagnostics = settingsSnapshot.EnableRecordingDiagnostics;
-                enableDiagnosticFingerCloseups = settingsSnapshot.EnableDiagnosticFingerCloseups;
-                useDeterministicCaptureFramerateForDiagnostics =
-                    settingsSnapshot.UseDeterministicCaptureFramerateForDiagnostics;
-                startDelay = settingsSnapshot.StartDelay;
-                showGhostModel = settingsSnapshot.ShowGhostModel;
-            }
-        }
-
-        internal void NotifyEditorSmokeFinished(VmdSaveResult result)
-        {
-            EditorDiagnosticSession.NotifyFinished(result);
-        }
-#endif
-
         #region Unity 생명주기
         private void Awake()
         {
             EnsureServicesInitialized();
-            DisableIndependentRecorderAutoStart();
             EnsureIdlePoseGuardInitialized();
             PlaybackControlsEnsureRequested?.Invoke(this);
         }
@@ -113,14 +80,12 @@ namespace Fbx2Vmd.FBXImporter
                 TickHumanoidMotionPlayback(Time.unscaledDeltaTime);
             }
             bool hasActiveMotion =
-                _activeRetargeter != null ||
-                (_humanoidMotionPlaybackController?.IsPrepared ?? false);
+                _humanoidMotionPlaybackController?.IsPrepared ?? false;
             _idlePoseGuard?.TryApply(_isProcessing, hasActiveMotion);
         }
 
         private void OnDestroy()
         {
-            _recordingController?.ClearActiveRecordingSubscription();
             CleanupHumanoidMotionPlayback();
             _conversionCoordinator?.RestoreMmdPostPoseCorrectionForRetarget();
             _idlePoseGuard?.RestoreAnimatorController();
@@ -166,11 +131,6 @@ namespace Fbx2Vmd.FBXImporter
             {
                 _conversionCoordinator = new FBXConversionCoordinator(this, _importController);
             }
-
-            if (_recordingController == null)
-            {
-                _recordingController = new VMDRecordingController(this);
-            }
         }
 
         internal void EnsureServicesInitialized()
@@ -178,8 +138,7 @@ namespace Fbx2Vmd.FBXImporter
             if (_fileBrowserService == null ||
                 _fbxImporter == null ||
                 _importController == null ||
-                _conversionCoordinator == null ||
-                _recordingController == null)
+                _conversionCoordinator == null)
             {
                 InitializeServices();
             }

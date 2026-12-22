@@ -29,10 +29,8 @@ namespace Tests.Editor.FBXImporter
                 tests.Given_ImportVariantComparisons_When_BuildingCorrelationSummary_Then_LikeCountsAreSeparated);
             RunTest(results, nameof(tests.Given_FocusBoneName_When_ResolvingRuntimeSkeletonBoneName_Then_FbxSkeletonNameIsReturned),
                 tests.Given_FocusBoneName_When_ResolvingRuntimeSkeletonBoneName_Then_FbxSkeletonNameIsReturned);
-            RunTest(results, nameof(tests.Given_RuntimeImporterSamples_When_BuildingVmdSampleCsv_Then_VmdBoneNamesAndFlipXzRotationAreWritten),
-                tests.Given_RuntimeImporterSamples_When_BuildingVmdSampleCsv_Then_VmdBoneNamesAndFlipXzRotationAreWritten);
-            RunTest(results, nameof(tests.Given_RawAssimpRotationKeys_When_SamplingBetweenKeys_Then_SlerpedSampleIsWrittenAsVmdCsv),
-                tests.Given_RawAssimpRotationKeys_When_SamplingBetweenKeys_Then_SlerpedSampleIsWrittenAsVmdCsv);
+            RunTest(results, nameof(tests.Given_RawAssimpRotationKeys_When_SamplingBetweenKeys_Then_SlerpedRotationIsReturned),
+                tests.Given_RawAssimpRotationKeys_When_SamplingBetweenKeys_Then_SlerpedRotationIsReturned);
             RunTest(results, nameof(tests.Given_RawAssimpImportVariants_When_BuildingSummary_Then_DefaultLikeAndChangedVariantsAreSeparated),
                 tests.Given_RawAssimpImportVariants_When_BuildingSummary_Then_DefaultLikeAndChangedVariantsAreSeparated);
 

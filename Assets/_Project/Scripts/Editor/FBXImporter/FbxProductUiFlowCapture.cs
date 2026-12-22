@@ -39,8 +39,6 @@ namespace Fbx2Vmd.FBXImporter
         private readonly SelectedFileBrowser _browser = new SelectedFileBrowser();
         private readonly List<object> _events = new List<object>();
         private readonly DateTime _startedUtc = DateTime.UtcNow;
-        private readonly bool _originalAutoRecord;
-        private readonly RecordingDiagnosticsSettings _originalRecordingSettings;
         private readonly EditorWindow _gameView;
         private readonly PropertyInfo _selectedSizeIndex;
         private readonly MethodInfo _setCustomResolution;
@@ -58,8 +56,6 @@ namespace Fbx2Vmd.FBXImporter
             _pipeline = pipeline;
             _directory = directory;
             _requestId = requestId;
-            _originalAutoRecord = pipeline.ShouldRecordVmdAfterImport;
-            _originalRecordingSettings = pipeline.DiagnosticsSettings;
             Type gameViewType = typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView");
             _gameView = gameViewType != null
                 ? Resources.FindObjectsOfTypeAll(gameViewType).FirstOrDefault() as EditorWindow
@@ -118,8 +114,6 @@ namespace Fbx2Vmd.FBXImporter
                 Directory.CreateDirectory(directory);
                 capture = new FbxProductUiFlowCapture(pipeline, directory,
                     requestGuid.ToString("D"), screenWidth, screenHeight);
-                // UI 수동 녹화와 자동 VMD 출력을 분리해 기존 사용자 파일을 보호함.
-                pipeline.ShouldRecordVmdAfterImport = false;
                 capture.SetGameViewResolution();
                 capture._browser.Path = input;
                 capture._nextActionUtc = DateTime.UtcNow.AddMilliseconds(150);
@@ -130,7 +124,6 @@ namespace Fbx2Vmd.FBXImporter
             {
                 if (capture != null)
                 {
-                    capture._pipeline.ShouldRecordVmdAfterImport = capture._originalAutoRecord;
                     capture.RestoreGameViewResolution();
                     capture = null;
                 }
@@ -219,13 +212,6 @@ namespace Fbx2Vmd.FBXImporter
                             if (File.Exists(System.IO.Path.Combine(recordings, name)))
                                 throw new InvalidOperationException("동일 시각의 기존 녹화 파일이 있습니다.");
                         }
-                        _pipeline.DiagnosticsSettings = new RecordingDiagnosticsSettings(
-                            _originalRecordingSettings.EnableRecordingDiagnostics,
-                            _originalRecordingSettings.UseDeterministicCaptureFramerateForDiagnostics,
-                            _originalRecordingSettings.EnableDiagnosticFingerCloseups,
-                            RecordingCaptureQualityPreset.Custom,
-                            _screenWidth,
-                            _screenHeight);
                         Click("FBX_Record_Button");
                         _phase = Phase.Recording;
                         break;
@@ -319,15 +305,6 @@ namespace Fbx2Vmd.FBXImporter
             Button[] buttons = new[] { "FBX_Button", "FBX_PlayPause_Button",
                 "FBX_Record_Button", "FBX_Stop_Button" }
                 .Select(name => TryFindButton(name, out Button button) ? button : null).ToArray();
-            HumanoidSampleCode progress = _pipeline.targetCharacter != null
-                ? _pipeline.targetCharacter.GetComponentInChildren<HumanoidSampleCode>(true) : null;
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            TMP_Text progressText = progress != null ? typeof(HumanoidSampleCode)
-                .GetField("_progressText", flags)?.GetValue(progress) as TMP_Text : null;
-            Text fallbackText = progress != null ? typeof(HumanoidSampleCode)
-                .GetField("_progressFallbackText", flags)?.GetValue(progress) as Text : null;
-            Slider progressSlider = progress != null ? typeof(HumanoidSampleCode)
-                .GetField("_progressSlider", flags)?.GetValue(progress) as Slider : null;
             string imagePath = string.Empty;
             string cameraPath = string.Empty;
             if (captureImage)
@@ -360,9 +337,7 @@ namespace Fbx2Vmd.FBXImporter
                     label = button != null ? (button.GetComponentInChildren<TMP_Text>(true)?.text ??
                         button.GetComponentInChildren<Text>(true)?.text ?? string.Empty) : string.Empty
                 }).ToArray(),
-                progress_text = fallbackText != null && fallbackText.enabled
-                    ? fallbackText.text : progressText != null ? progressText.text : string.Empty,
-                progress = progressSlider != null ? (float?)progressSlider.value : null,
+                progress = _pipeline.SessionProgress,
                 screen_width = Screen.width,
                 screen_height = Screen.height,
                 game_view_path = imagePath,
@@ -386,7 +361,6 @@ namespace Fbx2Vmd.FBXImporter
                     input = InputFileName,
                     model = _pipeline.targetCharacter != null
                         ? _pipeline.targetCharacter.name : string.Empty,
-                    auto_vmd_recording_suppressed = true,
                     requested_screen_width = _screenWidth,
                     requested_screen_height = _screenHeight,
                     video_result_message = _videoPath,
@@ -403,8 +377,6 @@ namespace Fbx2Vmd.FBXImporter
             {
                 if (_pipeline.IsImportedMotionRecording)
                     _pipeline.TryStopImportedMotionRecording();
-                _pipeline.DiagnosticsSettings = _originalRecordingSettings;
-                _pipeline.ShouldRecordVmdAfterImport = _originalAutoRecord;
                 RestoreGameViewResolution();
                 _phase = Phase.Finished;
             }

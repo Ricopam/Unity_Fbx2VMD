@@ -28,7 +28,6 @@ namespace Tests.Editor.Settings
             try
             {
                 Button template = CreateButtonTemplate(canvasObject.transform);
-                Button legacyRecordButton = CreateLegacyRecordButton(canvasObject.transform);
                 int importInvocationCount = 0;
                 template.onClick.AddListener(() => importInvocationCount++);
                 FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
@@ -63,8 +62,6 @@ namespace Tests.Editor.Settings
                 Assert.That(recordButton.interactable, Is.False);
                 Assert.That(timelineSlider.wholeNumbers, Is.True);
                 Assert.That(timelineSlider.interactable, Is.False);
-                Assert.That(legacyRecordButton.gameObject.activeSelf, Is.False,
-                    "에디터 직접 재생에서는 기존 VMD 녹화 버튼이 중복 노출되면 안 됩니다.");
 
                 playPauseButton.onClick.Invoke();
                 recordButton.onClick.Invoke();
@@ -276,20 +273,6 @@ namespace Tests.Editor.Settings
             var labelObject = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
             labelObject.transform.SetParent(buttonObject.transform, false);
             labelObject.GetComponent<TextMeshProUGUI>().text = "FBX 임포트";
-            return buttonObject.GetComponent<Button>();
-        }
-
-        private static Button CreateLegacyRecordButton(Transform parent)
-        {
-            var buttonObject = new GameObject(
-                "MMD_Record_Button",
-                typeof(RectTransform),
-                typeof(Image),
-                typeof(Button));
-            buttonObject.transform.SetParent(parent, false);
-            var labelObject = new GameObject("Text", typeof(RectTransform), typeof(TextMeshProUGUI));
-            labelObject.transform.SetParent(buttonObject.transform, false);
-            labelObject.GetComponent<TextMeshProUGUI>().text = "MMD_Record";
             return buttonObject.GetComponent<Button>();
         }
 

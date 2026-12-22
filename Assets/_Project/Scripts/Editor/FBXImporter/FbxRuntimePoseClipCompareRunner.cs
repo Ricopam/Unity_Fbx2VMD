@@ -17,9 +17,9 @@ namespace Fbx2Vmd.FBXImporter
         private const string EvidenceDirectory = "Docs/Workflow/Local/progress/evidence";
         private const string PrimaryFbxPath = "Assets/_Project/FBX/satisfaction_2.fbx";
         private const string FallbackFbxPath = "Assets/Resources/Import_FBX/satisfaction_2.fbx";
-        private const string TestPrefabPath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab";
+        private const string TestPrefabPath = "Assets/_ManualReference/Models/TestModel/testPrefab.prefab";
         private const string ManualControllerPath = "Assets/_ManualReference/SampleAnimation/TestAnimator1_Manual.controller";
-        private const string FallbackControllerPath = "Assets/Plugins/VMDRecorderSample/SampleAnimation/TestAnimator1.controller";
+        private const string FallbackControllerPath = "Assets/_ManualReference/SampleAnimation/TestAnimator1.controller";
         private const string TempVariantDirectory = "Assets/_Project/Temp/FbxImportVariantDiagnostics";
         private const float FrameRate = 30f;
         private const float HighRotationDifferenceThresholdDegrees = 5f;
@@ -34,14 +34,14 @@ namespace Fbx2Vmd.FBXImporter
         private static readonly int[] SampleFrames = { 0, 90, 300, 396, 700, 900 };
         private static readonly FocusBone[] FocusBones =
         {
-            new FocusBone("RightUpperArm", HumanBodyBones.RightUpperArm, "Skeleton_RightArm", "右腕"),
-            new FocusBone("RightLowerArm", HumanBodyBones.RightLowerArm, "Skeleton_RightForeArm", "右ひじ"),
-            new FocusBone("RightHand", HumanBodyBones.RightHand, "Skeleton_RightHand", "右手首"),
-            new FocusBone("LeftUpperArm", HumanBodyBones.LeftUpperArm, "Skeleton_LeftArm", "左腕"),
-            new FocusBone("LeftLowerArm", HumanBodyBones.LeftLowerArm, "Skeleton_LeftForeArm", "左ひじ"),
-            new FocusBone("LeftHand", HumanBodyBones.LeftHand, "Skeleton_LeftHand", "左手首"),
-            new FocusBone("Head", HumanBodyBones.Head, "Skeleton_Head", "頭"),
-            new FocusBone("Chest", HumanBodyBones.Chest, "Skeleton_Spine1", "上半身2"),
+            new FocusBone("RightUpperArm", HumanBodyBones.RightUpperArm, "Skeleton_RightArm"),
+            new FocusBone("RightLowerArm", HumanBodyBones.RightLowerArm, "Skeleton_RightForeArm"),
+            new FocusBone("RightHand", HumanBodyBones.RightHand, "Skeleton_RightHand"),
+            new FocusBone("LeftUpperArm", HumanBodyBones.LeftUpperArm, "Skeleton_LeftArm"),
+            new FocusBone("LeftLowerArm", HumanBodyBones.LeftLowerArm, "Skeleton_LeftForeArm"),
+            new FocusBone("LeftHand", HumanBodyBones.LeftHand, "Skeleton_LeftHand"),
+            new FocusBone("Head", HumanBodyBones.Head, "Skeleton_Head"),
+            new FocusBone("Chest", HumanBodyBones.Chest, "Skeleton_Spine1"),
         };
 
         [MenuItem(MenuPath, false, 2126)]
@@ -298,29 +298,6 @@ namespace Fbx2Vmd.FBXImporter
             return string.Empty;
         }
 
-        public static string ResolveVmdBoneNameForTest(string focusBoneName)
-        {
-            foreach (FocusBone focusBone in FocusBones)
-            {
-                if (string.Equals(focusBone.Name, focusBoneName, StringComparison.Ordinal))
-                {
-                    return focusBone.VmdBoneName;
-                }
-            }
-
-            return string.Empty;
-        }
-
-        public static string BuildRuntimeImporterVmdSampleCsvForTest(IEnumerable<RuntimeImporterVmdSampleRow> rows)
-        {
-            return FbxPoseComparisonReportWriter.BuildRuntimeImporterVmdSampleCsv(rows);
-        }
-
-        public static Quaternion ConvertUnityRotationToVmdRotationForTest(Quaternion unityRotation)
-        {
-            return FbxPoseComparisonReportWriter.ConvertUnityRotationToVmdRotation(unityRotation);
-        }
-
         public static Quaternion SampleRawAssimpRotationKeysForTest(
             IReadOnlyList<RawAssimpRotationKey> keys,
             float timeSeconds)
@@ -493,19 +470,11 @@ namespace Fbx2Vmd.FBXImporter
         {
             Dictionary<PoseKey, SampledPose> runtimeSamples = SampleRuntimeImportedClip(projectRoot, assetPath, out string runtimeClipName);
             List<PoseComparisonRow> rows = BuildRows(unityImportedSamples, runtimeSamples);
-            List<RuntimeImporterVmdSampleRow> vmdSampleRows = BuildRuntimeImporterVmdSampleRows(
-                runtimeSamples,
-                "runtime_importer_local",
-                "flip_xz_runtime_importer_local");
             Dictionary<PoseKey, SampledPose> rawAssimpSamples = SampleRawAssimpImportedClip(
                 projectRoot,
                 assetPath,
                 out string rawAssimpAnimationName);
             List<PoseComparisonRow> rawAssimpRows = BuildRows(runtimeSamples, rawAssimpSamples);
-            List<RuntimeImporterVmdSampleRow> rawAssimpVmdSampleRows = BuildRuntimeImporterVmdSampleRows(
-                rawAssimpSamples,
-                "raw_assimp_channel",
-                "flip_xz_raw_assimp_channel");
             List<RawAssimpImportVariantComparison> rawAssimpImportVariants =
                 BuildRawAssimpImportVariantComparisons(projectRoot, assetPath, rawAssimpSamples);
             return new RuntimeImporterComparison
@@ -519,7 +488,6 @@ namespace Fbx2Vmd.FBXImporter
                     HighRotationDifferenceThresholdDegrees,
                     topRowLimit: 12),
                 Rows = rows,
-                VmdSampleRows = vmdSampleRows,
                 RawAssimpAnimationName = rawAssimpAnimationName,
                 RawAssimpRowCount = rawAssimpRows.Count,
                 RawAssimpSummary = BuildSummaryForTest(
@@ -528,7 +496,6 @@ namespace Fbx2Vmd.FBXImporter
                     HighRotationDifferenceThresholdDegrees,
                     topRowLimit: 12),
                 RawAssimpRows = rawAssimpRows,
-                RawAssimpVmdSampleRows = rawAssimpVmdSampleRows,
                 RawAssimpImportVariantSummary = BuildRawAssimpImportVariantSummaryForTest(
                     rawAssimpImportVariants,
                     defaultLikeThresholdDegrees: 1f,
@@ -564,10 +531,6 @@ namespace Fbx2Vmd.FBXImporter
                         HighRotationDifferenceThresholdDegrees,
                         topRowLimit: 8),
                     Rows = rows,
-                    VmdSampleRows = BuildRuntimeImporterVmdSampleRows(
-                        variantSamples,
-                        "raw_assimp_channel_" + spec.VariantName,
-                        "flip_xz_raw_assimp_channel_" + spec.VariantName),
                 });
             }
 
@@ -605,42 +568,6 @@ namespace Fbx2Vmd.FBXImporter
                     postProcessLabel: "no_postprocess",
                     postProcessSteps: (Assimp.PostProcessSteps)0),
             };
-        }
-
-        private static List<RuntimeImporterVmdSampleRow> BuildRuntimeImporterVmdSampleRows(
-            Dictionary<PoseKey, SampledPose> runtimeSamples,
-            string sourceMode,
-            string exportSourceMode)
-        {
-            var rows = new List<RuntimeImporterVmdSampleRow>();
-            foreach (SampledPose pose in runtimeSamples.Values)
-            {
-                FocusBone focus = FocusBones.FirstOrDefault(item => string.Equals(item.Name, pose.Bone, StringComparison.Ordinal));
-                if (string.IsNullOrEmpty(focus.Name) || string.IsNullOrEmpty(focus.VmdBoneName))
-                {
-                    continue;
-                }
-
-                rows.Add(new RuntimeImporterVmdSampleRow
-                {
-                    Frame = pose.Frame,
-                    TimeSeconds = pose.TimeSeconds,
-                    HumanBone = pose.Bone,
-                    VmdBoneName = focus.VmdBoneName,
-                    BoneIndex = Array.IndexOf(FocusBones, focus),
-                    SourceMode = sourceMode,
-                    ExportSourceMode = exportSourceMode,
-                    LocalRotation = pose.LocalRotation,
-                    ExportVmdRotation = FbxPoseComparisonReportWriter.ConvertUnityRotationToVmdRotation(pose.LocalRotation),
-                });
-            }
-
-            rows.Sort((left, right) =>
-            {
-                int frameCompare = left.Frame.CompareTo(right.Frame);
-                return frameCompare != 0 ? frameCompare : string.Compare(left.VmdBoneName, right.VmdBoneName, StringComparison.Ordinal);
-            });
-            return rows;
         }
 
         private static Dictionary<PoseKey, SampledPose> SampleRawAssimpImportedClip(
@@ -961,7 +888,6 @@ namespace Fbx2Vmd.FBXImporter
             return AssetDatabase.LoadAssetAtPath<AnimationClip>(assetPath);
         }
 
-
         private static string GetArgumentValue(string name)
         {
             string[] args = Environment.GetCommandLineArgs();
@@ -976,7 +902,6 @@ namespace Fbx2Vmd.FBXImporter
             return null;
         }
 
-
         private static string SanitizeName(string value)
         {
             var builder = new StringBuilder(value.Length);
@@ -988,21 +913,18 @@ namespace Fbx2Vmd.FBXImporter
             return builder.ToString();
         }
 
-
         private readonly struct FocusBone
         {
-            public FocusBone(string name, HumanBodyBones humanBone, string runtimeSkeletonBoneName, string vmdBoneName)
+            public FocusBone(string name, HumanBodyBones humanBone, string runtimeSkeletonBoneName)
             {
                 Name = name;
                 HumanBone = humanBone;
                 RuntimeSkeletonBoneName = runtimeSkeletonBoneName;
-                VmdBoneName = vmdBoneName;
             }
 
             public string Name { get; }
             public HumanBodyBones HumanBone { get; }
             public string RuntimeSkeletonBoneName { get; }
-            public string VmdBoneName { get; }
         }
 
         private readonly struct PoseKey : IEquatable<PoseKey>
@@ -1079,12 +1001,10 @@ namespace Fbx2Vmd.FBXImporter
             public int RowCount;
             public ClipComparisonSummary Summary;
             public List<PoseComparisonRow> Rows;
-            public List<RuntimeImporterVmdSampleRow> VmdSampleRows;
             public string RawAssimpAnimationName;
             public int RawAssimpRowCount;
             public ClipComparisonSummary RawAssimpSummary;
             public List<PoseComparisonRow> RawAssimpRows;
-            public List<RuntimeImporterVmdSampleRow> RawAssimpVmdSampleRows;
             public RawAssimpImportVariantSummary RawAssimpImportVariantSummary;
             public List<RawAssimpImportVariantComparison> RawAssimpImportVariants;
         }
@@ -1097,7 +1017,6 @@ namespace Fbx2Vmd.FBXImporter
             public string AnimationName;
             public ClipComparisonSummary ComparisonToDefault;
             public List<PoseComparisonRow> Rows;
-            public List<RuntimeImporterVmdSampleRow> VmdSampleRows;
         }
 
         public sealed class RawAssimpImportVariantSummary
@@ -1127,19 +1046,6 @@ namespace Fbx2Vmd.FBXImporter
             public bool PreservePivots { get; }
             public string PostProcessLabel { get; }
             public Assimp.PostProcessSteps PostProcessSteps { get; }
-        }
-
-        public sealed class RuntimeImporterVmdSampleRow
-        {
-            public int Frame;
-            public float TimeSeconds;
-            public string HumanBone;
-            public string VmdBoneName;
-            public int BoneIndex;
-            public string SourceMode;
-            public string ExportSourceMode;
-            public Quaternion LocalRotation;
-            public Quaternion ExportVmdRotation;
         }
 
         public sealed class RawAssimpRotationKey

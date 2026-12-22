@@ -75,7 +75,6 @@ namespace Fbx2Vmd.FBXImporter
             CleanupHumanoidMotionPlayback();
             _idlePoseGuard?.Apply();
             _isProcessing = true;
-            _recordingController.ClearActiveRecordingSubscription();
             CleanupActiveGhost();
         }
 

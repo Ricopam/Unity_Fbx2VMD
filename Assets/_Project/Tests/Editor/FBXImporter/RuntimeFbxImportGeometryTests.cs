@@ -10,7 +10,7 @@ namespace Tests.Editor.FBXImporter
 {
     public class RuntimeFbxImportGeometryTests
     {
-        private const string SampleFbxPath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/test.fbx";
+        private const string SampleFbxPath = "Assets/_ManualReference/Models/TestModel/test.fbx";
         private const float BoundsSizeToleranceRatio = 0.05f;
 
         [Test]

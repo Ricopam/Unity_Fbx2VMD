@@ -14,7 +14,7 @@ namespace Tests.Editor.FBXImporter
         private const string TargetAssetPath =
             "Assets/_Project/Model/YYB Hatsune Miku_default/YYB Hatsune Miku_default_1.0ver.fbx";
         private const string TestPrefabAssetPath =
-            "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab";
+            "Assets/_ManualReference/Models/TestModel/testPrefab.prefab";
         private const int FixtureSleeveVertexIndex = 17178;
 
         [Test]

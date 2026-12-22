@@ -190,7 +190,6 @@ namespace Fbx2Vmd.FBXImporter.Editor
             s.FingerReferenceInstance.name = $"EditorFingerReference_{referencePrefab.name}";
             s.FingerReferenceInstance.hideFlags = HideFlags.HideAndDontSave;
             s.FingerReferenceInstance.transform.SetParent(owner.transform, false);
-            DisableReferenceRecordingComponents(s.FingerReferenceInstance);
             s.FingerReferenceInstance.SetActive(true);
 
             foreach (Renderer renderer in s.FingerReferenceInstance.GetComponentsInChildren<Renderer>(true))
@@ -268,39 +267,6 @@ namespace Fbx2Vmd.FBXImporter.Editor
                 owner._hasEditorReferenceHipsRestLocalPosition = true;
             }
             Debug.Log($"[PoseSpaceRetargeter] Manual Animator finger reference ready: prefab={referencePrefab.name}, controller={referenceController.name}, state={stateName}, clip={referenceClip.name}, muscles={s.FingerReferenceMuscleIndices.Count}, hipsRest={(owner._hasEditorReferenceHipsRestLocalPosition ? owner._editorReferenceHipsRestLocalPosition.y.ToString("F4") : "N/A")}");
-        }
-
-        private static void DisableReferenceRecordingComponents(GameObject referenceInstance)
-        {
-            if (referenceInstance == null)
-            {
-                return;
-            }
-
-            int disabledSampleCodeCount = 0;
-            foreach (global::HumanoidSampleCode sampleCode in referenceInstance.GetComponentsInChildren<global::HumanoidSampleCode>(true))
-            {
-                sampleCode.AutoStartRecording = false;
-                sampleCode.enabled = false;
-                disabledSampleCodeCount++;
-            }
-
-            int disabledRecorderCount = 0;
-            foreach (global::UnityHumanoidVMDRecorder recorder in referenceInstance.GetComponentsInChildren<global::UnityHumanoidVMDRecorder>(true))
-            {
-                if (recorder.IsRecording)
-                {
-                    recorder.StopRecording();
-                }
-
-                recorder.enabled = false;
-                disabledRecorderCount++;
-            }
-
-            if (disabledSampleCodeCount > 0 || disabledRecorderCount > 0)
-            {
-                Debug.Log($"[PoseSpaceRetargeter] Manual finger reference recording components disabled. sampleCode={disabledSampleCodeCount}, recorder={disabledRecorderCount}");
-            }
         }
 
         public void ApplyMuscleReference(PoseSpaceRetargeter owner, ref HumanPose pose)

@@ -38,7 +38,7 @@ namespace Fbx2Vmd.FBXImporter
         public bool logRetargetRootDeltaSpikes { get => _logRetargetRootDeltaSpikes; private set => _logRetargetRootDeltaSpikes = value; }
 
         [Header("Hips Local Position Spike Guard")]
-        [Tooltip("Target Hips localPosition outliers are clamped per frame to prevent one-frame body teleport artifacts in exported VMD.")]
+        [Tooltip("Target Hips localPosition outliers are clamped per frame to prevent one-frame body teleport artifacts.")]
         [FormerlySerializedAs("clampRetargetHipsLocalPositionSpikes")]
         [SerializeField] private bool _clampRetargetHipsLocalPositionSpikes= false;
         public bool clampRetargetHipsLocalPositionSpikes { get => _clampRetargetHipsLocalPositionSpikes; private set => _clampRetargetHipsLocalPositionSpikes = value; }
@@ -69,7 +69,7 @@ namespace Fbx2Vmd.FBXImporter
         [SerializeField] private float _GroundingDeadZone= 0.005f;
         public float GroundingDeadZone { get => _GroundingDeadZone; private set => _GroundingDeadZone = value; }
 
-        [Tooltip("초기 접지 확정 뒤에 타깃 root Y를 고정합니다. MMD VMD export에서는 이후 프레임의 발 빠짐을 막기 위해 기본 비활성화합니다.")]
+        [Tooltip("초기 접지 확정 뒤에 타깃 root Y를 고정합니다. 이후 프레임의 발 빠짐을 막기 위해 기본 비활성화합니다.")]
         [FormerlySerializedAs("FreezeRootYAfterInitialGrounding")]
         [SerializeField] private bool _FreezeRootYAfterInitialGrounding= true;
         public bool FreezeRootYAfterInitialGrounding { get => _FreezeRootYAfterInitialGrounding; private set => _FreezeRootYAfterInitialGrounding = value; }
@@ -203,7 +203,6 @@ namespace Fbx2Vmd.FBXImporter
         private AssimpFBXImporter _fbxImporter;
         private FBXImportController _importController;
         private FBXConversionCoordinator _conversionCoordinator;
-        private VMDRecordingController _recordingController;
         private HumanoidMotionPlaybackController _humanoidMotionPlaybackController;
         private HumanoidMotionRecordingController _humanoidMotionRecordingController;
         private NativeSkinningCorrectionPlaybackDriver
@@ -220,41 +219,8 @@ namespace Fbx2Vmd.FBXImporter
         private FBXSessionState _sessionState = FBXSessionState.Idle;
         internal bool _isProcessing;
         private GameObject _activeGhostContainer;
-        private PoseSpaceRetargeter _activeRetargeter;
         private TargetIdlePoseGuard _idlePoseGuard;
-#if UNITY_EDITOR
-        private FBXEditorDiagnosticSession _editorDiagnosticSession;
-        internal Coroutine _editorDiagnosticBatchAdvanceCoroutine;
-#endif
         #endregion
-
-        public enum EditorDiagnosticSmokeSegment
-        {
-            Head,
-            Middle,
-            Tail
-        }
-
-#if UNITY_EDITOR
-        public event Action<string, VmdSaveResult> EditorDiagnosticSmokeFinished
-        {
-            add => EditorDiagnosticSession.Finished += value;
-            remove => EditorDiagnosticSession.Finished -= value;
-        }
-
-        internal FBXEditorDiagnosticSession EditorDiagnosticSession
-        {
-            get
-            {
-                if (_editorDiagnosticSession == null)
-                {
-                    _editorDiagnosticSession = new FBXEditorDiagnosticSession();
-                }
-
-                return _editorDiagnosticSession;
-            }
-        }
-#endif
 
         public bool IsProcessing => _isProcessing;
 
@@ -312,11 +278,6 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         public bool ShouldSaveToImportFolder => _shouldSaveToImportFolder;
-        public bool ShouldRecordVmdAfterImport
-        {
-            get => _shouldRecordVmdAfterImport;
-            set => _shouldRecordVmdAfterImport = value;
-        }
         internal FBXImportController ImportController => _importController;
         internal FBXConversionCoordinator ConversionCoordinator => _conversionCoordinator;
         internal FBXSessionState SessionState => _sessionState;
@@ -379,12 +340,9 @@ namespace Fbx2Vmd.FBXImporter
             : string.Empty;
 #if UNITY_EDITOR
         internal bool ShouldUseEditorHumanoidPlaybackSession =>
-            Application.isPlaying && !EditorDiagnosticSession.IsRecordingOverrideActive;
+            Application.isPlaying;
 #else
         internal bool ShouldUseEditorHumanoidPlaybackSession => false;
-        // 빌드에서는 자동 녹화가 꺼진 임포트를 대화형 재생 세션으로 연다.
-        internal bool ShouldUseRuntimeHumanoidPlaybackSession =>
-            !ShouldRecordVmdAfterImport;
 #endif
         internal bool ShouldFaceTargetToCameraOnIdle =>
             _idlePoseGuard != null && _idlePoseGuard.ShouldFaceTargetToCameraOnIdle;

@@ -126,7 +126,7 @@ namespace Fbx2Vmd.FBXImporter
         [SerializeField] private float _manualAnimatorThumbBasePositionMaxOffset= 0.03f;
         public float manualAnimatorThumbBasePositionMaxOffset { get => _manualAnimatorThumbBasePositionMaxOffset; private set => _manualAnimatorThumbBasePositionMaxOffset = value; }
 
-        [Tooltip("손가락 기준 평가에 사용할 수동 기준 프리팹입니다. 비워두면 VMDRecorderSample testPrefab을 자동으로 찾습니다.")]
+        [Tooltip("손가락 기준 평가에 사용할 수동 기준 프리팹입니다. 비워두면 _ManualReference의 testPrefab을 자동으로 찾습니다.")]
         [FormerlySerializedAs("manualFingerReferencePrefab")]
         [SerializeField] private GameObject _manualFingerReferencePrefab;
         public GameObject manualFingerReferencePrefab { get => _manualFingerReferencePrefab; private set => _manualFingerReferencePrefab = value; }

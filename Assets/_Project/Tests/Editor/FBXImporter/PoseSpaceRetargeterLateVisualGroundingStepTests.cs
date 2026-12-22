@@ -153,7 +153,7 @@ namespace Tests.Editor.FBXImporter
                 lateVisualGroundingSmoothing: 0.25f,
                 maxLateVisualGroundingStepPerFrame: 0.003f);
 
-            Assert.That(step, Is.EqualTo(0.010f).Within(0.0001f), "Mesh penetration must be resolved in the current frame instead of leaking below-floor frames into the VMD capture.");
+            Assert.That(step, Is.EqualTo(0.010f).Within(0.0001f), "Mesh penetration must be resolved in the current frame instead of leaking below-floor frames into the capture.");
         }
 
         [Test]

@@ -47,7 +47,7 @@ namespace Fbx2Vmd.Tests.Editor.Profiling
             };
             record.stages.Add(new ProfilingStageSample { stage = "LoadingFbx", deltaMs = 200f, calls = 1 });
             record.stages.Add(new ProfilingStageSample { stage = "Retargeting", deltaMs = 3500f, calls = 1 });
-            record.stages.Add(new ProfilingStageSample { stage = "WriteVmd", deltaMs = 500f, calls = 1 });
+            record.stages.Add(new ProfilingStageSample { stage = "WriteOutput", deltaMs = 500f, calls = 1 });
             File.WriteAllText(_reportPath, JsonUtility.ToJson(record, true));
             File.WriteAllText(_jevPath,
                 "{\"status\":\"ok\",\"model\":\"e2e\",\"entries\":[{\"kind\":\"bottleneck\",\"stage\":\"Retargeting\"," +

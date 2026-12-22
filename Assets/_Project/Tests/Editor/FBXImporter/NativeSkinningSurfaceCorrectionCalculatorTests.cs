@@ -695,7 +695,7 @@ namespace Tests.Editor.FBXImporter
             const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic |
                 BindingFlags.Static | BindingFlags.Instance;
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab");
+                "Assets/_ManualReference/Models/TestModel/testPrefab.prefab");
             Assert.That(prefab, Is.Not.Null);
             GameObject target = UnityEngine.Object.Instantiate(prefab);
             target.hideFlags = HideFlags.HideAndDontSave;

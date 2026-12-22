@@ -17,7 +17,6 @@ namespace Tests.Editor.Upgrade
             "MagicaClothV2", "MagicaClothV2.Editor",
             "FinalIK", "FinalIK.Editor",
             "StandaloneFileBrowser",
-            "VMDRecorderSample",
             "uLipSync.Runtime", "uLipSync.Editor",
             "MMD4Mecanim", "MMD4MecanimEditor",
             "AssimpNet",

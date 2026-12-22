@@ -20,8 +20,6 @@ export const UNITY_COMMANDS = {
   preselection: "capture_preselection_state",
   playback: "capture_playback_seek_evidence",
   invalidInput: "capture_invalid_input_evidence",
-  fullRegression: "capture_satisfaction_full_regression_evidence_208s_4k",
-  fullNamedVmd: "capture_satisfaction_full_named_vmd",
   productUi: "capture_product_ui_flow",
   vrmExport: "capture_satisfaction_vrm",
   motionRecording: "capture_motion_recording_evidence"
@@ -56,9 +54,6 @@ export interface UnityClientOptions {
   pickupTimeoutMs?: number;
   /** 이전 요청 잔여·진행 중 처리로 runner가 busy일 때 idle이 될 때까지 기다리는 유예. */
   busyGraceMs?: number;
-  /** 요청/상태 파일명 — F13 시각 비교는 yyb_visual_compare_* 쌍을 쓴다. */
-  requestFileName?: string;
-  statusFileName?: string;
 }
 
 export class UnityBusyError extends Error {}
@@ -72,8 +67,8 @@ export class UnityCommandFailedError extends Error {
 
 export function createUnityClient(options: UnityClientOptions) {
   const runtimeRoot = path.join(options.projectRoot, "Docs", "Workflow", "Local", "runtime");
-  const requestPath = path.join(runtimeRoot, options.requestFileName ?? "fbx_smoke_request.json");
-  const statusPath = path.join(runtimeRoot, options.statusFileName ?? "fbx_smoke_status.json");
+  const requestPath = path.join(runtimeRoot, "fbx_smoke_request.json");
+  const statusPath = path.join(runtimeRoot, "fbx_smoke_status.json");
   const pickupTimeoutMs = options.pickupTimeoutMs ?? 240_000;
   const busyGraceMs = options.busyGraceMs ?? 120_000;
 

@@ -216,15 +216,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   recordingFBXVmdPipeline: {fileID: 721950035}
-  manualRecordButton: {fileID: 0}
-  recordingController: {fileID: 0}
-  enableRecordingDiagnostics: 0
-  useDeterministicCaptureFramerateForDiagnostics: 0
-  enableDiagnosticFingerCloseups: 1
-  recordingCaptureQuality: 2
-  customRecordingCaptureWidth: 3840
-  customRecordingCaptureHeight: 2160
-  applyDiagnosticsToFBXVmdPipelineOnAwake: 1
   settingsPopup: {fileID: 0}
   openSettingsPopupOnStart: 1
   showGameViewMotionControls: 0
@@ -257,7 +248,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 352780157}
-  - component: {fileID: 352780158}
   m_Layer: 0
   m_Name: Center
   m_TagString: Untagged
@@ -280,18 +270,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &352780158
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 352780156}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5a2642d2ccec776419eb847727885c96, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!1 &515907366
 GameObject:
   m_ObjectHideFlags: 0
@@ -691,11 +669,6 @@ MonoBehaviour:
   _ThumbIndexSpreadGuardWeight: 1
   _ThumbMaxSegmentBendAngle: 10
   _ThumbSegmentStraightenWeight: 0.9
-  _startDelay: 1
-  _vmdRecordingPlaybackSpeed: 1
-  _useKnownMmdReferenceTiming: 0
-  _RetargetPrewarmFrameCount: 6
-  _additionalVmdCopyFolder: 
   _motionVideoOutputFolder: 
   _motionVideoFormat: 0
   _motionVideoFrameRate: 30
@@ -706,15 +679,6 @@ MonoBehaviour:
   _motionVideoRangeEnabled: 0
   _motionVideoRangeStartFrame: 0
   _motionVideoRangeEndFrame: 0
-  _enableRecordingDiagnostics: 0
-  _useDeterministicCaptureFramerateForDiagnostics: 0
-  _enableDiagnosticFingerCloseups: 1
-  _recordingCaptureQuality: 0
-  _customRecordingCaptureWidth: 3840
-  _customRecordingCaptureHeight: 2160
-  _failEditorSmokeOnThumbRisk: 1
-  _editorSmokeMaxGenericThumbAnatomyRisk: 0.4
-  _editorSmokeMaxYybDeformationRisk: 0.35
   _clampRetargetVisualClipStep: 0
   _RetargetVisualClipFrameRate: 30
   _smoothRetargetPoseOnVisualStepSpike: 1
@@ -832,7 +796,6 @@ MonoBehaviour:
   _YybArmSwingRaisedPoseMaxHandBelowShoulderRatio: 0.05
   _YybArmSwingRaisedPoseMaxHandHorizontalReachRatio: 0.55
   _shouldSaveToImportFolder: 0
-  _shouldRecordVmdAfterImport: 0
   _targetCharacter: {fileID: 0}
   _shouldUseLegacyPoseSpaceFacingCorrection: 0
   _shouldPreserveFbxRootRotation: 0
@@ -922,8 +885,6 @@ GameObject:
   - component: {fileID: 963194228}
   - component: {fileID: 963194227}
   - component: {fileID: 963194226}
-  - component: {fileID: 963194229}
-  - component: {fileID: 963194230}
   - component: {fileID: 963194231}
   m_Layer: 0
   m_Name: Main Camera
@@ -1006,39 +967,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 180, z: 0}
---- !u!114 &963194229
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 963194225}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fccde3db44d69db47a1456aeadb8e7a4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  RecordMainCamera: 0
-  UseAbsoluteCoordinateSystem: 1
-  IgnoreInitialPosition: 0
-  IgnoreInitialRotation: 0
-  Offset: {x: 0, y: 0, z: 0}
-  KeyReductionLevel: 3
---- !u!114 &963194230
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 963194225}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d070a772a8326304db08dfda42792a55, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  CameraVMDName: testCameraVMD.vmd
-  StartRecordingTime: 0.5
-  StopRecordingTime: 30
 --- !u!114 &963194231
 MonoBehaviour:
   m_ObjectHideFlags: 0

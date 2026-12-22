@@ -1,7 +1,7 @@
 namespace Fbx2Vmd.FBXImporter
 {
     /// <summary>
-    /// FBX에서 VMD로 변환하는 요청을 전달하는 DTO임.
+    /// FBX를 불러오는 요청을 전달하는 DTO임.
     /// </summary>
     public class FBXConversionRequest
     {

@@ -126,7 +126,7 @@ namespace Fbx2Vmd.FBXImporter
 
             string path = Path.Combine(
                 Directory.GetParent(Application.dataPath)?.FullName ?? Application.dataPath,
-                "Docs", "Workflow", "Local", "vmd-analysis",
+                "Docs", "Workflow", "Local", "bone-trajectory",
                 $"{_clip.name}-clip-trajectory.csv");
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             _running = true;

@@ -113,7 +113,7 @@ namespace Tests.Editor.FBXImporter
                 ("passed", true),
                 ("manifest_path", "manifest.json"),
                 ("failure_stage", ""),
-                ("output_path", "smoke_satisfaction_2_2s.vmd"),
+                ("output_path", "smoke_satisfaction_2_2s.mp4"),
                 ("frame_count", 60),
                 ("file_size_bytes", 360000L),
                 ("capture_path", "game-view.png"),
@@ -133,7 +133,7 @@ namespace Tests.Editor.FBXImporter
             Assert.That(statusJson, Does.Contain("\"command\": \"capture\""));
             Assert.That(statusJson, Does.Contain("\"message\": \"완료\""));
             Assert.That(statusJson, Does.Contain("\"passed\": true"));
-            Assert.That(statusJson, Does.Contain("\"output_path\": \"smoke_satisfaction_2_2s.vmd\""));
+            Assert.That(statusJson, Does.Contain("\"output_path\": \"smoke_satisfaction_2_2s.mp4\""));
             Assert.That(statusJson, Does.Contain("\"frame_count\": 60"));
             Assert.That(statusJson, Does.Contain("\"file_size_bytes\": 360000"));
             Assert.That(statusJson, Does.Contain("\"capture_path\": \"game-view.png\""));

@@ -23,12 +23,6 @@ namespace Fbx2Vmd.FBXImporter
         {
             // 배치 검증 뒤 남을 수 있는 분리형 엄지 helper 위치를 다음 기준 캡처 전에 복원함.
             _idlePoseGuard?.Apply();
-#if UNITY_EDITOR
-            if (EditorDiagnosticSession.IsRecordingOverrideActive)
-            {
-                LogEditorSmokeThumbState("prepare-target-after-idle-restore");
-            }
-#endif
         }
 
         /// <summary>
@@ -55,39 +49,11 @@ namespace Fbx2Vmd.FBXImporter
             Debug.LogError($"[FBXImport] FBX 처리 실패함. 메시지={message}{exceptionDetails}");
 
             SetSessionState(FBXSessionState.Failed, message, 0f, shouldLog: false);
-            _recordingController?.ClearActiveRecordingSubscription();
             CleanupHumanoidMotionPlayback();
             CleanupActiveGhost();
             ResetTargetStateAfterSession(recaptureGuardBaselines: false);
-#if UNITY_EDITOR
-            NotifyEditorSmokeFinished(VmdSaveResult.Fail("", message));
-            ClearEditorSmokeOverride();
-#endif
             _isProcessing = false;
         }
-
-        internal void LogRetargetPlaybackStabilitySummary()
-        {
-            RetargetingDiagnosticReporter.LogPlaybackStability(_activeRetargeter);
-        }
-
-#if UNITY_EDITOR
-        internal void LogEditorSmokeThumbState(string stage)
-        {
-            if (!EditorDiagnosticSession.IsRecordingOverrideActive || targetCharacter == null)
-            {
-                return;
-            }
-
-            RetargetingDiagnosticReporter.LogEditorSmokeThumbState(
-                stage,
-                EditorDiagnosticSession.CurrentFbxFileName,
-                EditorDiagnosticSession.Segment,
-                EffectiveThumbProjectionMinPalmNormal,
-                targetCharacter,
-                _activeRetargeter);
-        }
-#endif
 
         internal void SetSessionState(FBXSessionState state, string message, float progress, bool shouldLog = true)
         {
@@ -104,43 +70,6 @@ namespace Fbx2Vmd.FBXImporter
             {
                 Debug.Log($"[FBXImport] 상태 변경됨. 상태={state}, 메시지={message}");
             }
-
-            ApplyRecorderSessionState(state, message, progress);
-        }
-
-        private void ApplyRecorderSessionState(
-            FBXSessionState state,
-            string message,
-            float progress)
-        {
-            HumanoidSampleCode recorder = GetRecorderController();
-            if (recorder == null)
-            {
-                return;
-            }
-
-            switch (state)
-            {
-                case FBXSessionState.Failed:
-                    recorder.SetError(message);
-                    break;
-                case FBXSessionState.Cancelled:
-                case FBXSessionState.Ready:
-                case FBXSessionState.PreviewPaused:
-                    recorder.SetReady(message);
-                    break;
-                case FBXSessionState.Success:
-                    recorder.SetProcessingStatus(message, 1f);
-                    break;
-                default:
-                    recorder.SetProcessingStatus(message, progress);
-                    break;
-            }
-        }
-
-        private HumanoidSampleCode GetRecorderController()
-        {
-            return targetCharacter != null ? targetCharacter.GetComponent<HumanoidSampleCode>() : null;
         }
 
         private void TickHumanoidMotionPlayback(float deltaTimeSeconds)
@@ -263,42 +192,15 @@ namespace Fbx2Vmd.FBXImporter
                 : TryStartImportedMotionPlaybackNow();
         }
 
-        private void DisableIndependentRecorderAutoStart()
-        {
-            // 파이프라인이 자동 녹화 수명주기를 소유하므로 recorder의 독립 Start() 녹화를 차단함.
-            HumanoidSampleCode recorder = GetRecorderController();
-            if (recorder != null)
-            {
-                recorder.AutoStartRecording = false;
-            }
-        }
-
         internal void CleanupActiveGhost()
         {
             if (_activeGhostContainer == null)
             {
-                _activeRetargeter = null;
                 return;
             }
 
-            bool destroyImmediately = false;
-#if UNITY_EDITOR
-            // Diagnostic smokes chain multiple sessions in one play session. Deferred
-            // destroy leaves the previous ghost alive until end-of-frame, which can
-            // contaminate the next session's thumb/helper baselines.
-            destroyImmediately = EditorDiagnosticSession.IsRecordingOverrideActive;
-#endif
-
-            if (destroyImmediately)
-            {
-                DestroyImmediate(_activeGhostContainer);
-            }
-            else
-            {
-                Destroy(_activeGhostContainer);
-            }
+            Destroy(_activeGhostContainer);
             _activeGhostContainer = null;
-            _activeRetargeter = null;
         }
 
     }

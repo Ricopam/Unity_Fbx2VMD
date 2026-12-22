@@ -19,8 +19,7 @@ namespace Tests.Editor.Settings
         private static string ReadRecordingSettingSources() =>
             File.ReadAllText(RecordingSettingSourcePath) +
             File.ReadAllText("Assets/_Project/Scripts/Settings/RecordingSetting.Settings.cs") +
-            File.ReadAllText("Assets/_Project/Scripts/Settings/RecordingSetting.SharedSettings.cs") +
-            File.ReadAllText("Assets/_Project/Scripts/Settings/RecordingSetting.Diagnostics.cs");
+            File.ReadAllText("Assets/_Project/Scripts/Settings/RecordingSetting.SharedSettings.cs");
 
         [Test]
         public void Given_SameImportCommandTwice_When_Processing_Then_StartsOnceAndConsumesEachEnvelope()

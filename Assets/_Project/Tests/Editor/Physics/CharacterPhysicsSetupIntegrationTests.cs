@@ -290,7 +290,7 @@ namespace Tests.Editor.ClothPhysics
         }
 
         const string PronamaChanPrefabPath =
-            "Assets/Plugins/VMDRecorderSample/Models/PronamaChan/PronamaChan.prefab";
+            "Assets/_ManualReference/Models/PronamaChan/PronamaChan.prefab";
 
         /// <summary>
         /// Phase 3 실모델 검증: PronamaChan은 Avatar 없는 Generic 리그라

@@ -7,7 +7,7 @@ using Stopwatch = System.Diagnostics.Stopwatch;
 namespace Fbx2Vmd.Profiling
 {
     /// <summary>
-    /// FBX→VMD 변환 세션 1회를 작업(Run) 단위로 계측하는 정적 레코더입니다.
+    /// FBX 가져오기·재생 세션 1회를 작업(Run) 단위로 계측하는 정적 레코더입니다.
     /// BeginConversionSession에서 BeginRun, SetSessionState에서 NoteStage가 호출됩니다.
     /// 활성 런이 없으면 모든 호출이 즉시 반환되어 오버헤드가 무시할 수준입니다.
     /// 메인 스레드 전용으로 설계했습니다.

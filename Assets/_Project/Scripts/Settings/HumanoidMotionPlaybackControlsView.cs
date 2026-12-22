@@ -13,7 +13,6 @@ namespace Fbx2Vmd.Settings
     internal sealed partial class HumanoidMotionPlaybackControlsView : MonoBehaviour
     {
         private const string ImportButtonName = "FBX_Button";
-        private const string LegacyRecordButtonName = "MMD_Record_Button";
         private const string RecordButtonName = "FBX_Record_Button";
         private const string PlayPauseButtonName = "FBX_PlayPause_Button";
         private const string StopButtonName = "FBX_Stop_Button";
@@ -27,8 +26,6 @@ namespace Fbx2Vmd.Settings
         private const float MinimumTimelineFontSize = 12f;
 
         private FBXVmdPipeline _pipeline;
-        private Button _legacyRecordButton;
-        private bool _wasLegacyRecordButtonActive;
         private Button _recordButton;
         private Button _playPauseButton;
         private Button _stopButton;
@@ -76,22 +73,11 @@ namespace Fbx2Vmd.Settings
             DestroyControlButton(_recordButton);
             DestroyControlButton(_stopButton);
             DestroyControlObject(_timelineSlider);
-            if (_legacyRecordButton != null)
-            {
-                _legacyRecordButton.gameObject.SetActive(_wasLegacyRecordButtonActive);
-            }
         }
 
         private void Build(FBXVmdPipeline pipeline, Button template)
         {
             Bind(pipeline);
-            _legacyRecordButton = FindButton( template.transform.parent, LegacyRecordButtonName);
-            if (_legacyRecordButton != null)
-            {
-                _wasLegacyRecordButtonActive = _legacyRecordButton.gameObject.activeSelf;
-                _legacyRecordButton.gameObject.SetActive(false);
-            }
-
             // 조작 버튼은 우하단에 위에서 아래로 쌓고, 타임라인은 좌하단에 둬
             // 상단·중앙의 캐릭터 표시 영역과 겹치지 않게 함.
             _recordButton = CreateControlButton( template, RecordButtonName, "녹화", ControlBottomMargin + ButtonVerticalSpacing * 2f, HandleRecordClick);

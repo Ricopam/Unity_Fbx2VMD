@@ -50,8 +50,6 @@ namespace Tests.Editor.Settings
         private const string GameViewScaleAutoApplierTypeName =
             "Fbx2Vmd.Settings.EditorTools.GraphicSettingGameViewScaleAutoApplier, Assembly-CSharp-Editor";
         private const string MainRecordingScenePath = "Assets/_Project/Scene/Main_Recoding.unity";
-        private const string ManualRecordButtonName = "MMD_Record_Button";
-        private const string ManualRecordMethodName = "StartManualRecording";
         private const float ReferenceMp4ViewportCenterY = 0.28f;
         private const float ReferenceMp4ViewportHeight = 0.56f;
         // 참조 mp4의 검정 배경색. 알파 0은 MOV 투명 녹화가 배경을 투명하게 산출하도록 하는 값임.
@@ -655,16 +653,7 @@ namespace Tests.Editor.Settings
                 sceneConfiguratorSource.IndexOf(framingCall),
                 Is.GreaterThan(sceneConfiguratorSource.IndexOf(recordingCall)));
             Assert.That(sceneConfiguratorSource, Does.Not.Contain("ConfigureRecordingControls("));
-            Assert.That(sceneConfiguratorSource, Does.Not.Contain("ManualRecordButtonName"));
-            Assert.That(
-                sceneConfiguratorSource,
-                Does.Not.Contain("ManualRecordingButtonBindingApplier.Apply("));
             Assert.That(sceneConfiguratorSource, Does.Not.Contain("recodingSetting"));
-            Assert.That(recordingConfiguratorSource, Does.Contain("recordingCaptureQuality"));
-            Assert.That(recordingConfiguratorSource, Does.Contain("customRecordingCaptureWidth"));
-            Assert.That(
-                recordingConfiguratorSource,
-                Does.Contain("ManualRecordingButtonBindingApplier.Apply("));
             Assert.That(recordingConfiguratorSource, Does.Not.Contain("interface "));
         }
 
@@ -876,7 +865,6 @@ namespace Tests.Editor.Settings
             Assert.That(verifiedPresetFields, Does.Contain("renderSharpness"));
             Assert.That(verifiedPresetFields, Does.Not.Contain("targetCamera"));
             Assert.That(verifiedPresetFields, Does.Not.Contain("captureQuality"));
-            Assert.That(verifiedPresetFields, Does.Not.Contain("manualRecordButton"));
 
             string[] textureLabels = (string[])InvokeStatic(schemaType, "GetPresetOptionLabels", "textureResolution");
             Assert.That(textureLabels, Is.EqualTo(new[] { "작업용 2K", "표준 4K", "검수용 원본(최대 8K)", "세부값 직접 입력" }));
@@ -1262,7 +1250,7 @@ namespace Tests.Editor.Settings
             Component backgroundSetting = settingRoot.GetComponent(backgroundSettingType);
             Assert.That(backgroundSetting, Is.Not.Null, "Setting must have BackgroundColorSetting for GameView background control.");
             Component recodingSetting = settingRoot.GetComponent(recodingSettingType);
-            Assert.That(recodingSetting, Is.Not.Null, "Setting must have RecordingSetting for manual recording control.");
+            Assert.That(recodingSetting, Is.Not.Null, "Setting must have RecordingSetting for recording control.");
 
             var targetCamera = GetField<Camera>(component, "targetCamera");
             Assert.That(targetCamera, Is.EqualTo(Camera.main), "GraphicSetting must target the Main Camera by default.");
@@ -1302,19 +1290,8 @@ namespace Tests.Editor.Settings
 
             Component fileManager = UnityEngine.Object.FindFirstObjectByType(RequireType(FBXVmdPipelineTypeName)) as Component;
             Assert.That(fileManager, Is.Not.Null, "Main_recoding scene must keep FBXVmdPipeline for recording control.");
-            Component recordingController = ResolveRecordingController(fileManager);
-            Assert.That(recordingController, Is.Not.Null, "Main_recoding target must keep HumanoidSampleCode for manual recording.");
-            // 수동 VMD 녹화 기능은 개발 중지 상태라 버튼이 비활성일 수 있어 비활성 포함으로 탐색한다.
-            Button manualRecordButton = FindManualRecordButton();
-            Assert.That(manualRecordButton, Is.Not.Null, "Main_recoding must keep a wired manual MMD recording button.");
             Assert.That(GetField<Component>(recodingSetting, "recordingFBXVmdPipeline"), Is.EqualTo(fileManager),
                 "RecordingSetting must show which FBXVmdPipeline owns the recording flow.");
-            Assert.That(GetField<Button>(recodingSetting, "manualRecordButton"), Is.EqualTo(manualRecordButton),
-                "RecordingSetting must show the manual recording button assignment.");
-            Assert.That(GetField<Component>(recodingSetting, "recordingController"), Is.EqualTo(recordingController),
-                "RecordingSetting must show which HumanoidSampleCode receives manual recording.");
-            Assert.That(HasPersistentCall(manualRecordButton, recodingSetting, ManualRecordMethodName), Is.True,
-                "Manual recording button must call RecordingSetting.StartManualRecording on the selected Setting object.");
 
             object materialProfile = GetMemberValue<object>(component, "materialShaderProfile");
             Assert.That(materialProfile, Is.Not.Null,
@@ -1331,8 +1308,6 @@ namespace Tests.Editor.Settings
                 "GraphicSetting must not expose screenshot capture controls.");
             Assert.That(serialized.FindProperty("captureSuperSize"), Is.Null,
                 "GraphicSetting must not own screenshot capture output settings.");
-            Assert.That(serialized.FindProperty("recordingCaptureQuality"), Is.Null,
-                "GraphicSetting must not own recording capture quality settings.");
             Assert.That(serialized.FindProperty("previewRenderTexture"), Is.Null,
                 "GraphicSetting must not own recording preview render textures.");
             Assert.That(serialized.FindProperty("applyBackgroundColor"), Is.Null,
@@ -1341,8 +1316,6 @@ namespace Tests.Editor.Settings
                 "GraphicSetting must not own the background color value.");
             Assert.That(serialized.FindProperty("recordingFBXVmdPipeline"), Is.Null,
                 "GraphicSetting must not own recording FBXVmdPipeline assignment.");
-            Assert.That(serialized.FindProperty("manualRecordButton"), Is.Null,
-                "GraphicSetting must not own recording button assignment.");
         }
 
         [Test]
@@ -1394,26 +1367,17 @@ namespace Tests.Editor.Settings
                 Component recodingSetting = component.GetComponent(recodingSettingType);
                 Assert.That(recodingSetting, Is.Not.Null, "Installer must keep RecordingSetting on Setting.");
                 Component fileManager = UnityEngine.Object.FindFirstObjectByType(RequireType(FBXVmdPipelineTypeName)) as Component;
-                Component recordingController = ResolveRecordingController(fileManager);
-                Button manualRecordButton = FindManualRecordButton();
                 Assert.That(fileManager, Is.Not.Null);
-                Assert.That(recordingController, Is.Not.Null);
-                Assert.That(manualRecordButton, Is.Not.Null);
                 Assert.That(GetField<Component>(recodingSetting, "recordingFBXVmdPipeline"), Is.EqualTo(fileManager));
-                Assert.That(GetField<Button>(recodingSetting, "manualRecordButton"), Is.EqualTo(manualRecordButton));
-                Assert.That(GetField<Component>(recodingSetting, "recordingController"), Is.EqualTo(recordingController));
-                Assert.That(HasPersistentCall(manualRecordButton, recodingSetting, ManualRecordMethodName), Is.True);
                 AssertRecordingTargetQualitySources(installed, fileManager);
                 Assert.That(graphicSettingType.GetField("captureQuality", InstanceFields), Is.Null);
                 Assert.That(graphicSettingType.GetField("captureSuperSize", InstanceFields), Is.Null);
                 Assert.That(graphicSettingType.GetField("captureFolder", InstanceFields), Is.Null);
                 Assert.That(graphicSettingType.GetField("captureFilePrefix", InstanceFields), Is.Null);
-                Assert.That(graphicSettingType.GetField("recordingCaptureQuality", InstanceFields), Is.Null);
                 Assert.That(graphicSettingType.GetField("previewRenderTexture", InstanceFields), Is.Null);
                 Assert.That(graphicSettingType.GetField("applyBackgroundColor", InstanceFields), Is.Null);
                 Assert.That(graphicSettingType.GetField("backgroundColor", InstanceFields), Is.Null);
                 Assert.That(graphicSettingType.GetField("recordingFBXVmdPipeline", InstanceFields), Is.Null);
-                Assert.That(graphicSettingType.GetField("manualRecordButton", InstanceFields), Is.Null);
 
                 pipelineAsset = GetField<UniversalRenderPipelineAsset>(installed, "targetRenderPipelineAsset");
                 if (pipelineAsset != null)
@@ -1704,41 +1668,6 @@ namespace Tests.Editor.Settings
             MethodInfo method = type.GetMethod(methodName, StaticMethods);
             Assert.That(method, Is.Not.Null, $"Expected static method '{methodName}'.");
             return method.Invoke(null, arguments);
-        }
-
-        private static bool HasPersistentCall(Button button, UnityEngine.Object target, string methodName)
-        {
-            for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++)
-            {
-                if (button.onClick.GetPersistentTarget(i) == target &&
-                    button.onClick.GetPersistentMethodName(i) == methodName)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-
-        private static Component ResolveRecordingController(Component fileManager)
-        {
-            if (fileManager == null)
-            {
-                return null;
-            }
-
-            GameObject targetCharacter = GetMemberValue<GameObject>(fileManager, "targetCharacter");
-            return targetCharacter != null ? targetCharacter.GetComponent<HumanoidSampleCode>() : null;
-        }
-
-        private static Button FindManualRecordButton()
-        {
-            foreach (Button button in UnityEngine.Object.FindObjectsByType<Button>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
-            {
-                if (button.name == ManualRecordButtonName) return button;
-            }
-
-            return null;
         }
 
         private static EditorWindow RequireGameViewWindow()

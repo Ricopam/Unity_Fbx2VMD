@@ -41,7 +41,6 @@ test("index.html declares pipeline panels, tree entries, and dev-mode blocks", a
   assert.match(html, />Camera 1</);
   assert.match(html, />Directional Light</);
   assert.match(html, /id="camAutoFrame"/);
-  assert.match(html, /id="camStartBake"/);
   assert.match(html, /id="ltAutoAlign"/);
   assert.match(html, /id="ltResetDefault"/);
   // 우측 섹션 목차 레일은 유지하되 "인스펙터 바로가기" 헤딩 텍스트만 제거한다.

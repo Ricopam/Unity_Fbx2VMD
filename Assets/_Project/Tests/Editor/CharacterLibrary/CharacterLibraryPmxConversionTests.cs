@@ -12,7 +12,7 @@ namespace Tests.Editor.CharacterLibrary
     public class CharacterLibraryPmxConversionTests
     {
         private static string ProjectPmxPath => Path.GetFullPath(Path.Combine(
-            Application.dataPath, "Plugins", "VMDRecorderSample",
+            Application.dataPath, "_ManualReference",
             "Models", "TestModel", "test.pmx"));
 
         private static string ConverterExe => Path.GetFullPath(Path.Combine(

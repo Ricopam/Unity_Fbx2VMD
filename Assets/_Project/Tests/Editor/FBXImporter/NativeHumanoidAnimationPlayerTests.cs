@@ -14,7 +14,7 @@ namespace Tests.Editor.FBXImporter
             "Assets/_Project/Model/YYB Hatsune Miku_default/YYB Hatsune Miku_default_1.0ver.fbx";
         private const string ClipAssetPath = "Assets/Resources/Import_FBX/satisfaction_2.fbx";
         private const string AnimatorControllerAssetPath =
-            "Assets/Plugins/VMDRecorderSample/SampleAnimation/TestAnimator1.controller";
+            "Assets/_ManualReference/SampleAnimation/TestAnimator1.controller";
         private const float TransformTolerance = 0.0001f;
         private static readonly HumanBodyBones[] ArmBones =
         {

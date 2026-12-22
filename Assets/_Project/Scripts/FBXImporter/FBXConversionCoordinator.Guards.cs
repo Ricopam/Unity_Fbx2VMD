@@ -10,7 +10,7 @@ using UnityEngine;
 namespace Fbx2Vmd.FBXImporter
 {
     /// <summary>
-    /// FBX에서 VMD로 변환하는 흐름을 조정하기 위해 추출함.
+    /// FBX를 불러와 재생 세션으로 잇는 흐름을 조정함.
     /// ConvertAsync는 요청을 검증하고 RunSessionAsync는 변환 use case 순서를 소유함.
     /// B-6d 리팩터링으로 분리함.
     /// </summary>

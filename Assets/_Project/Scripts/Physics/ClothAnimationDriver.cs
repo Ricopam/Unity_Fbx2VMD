@@ -16,7 +16,7 @@ namespace Fbx2Vmd.ClothPhysics
     {
         [Header("대상")]
         public CharacterPhysicsSetup target;
-        [Tooltip("VMD 파이프라인 — 지정하면 재생 시간·클립 변경을 자동 추적")]
+        [Tooltip("FBX 재생 파이프라인 — 지정하면 재생 시간·클립 변경을 자동 추적")]
         public Fbx2Vmd.FBXImporter.FBXVmdPipeline vmdPipeline;
 
         [Header("클립 구동 커브 (시간 0~1 = 클립 처음~끝, 비워두면 해당 값 미구동)")]

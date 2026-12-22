@@ -54,8 +54,7 @@ namespace Tests.Editor.Settings
         private static string ReadRecordingSettingSources() =>
             File.ReadAllText("Assets/_Project/Scripts/Settings/RecordingSetting.cs") +
             File.ReadAllText("Assets/_Project/Scripts/Settings/RecordingSetting.Settings.cs") +
-            File.ReadAllText("Assets/_Project/Scripts/Settings/RecordingSetting.SharedSettings.cs") +
-            File.ReadAllText("Assets/_Project/Scripts/Settings/RecordingSetting.Diagnostics.cs");
+            File.ReadAllText("Assets/_Project/Scripts/Settings/RecordingSetting.SharedSettings.cs");
 
         [Test]
         public void Given_RecordingSetting_When_InspectingSharedSettingsFileState_Then_DelegatesToFileSession()
@@ -85,46 +84,6 @@ namespace Tests.Editor.Settings
             Assert.That(sessionSource, Does.Contain("void WriteRuntimePlayModeState("));
             Assert.That(sessionSource, Does.Not.Contain("MonoBehaviour"));
             Assert.That(sessionSource, Does.Not.Contain("interface "));
-        }
-
-        [Test]
-        public void Given_RecordingSetting_When_InspectingDiagnosticsMapping_Then_UsesDiagnosticsSettingsValue()
-        {
-            const string diagnosticsSettingsSourcePath =
-                "Assets/_Project/Scripts/FBXImporter/RecordingDiagnosticsSettings.cs";
-            const string recordingSettingSourcePath =
-                "Assets/_Project/Scripts/Settings/RecordingSetting.cs";
-            const string diagnosticsSettingsTypeName =
-                "Fbx2Vmd.FBXImporter.RecordingDiagnosticsSettings, Fbx2Vmd.FBXImporter";
-
-            Assert.That(File.Exists(diagnosticsSettingsSourcePath), Is.True, diagnosticsSettingsSourcePath);
-            Assert.That(Type.GetType(diagnosticsSettingsTypeName), Is.Not.Null, diagnosticsSettingsTypeName);
-
-            string diagnosticsSettingsSource = File.ReadAllText(diagnosticsSettingsSourcePath);
-            string recordingSettingSource = ReadRecordingSettingSources();
-            // FBXVmdPipeline은 partial 파일로 나뉘어 있으므로 전체를 합쳐 검사함.
-            string pipelineSource = string.Concat(
-                Directory.GetFiles("Assets/_Project/Scripts/FBXImporter", "FBXVmdPipeline*.cs")
-                    .Select(File.ReadAllText));
-
-            Assert.That(diagnosticsSettingsSource, Does.Contain("public readonly struct RecordingDiagnosticsSettings"));
-            Assert.That(diagnosticsSettingsSource, Does.Not.Contain("MonoBehaviour"));
-            Assert.That(diagnosticsSettingsSource, Does.Not.Contain("interface "));
-            Assert.That(pipelineSource, Does.Contain("public RecordingDiagnosticsSettings DiagnosticsSettings"));
-            Assert.That(
-                recordingSettingSource,
-                Does.Contain("fileManager.DiagnosticsSettings = CreateDiagnosticsSettings();"));
-            Assert.That(
-                recordingSettingSource,
-                Does.Contain("ApplyDiagnosticsSettings(fileManager.DiagnosticsSettings);"));
-            Assert.That(recordingSettingSource, Does.Not.Contain("fileManager.enableRecordingDiagnostics"));
-            Assert.That(
-                recordingSettingSource,
-                Does.Not.Contain("fileManager.useDeterministicCaptureFramerateForDiagnostics"));
-            Assert.That(recordingSettingSource, Does.Not.Contain("fileManager.enableDiagnosticFingerCloseups"));
-            Assert.That(recordingSettingSource, Does.Not.Contain("fileManager.recordingCaptureQuality"));
-            Assert.That(recordingSettingSource, Does.Not.Contain("fileManager.customRecordingCaptureWidth"));
-            Assert.That(recordingSettingSource, Does.Not.Contain("fileManager.customRecordingCaptureHeight"));
         }
 
         [Test]
@@ -169,104 +128,6 @@ namespace Tests.Editor.Settings
             Assert.That(
                 ((UnityEngine.Serialization.FormerlySerializedAsAttribute)formerNames[0]).oldName,
                 Is.EqualTo("recodingSetting"));
-        }
-
-        [Test]
-        public void Given_RecordingDiagnosticsSettings_When_AssignedToPipeline_Then_RoundTripsAllValues()
-        {
-            var pipelineObject = new GameObject("Recording Diagnostics Settings Pipeline Test");
-
-            try
-            {
-                var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
-                var expected = new RecordingDiagnosticsSettings(
-                    enableRecordingDiagnostics: true,
-                    useDeterministicCaptureFramerateForDiagnostics: true,
-                    enableDiagnosticFingerCloseups: false,
-                    captureQuality: RecordingCaptureQualityPreset.Custom,
-                    customCaptureWidth: 2560,
-                    customCaptureHeight: 1440);
-
-                pipeline.DiagnosticsSettings = expected;
-                RecordingDiagnosticsSettings actual = pipeline.DiagnosticsSettings;
-
-                Assert.That(actual.EnableRecordingDiagnostics, Is.True);
-                Assert.That(actual.UseDeterministicCaptureFramerateForDiagnostics, Is.True);
-                Assert.That(actual.EnableDiagnosticFingerCloseups, Is.False);
-                Assert.That(actual.CaptureQuality, Is.EqualTo(RecordingCaptureQualityPreset.Custom));
-                Assert.That(actual.CustomCaptureWidth, Is.EqualTo(2560));
-                Assert.That(actual.CustomCaptureHeight, Is.EqualTo(1440));
-
-                RecordingCaptureResolutionPlan capturePlan = actual.CreateCaptureResolutionPlan();
-                Assert.That(capturePlan.Width, Is.EqualTo(2560));
-                Assert.That(capturePlan.Height, Is.EqualTo(1440));
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(pipelineObject);
-            }
-        }
-
-        [Test]
-        public void Given_RecordingSetting_When_ApplyingDiagnostics_Then_TransfersAllValuesToPipeline()
-        {
-            var pipelineObject = new GameObject("Recording Diagnostics Pipeline Transfer Test");
-            var settingObject = new GameObject("Recording Diagnostics Setting Transfer Test");
-
-            try
-            {
-                var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
-                var recordingSetting = settingObject.AddComponent<RecordingSetting>();
-                SetField(recordingSetting, "recordingFBXVmdPipeline", pipeline);
-                SetField(recordingSetting, "enableRecordingDiagnostics", true);
-                SetField(recordingSetting, "useDeterministicCaptureFramerateForDiagnostics", true);
-                SetField(recordingSetting, "enableDiagnosticFingerCloseups", false);
-                SetField(recordingSetting, "recordingCaptureQuality", RecordingCaptureQualityPreset.Custom);
-                SetField(recordingSetting, "customRecordingCaptureWidth", 3200);
-                SetField(recordingSetting, "customRecordingCaptureHeight", 1800);
-
-                recordingSetting.ApplyDiagnosticsToFBXVmdPipeline();
-                RecordingDiagnosticsSettings actual = pipeline.DiagnosticsSettings;
-
-                Assert.That(actual.EnableRecordingDiagnostics, Is.True);
-                Assert.That(actual.UseDeterministicCaptureFramerateForDiagnostics, Is.True);
-                Assert.That(actual.EnableDiagnosticFingerCloseups, Is.False);
-                Assert.That(actual.CaptureQuality, Is.EqualTo(RecordingCaptureQualityPreset.Custom));
-                Assert.That(actual.CustomCaptureWidth, Is.EqualTo(3200));
-                Assert.That(actual.CustomCaptureHeight, Is.EqualTo(1800));
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(settingObject);
-                UnityEngine.Object.DestroyImmediate(pipelineObject);
-            }
-        }
-
-        [Test]
-        public void Given_ActiveDiagnosticSession_When_ApplyingDiagnostics_Then_KeepsSessionOwnedFlags()
-        {
-            var pipelineObject = new GameObject("Diagnostics Session Guard Pipeline Test");
-            var settingObject = new GameObject("Diagnostics Session Guard Setting Test");
-
-            try
-            {
-                var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
-                var recordingSetting = settingObject.AddComponent<RecordingSetting>();
-                SetField(recordingSetting, "recordingFBXVmdPipeline", pipeline);
-                SetField(recordingSetting, "enableRecordingDiagnostics", false);
-
-                pipeline.enableRecordingDiagnostics = true;
-                BeginEditorDiagnosticSessionForTests(pipeline);
-
-                recordingSetting.ApplyDiagnosticsToFBXVmdPipeline();
-
-                Assert.That(pipeline.enableRecordingDiagnostics, Is.True);
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(settingObject);
-                UnityEngine.Object.DestroyImmediate(pipelineObject);
-            }
         }
 
         [Test]
@@ -338,7 +199,7 @@ namespace Tests.Editor.Settings
         }
 
         [Test]
-        public void Given_RecodingSetting_When_LoadingSharedSettings_Then_AppliesCaptureAndPopupSettings()
+        public void Given_RecodingSetting_When_LoadingSharedSettings_Then_AppliesPopupSettings()
         {
             string path = CreateTempSettingsPath();
             var store = new MainRecordingSettingsStore(path);
@@ -365,12 +226,6 @@ namespace Tests.Editor.Settings
 
                 Assert.That(result.Succeeded, Is.True);
                 Assert.That(GetField<bool>(recodingSetting, "openSettingsPopupOnStart"), Is.False);
-                Assert.That(GetField<object>(recodingSetting, "recordingCaptureQuality").ToString(), Is.EqualTo("Custom"));
-                Assert.That(GetField<int>(recodingSetting, "customRecordingCaptureWidth"), Is.EqualTo(1280));
-                Assert.That(GetField<int>(recodingSetting, "customRecordingCaptureHeight"), Is.EqualTo(720));
-                Assert.That(fileManager.recordingCaptureQuality, Is.EqualTo(RecordingCaptureQualityPreset.Custom));
-                Assert.That(fileManager.customRecordingCaptureWidth, Is.EqualTo(1280));
-                Assert.That(fileManager.customRecordingCaptureHeight, Is.EqualTo(720));
             }
             finally
             {
@@ -859,8 +714,6 @@ namespace Tests.Editor.Settings
 
                 Assert.That(result.Succeeded, Is.True);
                 Assert.That(GetField<bool>(recodingSetting, "openSettingsPopupOnStart"), Is.True);
-                Assert.That(GetField<int>(recodingSetting, "customRecordingCaptureWidth"), Is.EqualTo(2560));
-                Assert.That(GetField<int>(recodingSetting, "customRecordingCaptureHeight"), Is.EqualTo(1440));
             }
             finally
             {
@@ -1003,17 +856,8 @@ namespace Tests.Editor.Settings
             AssertInspectorName<BackgroundColorSetting>("applyBackgroundColor", "배경색 적용");
             AssertInspectorName<BackgroundColorSetting>("backgroundColor", "배경색");
 
-            AssertHeader<RecordingSetting>("recordingFBXVmdPipeline", "수동 녹화");
+            AssertHeader<RecordingSetting>("recordingFBXVmdPipeline", "녹화");
             AssertInspectorName<RecordingSetting>("recordingFBXVmdPipeline", "녹화 FBXVmdPipeline");
-            AssertInspectorName<RecordingSetting>("manualRecordButton", "수동 녹화 버튼");
-            AssertInspectorName<RecordingSetting>("recordingController", "녹화 대상");
-            AssertHeader<RecordingSetting>("enableRecordingDiagnostics", "화면 녹화 진단");
-            AssertInspectorName<RecordingSetting>("enableRecordingDiagnostics", "녹화 진단/캡처 사용");
-            AssertInspectorName<RecordingSetting>(
-                "useDeterministicCaptureFramerateForDiagnostics",
-                "테스트용 30fps 시간 고정");
-            AssertInspectorName<RecordingSetting>("enableDiagnosticFingerCloseups", "손 close-up 캡처");
-            AssertInspectorName<RecordingSetting>("applyDiagnosticsToFBXVmdPipelineOnAwake", "실행 시작 시 FBXVmdPipeline에 적용");
             AssertHeader<RecordingSetting>("settingsPopup", "설정 팝업");
             AssertInspectorName<RecordingSetting>("settingsPopup", "런타임 설정 팝업");
             AssertInspectorName<RecordingSetting>("openSettingsPopupOnStart", "시작 시 설정 팝업 열기");
@@ -2963,19 +2807,6 @@ namespace Tests.Editor.Settings
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             Assert.That(field, Is.Not.Null, $"{instance.GetType().FullName}.{fieldName} must exist.");
             field.SetValue(instance, value);
-        }
-
-        private static void BeginEditorDiagnosticSessionForTests(FBXVmdPipeline pipeline)
-        {
-            object session = typeof(FBXVmdPipeline)
-                .GetProperty("EditorDiagnosticSession", BindingFlags.Instance | BindingFlags.NonPublic)
-                .GetValue(pipeline);
-            Type sessionType = session.GetType();
-            object plan = Activator.CreateInstance(
-                sessionType.GetNestedType("Plan", BindingFlags.NonPublic));
-            sessionType
-                .GetMethod("Begin", BindingFlags.Instance | BindingFlags.NonPublic)
-                .Invoke(session, new[] { plan });
         }
 
         private static int CountDirectChildrenNamed(Transform parent, string childName)

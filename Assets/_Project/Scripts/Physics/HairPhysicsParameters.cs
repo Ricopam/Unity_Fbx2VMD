@@ -42,7 +42,7 @@ namespace Fbx2Vmd.ClothPhysics
         [Header("포즈/관성")]
         [Range(0f, 1f)]
         [Tooltip("애니메이션 포즈 반영률. 0=완전 시뮬레이션, 1=애니메이션 포즈 복원 기준. " +
-                 "VMD처럼 포즈가 확정된 클립은 0.5 전후가 안정적")]
+                 "포즈가 확정된 클립은 0.5 전후가 안정적")]
         public float animationPoseRatio;
 
         [Tooltip("깊이 관성을 수동 설정 — 체인 깊이에 따른 관성 감쇠. 켜면 아래 값이 프리셋을 덮어씀")]

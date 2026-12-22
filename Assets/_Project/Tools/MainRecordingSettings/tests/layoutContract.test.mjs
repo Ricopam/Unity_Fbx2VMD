@@ -127,12 +127,12 @@ test("camera and light panels declare the Stitch sections and controls", async (
   const html = await fs.readFile(htmlUrl, "utf8");
   const css = await fs.readFile(cssUrl, "utf8");
 
-  // 카메라 패널: 트랜스폼/투영/배경/해상도/VMD + 개발자(AA·파이프라인)
+  // 카메라 패널: 트랜스폼/투영/배경/해상도 + 개발자(AA·파이프라인)
   const cameraPanel = html.match(
     /data-panel-view="camera"[\s\S]*?<section id="lightPanel"/
   );
   assert.ok(cameraPanel);
-  for (const id of ["camTransform", "camProjection", "camBackground", "camResolution", "camVmd"]) {
+  for (const id of ["camTransform", "camProjection", "camBackground", "camResolution"]) {
     assert.match(cameraPanel[0], new RegExp(`id="${id}"`));
   }
   assert.match(cameraPanel[0], /기본 트랜스폼/);
@@ -140,7 +140,6 @@ test("camera and light panels declare the Stitch sections and controls", async (
   assert.match(cameraPanel[0], /배경색 및 투명 녹화/);
   assert.match(cameraPanel[0], /캡처 해상도 및 프리셋/);
   assert.match(cameraPanel[0], /원클릭 캐릭터 자동 프레이밍/);
-  assert.match(cameraPanel[0], /모션 베이킹 시작/);
   assert.match(cameraPanel[0], /data-dev-only[\s\S]*?id="camDevAA"[\s\S]*?id="camDevPipeline"/);
   assert.match(cameraPanel[0], /data-controls-value="persp"/);
   assert.match(cameraPanel[0], /data-controls-value="custom"/);

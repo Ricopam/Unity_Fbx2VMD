@@ -86,8 +86,7 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         internal async Task<FBXModelImportResult> ImportRuntimeModelAsync(
-            string sourcePath,
-            bool shouldRecordVmdAfterImport)
+            string sourcePath)
         {
             if (!TryValidateSourcePath(sourcePath, out string sourceValidationError))
             {
@@ -97,7 +96,7 @@ namespace Fbx2Vmd.FBXImporter
             _pipeline.SetSessionState( FBXVmdPipeline.FBXSessionState.Selected, $"선택됨: {Path.GetFileName(sourcePath)}", 0.05f);
             string targetPath = CopyToControlledImportFolder(sourcePath);
             string outputBaseName = Path.GetFileNameWithoutExtension(targetPath);
-            ReportImportModeAndCopy(sourcePath, targetPath, outputBaseName, shouldRecordVmdAfterImport);
+            _pipeline.SetSessionState( FBXVmdPipeline.FBXSessionState.Copied, $"복제 완료: {Path.GetFileName(targetPath)}", 0.15f);
             SetProfilerInputContext(targetPath);
             ConfigureEditorImportSettingsIfNeeded(sourcePath, targetPath);
 
@@ -114,23 +113,6 @@ namespace Fbx2Vmd.FBXImporter
             }
 
             return FBXModelImportResult.Succeed(importedModel, targetPath, outputBaseName);
-        }
-
-        // VMD 자동 녹화 여부에 따라 출력명 로그와 복제 완료 상태를 보고함.
-        private void ReportImportModeAndCopy(
-            string sourcePath, string targetPath, string outputBaseName,
-            bool shouldRecordVmdAfterImport)
-        {
-            if (shouldRecordVmdAfterImport)
-            {
-                Debug.Log($"[Recording] 자동 VMD 출력명 고정됨. VMD={outputBaseName}.vmd, 입력 FBX={Path.GetFileName(sourcePath)}");
-            }
-            else
-            {
-                Debug.Log($"[FBXImport] Unity 촬영 전용 모드 선택됨. 출력={outputBaseName}, VMD 자동 녹화=생략");
-            }
-
-            _pipeline.SetSessionState( FBXVmdPipeline.FBXSessionState.Copied, $"복제 완료: {Path.GetFileName(targetPath)}", 0.15f);
         }
 
         // 계측 컨텍스트에 입력 파일 크기를 기록함. 실패해도 변환을 막지 않음.

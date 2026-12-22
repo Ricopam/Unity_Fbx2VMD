@@ -16,7 +16,7 @@ const ARTIFACT_KIND_BY_EXT = new Map<string, "capture" | "video" | "output" | "t
   [".mp4", "video"], [".webm", "video"],
   [".md", "trace"], [".har", "trace"],
   [".json", "output"], [".jsonl", "output"], [".xml", "output"], [".csv", "output"],
-  [".log", "output"], [".txt", "output"], [".vmd", "output"]
+  [".log", "output"], [".txt", "output"]
 ]);
 
 const MAX_ARTIFACTS = 256;

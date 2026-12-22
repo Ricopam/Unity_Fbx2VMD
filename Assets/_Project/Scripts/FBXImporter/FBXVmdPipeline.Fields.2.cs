@@ -269,32 +269,6 @@ namespace Fbx2Vmd.FBXImporter
         [SerializeField] private float _ThumbSegmentStraightenWeight= 0.9f;
         public float ThumbSegmentStraightenWeight { get => _ThumbSegmentStraightenWeight; private set => _ThumbSegmentStraightenWeight = value; }
 
-        [Header("VMD Recording Orchestration")]
-        [Tooltip("FBX 로드 후 녹화 시작까지의 대기 시간 (초)")]
-        [Range(0f, 10f)] [FormerlySerializedAs("startDelay")]
-        [SerializeField] private float _startDelay= 3.0f;
-        public float startDelay { get => _startDelay; set => _startDelay = value; }
-
-        [Tooltip("VMD recording playback speed. 1 is normal speed.")]
-        [Range(0.1f, 4f)] [FormerlySerializedAs("vmdRecordingPlaybackSpeed")]
-        [SerializeField] private float _vmdRecordingPlaybackSpeed= 1f;
-        public float vmdRecordingPlaybackSpeed { get => _vmdRecordingPlaybackSpeed; private set => _vmdRecordingPlaybackSpeed = value; }
-
-        [Tooltip("Opt-in legacy reference timing for satisfaction_2 regression evidence. Off by default so normal VMD export records at 1x.")]
-        [FormerlySerializedAs("useKnownMmdReferenceTiming")]
-        [SerializeField] private bool _useKnownMmdReferenceTiming= false;
-        public bool useKnownMmdReferenceTiming { get => _useKnownMmdReferenceTiming; private set => _useKnownMmdReferenceTiming = value; }
-
-        [Tooltip("녹화 시작 직전에 clip time 0을 고정 샘플링해 retarget/grounding 첫 프레임을 안정화하는 프레임 수입니다.")]
-        [Range(0, MAX_RETARGET_PREWARM_FRAME_COUNT)] [FormerlySerializedAs("RetargetPrewarmFrameCount")]
-        [SerializeField] private int _RetargetPrewarmFrameCount= 6;
-        public int RetargetPrewarmFrameCount { get => _RetargetPrewarmFrameCount; private set => _RetargetPrewarmFrameCount = value; }
-
-        [Tooltip("VMD 저장이 성공하면 추가로 이 폴더에도 같은 VMD 파일을 복사합니다. 비워두면 복사하지 않습니다. (예: C:/Users/flzhv/Desktop/MMD/MikuMikuDance_v932x64/SaveFile)")]
-        [FormerlySerializedAs("additionalVmdCopyFolder")]
-        [SerializeField] private string _additionalVmdCopyFolder= "";
-        public string additionalVmdCopyFolder { get => _additionalVmdCopyFolder; private set => _additionalVmdCopyFolder = value; }
-
         [Header("영상 녹화 설정")]
         [Tooltip("녹화 버튼으로 저장하는 영상의 출력 폴더입니다. 비워두면 프로젝트 루트의 Recordings 폴더를 사용합니다.")]
         [SerializeField] private string _motionVideoOutputFolder= "";
@@ -335,78 +309,6 @@ namespace Fbx2Vmd.FBXImporter
         [Min(0)]
         [SerializeField] private int _motionVideoRangeEndFrame= 0;
         public int motionVideoRangeEndFrame { get => _motionVideoRangeEndFrame; private set => _motionVideoRangeEndFrame = value; }
-
-        [Tooltip("비교 CSV/프레임 캡처 Probe를 켭니다. 일반 변환에서는 미세 멈춤을 줄이기 위해 끄고, 회귀 테스트 때만 켭니다.")]
-        [HideInInspector]
-        [FormerlySerializedAs("enableRecordingDiagnostics")]
-        [SerializeField] private bool _enableRecordingDiagnostics= false;
-        public bool enableRecordingDiagnostics { get => _enableRecordingDiagnostics; set => _enableRecordingDiagnostics = value; }
-
-        [Tooltip("회귀 테스트 때 녹화 중 Unity 시간을 30fps로 고정합니다. 일반 GameView 재생에서는 배속/멈칫 체감이 생길 수 있어 끕니다.")]
-        [HideInInspector]
-        [FormerlySerializedAs("useDeterministicCaptureFramerateForDiagnostics")]
-        [SerializeField] private bool _useDeterministicCaptureFramerateForDiagnostics= false;
-        public bool useDeterministicCaptureFramerateForDiagnostics { get => _useDeterministicCaptureFramerateForDiagnostics; set => _useDeterministicCaptureFramerateForDiagnostics = value; }
-
-        [Tooltip("Recording Diagnostics를 켰을 때 손 close-up 캡처도 함께 남깁니다.")]
-        [HideInInspector]
-        [FormerlySerializedAs("enableDiagnosticFingerCloseups")]
-        [SerializeField] private bool _enableDiagnosticFingerCloseups= true;
-        public bool enableDiagnosticFingerCloseups { get => _enableDiagnosticFingerCloseups; set => _enableDiagnosticFingerCloseups = value; }
-
-        [Tooltip("MotionComparisonProbe PNG 캡처 해상도 preset입니다. VMD frame/key 품질에는 영향을 주지 않습니다.")]
-        [HideInInspector]
-        [FormerlySerializedAs("recordingCaptureQuality")]
-        [SerializeField] private RecordingCaptureQualityPreset _recordingCaptureQuality= RecordingCaptureQualityPreset.Existing960Square;
-        public RecordingCaptureQualityPreset recordingCaptureQuality { get => _recordingCaptureQuality; set => _recordingCaptureQuality = value; }
-
-        [Tooltip("Custom preset을 선택했을 때 사용할 PNG 캡처 폭입니다.")]
-        [HideInInspector]
-        [FormerlySerializedAs("customRecordingCaptureWidth")]
-        [SerializeField] private int _customRecordingCaptureWidth= 3840;
-        public int customRecordingCaptureWidth { get => _customRecordingCaptureWidth; set => _customRecordingCaptureWidth = value; }
-
-        [Tooltip("Custom preset을 선택했을 때 사용할 PNG 캡처 높이입니다.")]
-        [HideInInspector]
-        [FormerlySerializedAs("customRecordingCaptureHeight")]
-        [SerializeField] private int _customRecordingCaptureHeight= 2160;
-        public int customRecordingCaptureHeight { get => _customRecordingCaptureHeight; set => _customRecordingCaptureHeight = value; }
-
-        public RecordingDiagnosticsSettings DiagnosticsSettings
-        {
-            get => new RecordingDiagnosticsSettings(
-                enableRecordingDiagnostics,
-                useDeterministicCaptureFramerateForDiagnostics,
-                enableDiagnosticFingerCloseups,
-                recordingCaptureQuality,
-                customRecordingCaptureWidth,
-                customRecordingCaptureHeight);
-            set
-            {
-                enableRecordingDiagnostics = value.EnableRecordingDiagnostics;
-                useDeterministicCaptureFramerateForDiagnostics =
-                    value.UseDeterministicCaptureFramerateForDiagnostics;
-                enableDiagnosticFingerCloseups = value.EnableDiagnosticFingerCloseups;
-                recordingCaptureQuality = value.CaptureQuality;
-                customRecordingCaptureWidth = value.CustomCaptureWidth;
-                customRecordingCaptureHeight = value.CustomCaptureHeight;
-            }
-        }
-
-        [Tooltip("Editor smoke에서 MotionComparisonProbe 엄지 리스크가 임계치를 넘으면 VMD 저장 성공도 smoke 실패로 승격합니다.")]
-        [FormerlySerializedAs("failEditorSmokeOnThumbRisk")]
-        [SerializeField] private bool _failEditorSmokeOnThumbRisk= true;
-        public bool failEditorSmokeOnThumbRisk { get => _failEditorSmokeOnThumbRisk; private set => _failEditorSmokeOnThumbRisk = value; }
-
-        [Tooltip("Editor smoke에서 일반 FBX용 엄지 해부학 리스크의 허용 최대값입니다. 이 값을 넘으면 smoke를 실패로 봅니다.")]
-        [Range(0f, 1f)] [FormerlySerializedAs("editorSmokeMaxGenericThumbAnatomyRisk")]
-        [SerializeField] private float _editorSmokeMaxGenericThumbAnatomyRisk= 0.4f;
-        public float editorSmokeMaxGenericThumbAnatomyRisk { get => _editorSmokeMaxGenericThumbAnatomyRisk; private set => _editorSmokeMaxGenericThumbAnatomyRisk = value; }
-
-        [Tooltip("Editor smoke에서 YYB 전용 변형 리스크의 허용 최대값입니다. YYB 타깃일 때만 사용합니다.")]
-        [Range(0f, 1f)] [FormerlySerializedAs("editorSmokeMaxYybDeformationRisk")]
-        [SerializeField] private float _editorSmokeMaxYybDeformationRisk= 0.35f;
-        public float editorSmokeMaxYybDeformationRisk { get => _editorSmokeMaxYybDeformationRisk; private set => _editorSmokeMaxYybDeformationRisk = value; }
 
         [Header("Visual Jitter Guard")]
         [Tooltip("Editor/GameView 프레임이 밀려도 Ghost clip time이 한 프레임에 크게 건너뛰지 않게 제한합니다.")]

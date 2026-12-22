@@ -17,9 +17,6 @@ namespace Fbx2Vmd.Tests.PlayMode
     [Category("UpgradeReadiness")]
     public class PlayModeSceneSmokeTests
     {
-        // 휴머노이드 미배치 씬에서 앱이 내보내는 기존 알림 — 회귀 신호가 아니다.
-        private const string KnownBenignError = "Cannot initialize VMD recording bone mapping";
-
         // 빌드 설정 씬을 런타임 API로 열거한다 (UnityEditor 의존 없이 PlayMode 분류 유지).
         private static List<string> BuildScenePaths
         {
@@ -93,9 +90,8 @@ namespace Fbx2Vmd.Tests.PlayMode
                 LogAssert.ignoreFailingMessages = false;
             }
 
-            var unexpected = errors.Where(e => !e.Contains(KnownBenignError)).ToList();
-            Assert.That(unexpected, Is.Empty,
-                "씬 로드/재생 중 예상 밖 에러:\n" + string.Join("\n", unexpected));
+            Assert.That(errors, Is.Empty,
+                "씬 로드/재생 중 예상 밖 에러:\n" + string.Join("\n", errors));
         }
 
         [UnityTest]
@@ -172,9 +168,8 @@ namespace Fbx2Vmd.Tests.PlayMode
                 LogAssert.ignoreFailingMessages = false;
             }
 
-            var unexpected = errors.Where(e => !e.Contains(KnownBenignError)).ToList();
-            Assert.That(unexpected, Is.Empty,
-                "메인 씬 로드/재생 중 예상 밖 에러:\n" + string.Join("\n", unexpected));
+            Assert.That(errors, Is.Empty,
+                "메인 씬 로드/재생 중 예상 밖 에러:\n" + string.Join("\n", errors));
         }
 
         // 빌드 등록 씬만 복원 가능 — 미등록 씬은 런타임 LoadScene 불가라 건너뛴다.

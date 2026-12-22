@@ -173,33 +173,7 @@ ModelImporter:
         }
 
         [Test]
-        public void Given_RuntimeImporterSamples_When_BuildingVmdSampleCsv_Then_VmdBoneNamesAndFlipXzRotationAreWritten()
-        {
-            var rows = new List<FbxRuntimePoseClipCompareRunner.RuntimeImporterVmdSampleRow>
-            {
-                new FbxRuntimePoseClipCompareRunner.RuntimeImporterVmdSampleRow
-                {
-                    Frame = 300,
-                    TimeSeconds = 10f,
-                    HumanBone = "RightLowerArm",
-                    VmdBoneName = FbxRuntimePoseClipCompareRunner.ResolveVmdBoneNameForTest("RightLowerArm"),
-                    BoneIndex = 7,
-                    LocalRotation = new UnityEngine.Quaternion(0.1f, 0.2f, 0.3f, 0.9f),
-                    ExportVmdRotation = new UnityEngine.Quaternion(-0.1f, 0.2f, -0.3f, 0.9f),
-                }
-            };
-
-            string csv = FbxRuntimePoseClipCompareRunner.BuildRuntimeImporterVmdSampleCsvForTest(rows);
-
-            Assert.That(FbxRuntimePoseClipCompareRunner.ResolveVmdBoneNameForTest("RightLowerArm"), Is.EqualTo("右ひじ"));
-            Assert.That(csv, Does.Contain("frameNumber,boneName,boneIndex"));
-            Assert.That(csv, Does.Contain("300,右ひじ,7"));
-            Assert.That(csv, Does.Contain("runtime_importer_local,flip_xz_runtime_importer_local"));
-            Assert.That(csv, Does.Contain("-0.1,0.2,-0.3,0.9"));
-        }
-
-        [Test]
-        public void Given_RawAssimpRotationKeys_When_SamplingBetweenKeys_Then_SlerpedSampleIsWrittenAsVmdCsv()
+        public void Given_RawAssimpRotationKeys_When_SamplingBetweenKeys_Then_SlerpedRotationIsReturned()
         {
             var keys = new List<FbxRuntimePoseClipCompareRunner.RawAssimpRotationKey>
             {
@@ -209,27 +183,6 @@ ModelImporter:
 
             Quaternion sample = FbxRuntimePoseClipCompareRunner.SampleRawAssimpRotationKeysForTest(keys, 1f);
             Assert.That(Quaternion.Angle(sample, Quaternion.Euler(0f, 45f, 0f)), Is.LessThan(0.001f));
-
-            var rows = new List<FbxRuntimePoseClipCompareRunner.RuntimeImporterVmdSampleRow>
-            {
-                new FbxRuntimePoseClipCompareRunner.RuntimeImporterVmdSampleRow
-                {
-                    Frame = 30,
-                    TimeSeconds = 1f,
-                    HumanBone = "RightUpperArm",
-                    VmdBoneName = FbxRuntimePoseClipCompareRunner.ResolveVmdBoneNameForTest("RightUpperArm"),
-                    BoneIndex = 0,
-                    SourceMode = "raw_assimp_channel",
-                    ExportSourceMode = "flip_xz_raw_assimp_channel",
-                    LocalRotation = sample,
-                    ExportVmdRotation = FbxRuntimePoseClipCompareRunner.ConvertUnityRotationToVmdRotationForTest(sample),
-                }
-            };
-
-            string csv = FbxRuntimePoseClipCompareRunner.BuildRuntimeImporterVmdSampleCsvForTest(rows);
-
-            Assert.That(csv, Does.Contain("raw_assimp_channel,flip_xz_raw_assimp_channel"));
-            Assert.That(csv, Does.Contain(FbxRuntimePoseClipCompareRunner.ResolveVmdBoneNameForTest("RightUpperArm")));
         }
 
         [Test]

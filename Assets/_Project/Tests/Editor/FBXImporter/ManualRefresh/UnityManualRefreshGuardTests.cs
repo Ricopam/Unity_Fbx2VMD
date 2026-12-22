@@ -13,7 +13,7 @@ namespace Tests.Editor.FBXImporter.ManualRefresh
         {
             var paths = new[]
             {
-                "Assets\\Plugins\\VMDRecorderSample\\SampleScript\\MotionComparisonProbe.cs",
+                "Assets\\_Project\\Scripts\\AssemblyInfo.cs",
                 "Assets/_Project/Scripts/FBXImporter/FBXVmdPipeline.cs",
                 string.Empty,
                 "Packages/com.example/package.json",
@@ -35,7 +35,7 @@ namespace Tests.Editor.FBXImporter.ManualRefresh
 
             Assert.That(assetPaths, Is.EqualTo(new[]
             {
-                "Assets/Plugins/VMDRecorderSample/SampleScript/MotionComparisonProbe.cs",
+                "Assets/_Project/Scripts/AssemblyInfo.cs",
                 "Assets/_Project/Scripts/FBXImporter/FBXVmdPipeline.cs"
             }));
         }

@@ -57,13 +57,11 @@ export function unityEngine(options?: UnityEngineOptions) {
   let videoPending = false;
   let activeVideo: { outputPath: string; startedAt: string } | undefined;
 
+  const VRM_OUTPUT_PATH = "Docs/Workflow/Local/evidence/boogle/vrm-export/satisfaction_2.vrm";
   const PROTECTED_OUTPUTS = [
-    "Assets/VMDRecorderSample/satisfaction_2.vmd",
-    "Assets/VMDRecorderSample/satisfaction_2.vmd.meta",
-    // F12(capture_satisfaction_vrm)가 같은 폴더의 VRM을 덮어쓴다 —
+    // F12(capture_satisfaction_vrm)가 기존 VRM을 덮어쓴다 —
     // 백업·복원 대상에 포함하지 않으면 사용자 산출물이 파괴된다.
-    "Assets/VMDRecorderSample/satisfaction_2.vrm",
-    "Assets/VMDRecorderSample/satisfaction_2.vrm.meta"
+    VRM_OUTPUT_PATH
   ];
 
   async function captureEnvironment(context: OperationContext): Promise<Record<string, unknown>> {
@@ -343,7 +341,7 @@ export function unityEngine(options?: UnityEngineOptions) {
       async capture(context: OperationContext) {
         const data = await captureEnvironment(context);
         data.output_sha256 = await hashOptionalFile(
-          path.join(projectRoot, "Assets", "VMDRecorderSample", "satisfaction_2.vmd"));
+          path.join(projectRoot, VRM_OUTPUT_PATH));
         return { format: "unity-editor-env", version: 1, data };
       },
       async restore(state, context) {

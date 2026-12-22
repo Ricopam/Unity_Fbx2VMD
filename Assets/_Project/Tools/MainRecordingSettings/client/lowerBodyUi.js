@@ -134,7 +134,6 @@ export function bootstrapLowerBodyUi(root = document, { storage } = {}) {
 
   // 카메라/조명 패널 액션 버튼 피드백 (브릿지 미연결 — 시각적 확인만)
   wireBusyButton("#camAutoFrame", "프레이밍 중...", "프레이밍 완료");
-  wireBusyButton("#camStartBake", "베이킹 중...", "베이킹 요청됨");
   wireBusyButton("#ltAutoAlign", "방향 계산 중...", "빛 방향 일치됨");
   wireBusyButton("#ltResetDefault", null, "기본값으로 리셋됨");
 

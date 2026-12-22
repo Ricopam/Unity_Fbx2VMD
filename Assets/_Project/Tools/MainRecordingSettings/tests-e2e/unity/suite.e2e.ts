@@ -52,24 +52,7 @@ test("F07 invalid input evidence", { platforms: ["unity"], timeout: 180_000 }, a
   }
 });
 
-// F12-VMD — 풀클립 named VMD 산출. VMD 변환 보류로 명령이 제거되어 skip한다.
-// VMD 기능 복원 시 skip을 해제하고 명령을 되살린다.
-test("F12 full named vmd export", {
-  platforms: ["unity"], tags: ["output"],
-  skip: "VMD 변환 기능 보류 — capture_satisfaction_full_named_vmd 명령 제거됨"
-}, async (f) => {
-  const unity = (f as unknown as Fixtures).unity;
-  await prepareMainScene(unity);
-  await unity.enterPlay();
-  const vmdStatus = await unity.run("capture_satisfaction_full_named_vmd", {
-    run_id: randomUUID()
-  }, 2_100_000);
-  if (typeof vmdStatus.output_path !== "string" || vmdStatus.output_path.length === 0) {
-    throw new Error("F12 VMD 산출 경로가 없습니다");
-  }
-});
-
-// F12-VRM — VRM 익스포트(VMD와 무관하게 유지).
+// F12 — VRM 익스포트.
 test("F12 vrm export", {
   platforms: ["unity"], timeout: 300_000, tags: ["output"]
 }, async (f) => {
@@ -80,22 +63,6 @@ test("F12 vrm export", {
   const vrm = await unity.run("capture_satisfaction_vrm", undefined, 120_000);
   if (typeof vrm.vrm_output_path !== "string" || (vrm.vrm_file_size_bytes ?? 0) <= 0) {
     throw new Error("F12 VRM 산출이 없습니다");
-  }
-});
-
-// F02/F06 — 2초 quick VMD smoke. VMD 변환 보류로 명령이 제거되어 skip한다.
-test("F06 quick vmd smoke", {
-  platforms: ["unity"], tags: ["output"],
-  skip: "VMD 변환 기능 보류 — capture_satisfaction_quick_vmd_smoke_2s 명령 제거됨"
-}, async (f) => {
-  const unity = (f as unknown as Fixtures).unity;
-  await prepareMainScene(unity);
-  await unity.enterPlay();
-  const status = await unity.run("capture_satisfaction_quick_vmd_smoke_2s", {
-    run_id: randomUUID()
-  }, 240_000);
-  if (typeof status.output_path !== "string" || status.output_path.length === 0) {
-    throw new Error("F06 VMD 산출 경로가 없습니다");
   }
 });
 

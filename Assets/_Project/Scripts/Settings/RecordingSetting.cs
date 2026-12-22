@@ -3,22 +3,10 @@ using System.IO;
 using Fbx2Vmd.FBXImporter;
 using Fbx2Vmd.Settings;
 using UnityEngine;
-using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 public sealed partial class RecordingSetting : MonoBehaviour
 {
-    private const string ManualRecordButtonName = "MMD_Record_Button";
-
-
-
-    private void Reset()
-    {
-        manualRecordButton = ResolveManualRecordButton();
-        recordingController = ResolveRecordingController();
-        PullDiagnosticsFromFBXVmdPipeline();
-    }
-
     private void HandlePlaybackControlsEnsureRequested(FBXVmdPipeline pipeline)
     {
         if (!showGameViewMotionControls)
@@ -41,11 +29,6 @@ public sealed partial class RecordingSetting : MonoBehaviour
         if (loadSharedSettingsOnAwake)
         {
             LoadSharedSettings();
-        }
-
-        if (applyDiagnosticsToFBXVmdPipelineOnAwake)
-        {
-            ApplyDiagnosticsToFBXVmdPipeline();
         }
     }
 
@@ -93,43 +76,9 @@ public sealed partial class RecordingSetting : MonoBehaviour
         WriteMotionStateQuietly();
     }
 
-    public void StartManualRecording()
-    {
-        FBXVmdPipeline fileManager = recordingFBXVmdPipeline;
-        HumanoidSampleCode controller = ResolveRecordingController();
-
-        if (fileManager != null && fileManager.IsProcessing)
-        {
-            const string message = "FBX 처리 중에는 수동 녹화를 시작할 수 없습니다.";
-            controller?.SetProcessingStatus(message, 0.1f);
-            Debug.LogWarning($"[RecordingSetting] {message}");
-            return;
-        }
-
-        if (controller == null)
-        {
-            Debug.LogWarning("[RecordingSetting] 수동 녹화를 시작할 HumanoidSampleCode가 연결되어 있지 않습니다.");
-            return;
-        }
-
-        ApplyDiagnosticsToFBXVmdPipeline();
-        controller.OnManualRecordButtonClick();
-    }
-
     public void SetRecordingFBXVmdPipeline(FBXVmdPipeline fileManager)
     {
         recordingFBXVmdPipeline = fileManager;
-        recordingController = ResolveRecordingController();
-    }
-
-    public void SetManualRecordButton(Button button)
-    {
-        manualRecordButton = button;
-    }
-
-    public void SetRecordingController(HumanoidSampleCode controller)
-    {
-        recordingController = controller;
     }
 
     public MainRecordingSettingsPopup EnsureSettingsPopup()
@@ -155,29 +104,4 @@ public sealed partial class RecordingSetting : MonoBehaviour
             settingsPopup.Close();
         }
     }
-
-
-
-    private HumanoidSampleCode ResolveRecordingController()
-    {
-        if (recordingController != null)
-        {
-            return recordingController;
-        }
-
-        FBXVmdPipeline fileManager = recordingFBXVmdPipeline;
-        if (fileManager != null && fileManager.targetCharacter != null)
-        {
-            recordingController = fileManager.targetCharacter.GetComponent<HumanoidSampleCode>();
-        }
-
-        return recordingController;
-    }
-
-    private static Button ResolveManualRecordButton()
-    {
-        GameObject buttonObject = GameObject.Find(ManualRecordButtonName);
-        return buttonObject != null ? buttonObject.GetComponent<Button>() : null;
-    }
-
 }

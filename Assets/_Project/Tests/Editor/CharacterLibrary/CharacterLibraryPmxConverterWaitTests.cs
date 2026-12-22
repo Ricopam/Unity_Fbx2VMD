@@ -78,7 +78,7 @@ namespace Tests.Editor.CharacterLibrary
         [Test]
         public void Given_DottedBaseName_When_Converting_Then_KeepsFullFileName()
         {
-            string pmx = Path.Combine(Application.dataPath, "Plugins", "VMDRecorderSample", "Models", "TestModel", "test.pmx");
+            string pmx = Path.Combine(Application.dataPath, "_ManualReference", "Models", "TestModel", "test.pmx");
             string converterDir = Path.Combine(Application.dataPath, "MMD4Mecanim", "Editor", "PMX2FBX");
             string exe = Path.Combine(converterDir, "pmx2fbx.exe");
             if (!File.Exists(pmx) || !File.Exists(exe))

@@ -59,7 +59,7 @@ namespace Fbx2Vmd.FBXImporter
         [SerializeField] private float _groundingDeadZone= 0.005f;
         public float groundingDeadZone { get => _groundingDeadZone; private set => _groundingDeadZone = value; }
 
-        [Tooltip("초기 접지 확정 뒤에는 root Y를 고정합니다. MMD VMD export에서는 이후 프레임의 발 빠짐을 막기 위해 기본 비활성화합니다.")]
+        [Tooltip("초기 접지 확정 뒤에는 root Y를 고정합니다. 이후 프레임의 발 빠짐을 막기 위해 기본 비활성화합니다.")]
         [FormerlySerializedAs("freezeRootYAfterInitialGrounding")]
         [SerializeField] private bool _freezeRootYAfterInitialGrounding= false;
         public bool freezeRootYAfterInitialGrounding { get => _freezeRootYAfterInitialGrounding; private set => _freezeRootYAfterInitialGrounding = value; }

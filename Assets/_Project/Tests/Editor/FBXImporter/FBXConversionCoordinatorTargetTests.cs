@@ -677,14 +677,10 @@ namespace Tests.Editor.FBXImporter
             MethodInfo prepareGhostMethod = typeof(FBXVmdPipeline).GetMethod(
                 "PrepareGhostModel",
                 privateInstance);
-            MethodInfo prepareRetargeterMethod = typeof(FBXVmdPipeline).GetMethod(
-                "PrepareRetargeterForRecording",
-                privateInstance);
             string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
             string coordinatorSource = PartialClassSource.Read("FBXConversionCoordinator");
             Assert.That(sessionMethod, Is.Null);
             Assert.That(prepareGhostMethod, Is.Not.Null);
-            Assert.That(prepareRetargeterMethod, Is.Not.Null);
             Assert.That(pipelineSource, Does.Contain("new FBXConversionCoordinator(this, _importController)"));
             Assert.That(coordinatorSource, Does.Not.Contain("_pipeline.ProcessFBXSessionAsync("));
 
@@ -693,17 +689,18 @@ namespace Tests.Editor.FBXImporter
                 coordinatorSource,
                 "Task<FBXConversionResult> RunSessionAsync(FBXConversionRequest request)",
                 "_pipeline.BeginConversionSession(",
-                "RunImportAndRetargetAsync(");
+                "RunEditorHumanoidPlaybackSession(",
+                "RunRuntimePlaybackSessionAsync(");
             PartialClassSource.AssertCallOrder(
                 coordinatorSource,
-                "Task<FBXConversionResult> RunImportAndRetargetAsync(",
+                "Task<FBXConversionResult> RunRuntimePlaybackSessionAsync(",
                 "ImportRuntimeModelAsync(",
-                "RunRetargetSession(");
+                "PrepareRuntimePlayback(");
             PartialClassSource.AssertCallOrder(
                 coordinatorSource,
-                "FBXConversionResult RunRetargetSession(",
+                "FBXConversionResult PrepareRuntimePlayback(",
                 "TryPrepareAnimationAndTarget(",
-                "RunRetargetAndDispatch(");
+                "_pipeline.PrepareRuntimeHumanoidPlayback(");
             PartialClassSource.AssertCallOrder(
                 coordinatorSource,
                 "bool TryPrepareAnimationAndTarget(",
@@ -714,39 +711,6 @@ namespace Tests.Editor.FBXImporter
                 "bool TryPrepareGhostAnimation(",
                 "_pipeline.PrepareGhostModel(",
                 "TryPrepareRuntimeAnimation(");
-            PartialClassSource.AssertCallOrder(
-                coordinatorSource,
-                "void RunRetargetAndDispatch(",
-                "PrepareRetargetingTarget(",
-                "CreateRetargeter(",
-                "ConfigureRetargeterForSession(",
-                "_pipeline.DispatchRecording(");
-            PartialClassSource.AssertCallOrder(
-                coordinatorSource,
-                "void ConfigureRetargeterForSession(",
-                "_pipeline.PrepareRetargeterForRecording(");
-
-            PartialClassSource.AssertCallOrder(
-                pipelineSource,
-                "internal void PrepareRetargeterForRecording(",
-                "_activeRetargeter = retargeter;",
-                "ApplyThumbGuardToRetargeter(",
-                "ApplyHumanoidReferenceHooks(",
-                "SetSessionState(FBXSessionState.GhostReady");
-            PartialClassSource.AssertCallOrder(
-                pipelineSource,
-                "private void ApplyThumbGuardToRetargeter(",
-                "HumanoidThumbDeformationGuardApplier.Apply(");
-            PartialClassSource.AssertCallOrder(
-                pipelineSource,
-                "private void ApplyHumanoidReferenceHooks(",
-                "HumanoidReferenceEditorHooks.Apply?.Invoke(",
-                "HumanoidReferenceEditorHooks.ApplyManualPoseReference?.Invoke(");
-            PartialClassSource.AssertCallOrder(
-                pipelineSource,
-                "internal void DispatchRecording(",
-                "ghostAnimation.Stop();",
-                "StartCoroutine(_recordingController.RecordAsync(");
         }
 
         [Test]
@@ -783,7 +747,6 @@ namespace Tests.Editor.FBXImporter
             Assert.That(driverSource,
                 Does.Contain("pipeline.PrepareEditorHumanoidPlayback("));
             Assert.That(driverSource, Does.Not.Contain("PrepareGhostModel("));
-            Assert.That(driverSource, Does.Not.Contain("DispatchRecording("));
         }
 
         [Test]

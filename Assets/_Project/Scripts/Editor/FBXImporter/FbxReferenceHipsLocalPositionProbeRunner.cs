@@ -17,9 +17,9 @@ namespace Fbx2Vmd.FBXImporter
         private const string FbxClipPath = "Assets/_Project/FBX/satisfaction_2.fbx";
         private const string ImportFbxClipPath = "Assets/Resources/Import_FBX/satisfaction_2.fbx";
         private const string ManualControllerPath = "Assets/_ManualReference/SampleAnimation/TestAnimator1_Manual.controller";
-        private const string FallbackControllerPath = "Assets/Plugins/VMDRecorderSample/SampleAnimation/TestAnimator1.controller";
+        private const string FallbackControllerPath = "Assets/_ManualReference/SampleAnimation/TestAnimator1.controller";
         private const string ManualYybPrefabPath = "Assets/_ManualReference/Model/YYB Hatsune Miku_default/YYB Hatsune Miku_Prefab.prefab";
-        private const string TestPrefabPath = "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab";
+        private const string TestPrefabPath = "Assets/_ManualReference/Models/TestModel/testPrefab.prefab";
         private const float DurationSeconds = 31f;
         private const float FrameRate = 30f;
 

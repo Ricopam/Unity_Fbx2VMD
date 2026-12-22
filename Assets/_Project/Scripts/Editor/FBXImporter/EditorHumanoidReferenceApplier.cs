@@ -65,7 +65,7 @@ namespace Fbx2Vmd.FBXImporter
             if (referencePrefab == null)
             {
                 referencePrefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
-                    "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab");
+                    "Assets/_ManualReference/Models/TestModel/testPrefab.prefab");
             }
 
             RuntimeAnimatorController referenceController = options.ReferenceController;
@@ -80,7 +80,7 @@ namespace Fbx2Vmd.FBXImporter
             {
                 referenceController =
                     UnityEditor.AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(
-                        "Assets/Plugins/VMDRecorderSample/SampleAnimation/TestAnimator1.controller");
+                        "Assets/_ManualReference/SampleAnimation/TestAnimator1.controller");
             }
 
             if (referencePrefab == null || referenceController == null)

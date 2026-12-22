@@ -23,7 +23,7 @@ namespace Tests.Editor.FBXImporter
     public class NativeSkinningPreparationFailureDiagnosticsTests
     {
         private const string TestPrefabAssetPath =
-            "Assets/Plugins/VMDRecorderSample/Models/TestModel/testPrefab.prefab";
+            "Assets/_ManualReference/Models/TestModel/testPrefab.prefab";
         private const int MaximumPairsPerContract = 8;
 
         [TestCase(2389,
