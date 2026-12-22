@@ -561,7 +561,7 @@ async function waitForStableFile(filePath: string, signal: AbortSignal, timeoutM
 
 const EVIDENCE_EXTENSIONS = new Set([
   ".png", ".jpg", ".jpeg", ".webp", ".mp4", ".webm",
-  ".json", ".csv", ".xml", ".txt", ".log", ".md", ".vmd"
+  ".json", ".csv", ".xml", ".txt", ".log", ".md"
 ]);
 
 /** Unity 측 산출물을 attempt 디렉터리 아래로 복사하고 step에 첨부한다. */

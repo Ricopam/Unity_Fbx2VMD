@@ -62,7 +62,7 @@ function makeDiagnosisRequest(record, finding, index) {
       .map(scope => [scope, `PerfScope 삽입 후보: ${scope}`]));
   const questions = {
     cause_class: { type: "choice",
-      instructions: "A profiling run of a Unity FBX-to-VMD conversion pipeline flagged this stage. Which cause class is most plausible? Choose uncertain when the evidence cannot discriminate.",
+      instructions: "A profiling run of a Unity FBX motion playback and recording pipeline flagged this stage. Which cause class is most plausible? Choose uncertain when the evidence cannot discriminate.",
       criteria: causeNames } };
   if (Object.keys(scopeNames).length > 1) {
     questions.deepen_target = { type: "choice",
@@ -70,7 +70,7 @@ function makeDiagnosisRequest(record, finding, index) {
       criteria: { ...scopeNames, uncertain: "후보 중 우선순위를 정할 수 없음" } };
   }
   return { model: "jev-latest", state: {
-    source_stage: "Automated analysis of a Unity FBX-to-VMD pipeline profiling run (wall-clock stages, GC is current-thread only)",
+    source_stage: "Automated analysis of a Unity FBX motion pipeline profiling run (wall-clock stages, GC is current-thread only)",
     run_label: record.label, outcome: record.outcome,
     total_ms: Math.round(record.totalMs ?? record.total_ms ?? 0),
     finding_kind: finding.kind, finding_stage: finding.stage,

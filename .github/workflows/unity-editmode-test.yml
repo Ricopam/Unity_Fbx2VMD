@@ -26,7 +26,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          lfs: false  # FBX/VMD는 gitignore 처리됨
+          lfs: false  # FBX는 gitignore 처리됨
 
       - name: Cache Library
         uses: actions/cache@v5
@@ -55,7 +55,7 @@ jobs:
           testMode: editMode
           artifactsPath: test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
-          # 손가락 근육 클램핑, VMD 명명 계약 등 FBX 없이 실행 가능한 테스트만 포함
+          # 손가락 근육 클램핑 등 FBX 없이 실행 가능한 테스트만 포함
           # PlayMode/Smoke 테스트는 FBX가 필요하므로 로컬에서만 실행한다
           # 성능 회귀 게이팅은 FbxMotion.Profiling.Editor.Tests(PerfBaselineGuard)가 담당한다.
           # 베이스라인은 머신(deviceModel)별로 분리되어 CI 러너의 베이스라인이 없으면 첫 측정으로 통과한다.

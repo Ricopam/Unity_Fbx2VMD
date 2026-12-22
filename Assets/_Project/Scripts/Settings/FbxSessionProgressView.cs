@@ -1,4 +1,5 @@
 using System;
+using System.Text.RegularExpressions;
 using FbxMotion.FBXImporter;
 using TMPro;
 using UnityEngine;
@@ -14,7 +15,6 @@ namespace FbxMotion.Settings
     {
         private const string IdleMessage = "FBX를 선택하세요";
         private const string ErrorPrefix = "오류: ";
-        private const string MissingFilePrefix = "FBX 파일을 찾을 수 없습니다: ";
 
         [SerializeField] private FBXMotionPipeline _pipeline;
         [SerializeField] private Slider _progressSlider;
@@ -59,20 +59,29 @@ namespace FbxMotion.Settings
                 return IdleMessage;
             }
 
-            return isFailed ? ErrorPrefix + ShortenMissingFilePath(status) : status;
+            string message = ShortenTrailingPath(status);
+            return isFailed ? ErrorPrefix + message : message;
         }
 
-        // 좁은 화면에서 전체 경로가 문구를 밀어내지 않도록 파일 이름만 남김.
-        private static string ShortenMissingFilePath(string status)
+        // 좁은 화면에서 전체 경로가 잘리지 않도록 파일 이름만 남김.
+        private static string ShortenTrailingPath(string status)
         {
-            if (!status.StartsWith(MissingFilePrefix, StringComparison.Ordinal))
+            const string Separator = ": ";
+            int separatorIndex = status.LastIndexOf(Separator, StringComparison.Ordinal);
+            if (separatorIndex < 0)
             {
                 return status;
             }
 
-            int fileNameStart = status.LastIndexOfAny(new[] { '\\', '/' }) + 1;
-            return "FBX 파일을 찾을 수 없습니다.\n" +
-                status.Substring(Math.Max(fileNameStart, MissingFilePrefix.Length));
+            string tail = status.Substring(separatorIndex + Separator.Length);
+            bool isAbsolutePath = Regex.IsMatch(tail, @"^([A-Za-z]:[\\/]|\\\\|/)");
+            if (!isAbsolutePath)
+            {
+                return status;
+            }
+
+            int fileNameStart = tail.LastIndexOfAny(new[] { '\\', '/' }) + 1;
+            return status.Substring(0, separatorIndex + 1) + "\n" + tail.Substring(fileNameStart);
         }
     }
 }

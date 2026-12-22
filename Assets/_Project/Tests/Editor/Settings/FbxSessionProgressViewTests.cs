@@ -71,7 +71,19 @@ namespace Tests.Editor.Settings
 
             _view.Refresh();
 
-            Assert.That(_label.text, Is.EqualTo("오류: FBX 파일을 찾을 수 없습니다.\ndance.fbx"));
+            Assert.That(_label.text, Is.EqualTo("오류: FBX 파일을 찾을 수 없습니다:\ndance.fbx"));
+        }
+
+        [TestCase("영상 저장 완료: D:\\Video\\2026\\dance.mp4", "영상 저장 완료:\ndance.mp4")]
+        [TestCase("재생 속도: 1.5배", "재생 속도: 1.5배")]
+        public void Given_ReadyMessage_When_Refreshing_Then_ShortensOnlyTrailingPath(string status, string expected)
+        {
+            _pipeline.SetSessionState(
+                FBXMotionPipeline.FBXSessionState.Ready, status, 1f, shouldLog: false);
+
+            _view.Refresh();
+
+            Assert.That(_label.text, Is.EqualTo(expected));
         }
 
         private GameObject CreateChild(string name)

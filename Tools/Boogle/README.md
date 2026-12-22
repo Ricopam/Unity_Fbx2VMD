@@ -30,9 +30,9 @@ npm run test:e2e -- --config e2e.unity.config.ts
 
 Unity Editor에서 대상 프로젝트를 열어 둔 상태로 실행한다. `--config`를 빼면 설정창용 기본 설정이 쓰여 Unity 테스트가 돌지 않는다.
 
-전체 회귀(208초 4K)와 구간 3종(앞·중간·끝 31초) 실행은 대체 테스트가 없다. Unity 쪽 명령(`FbxPlaybackSmokeRunner`)은 남아 있으므로 필요해지면 위 테스트 폴더에 추가한다. 2초 VMD smoke(F06)와 전체 VMD 산출(F12)은 VMD 변환 보류로 Unity 명령이 없어 테스트가 건너뛰어진다.
+전체 회귀(208초 4K)와 구간 3종(앞·중간·끝 31초) 실행은 대체 테스트가 없고, 해당 Unity 명령도 VMD 기능 제거와 함께 삭제했다. VMD 산출 테스트(F06, F12의 VMD 부분)와 수동·자동 비교(F13, `manual-compare.mjs`)는 VMD 기능 제거와 함께 삭제했다.
 
-삭제한 스크립트의 `recover <runId>`와 시간 초과 뒤 3분 대기 복구는 대체가 없다. 새 테스트는 시도 종료 때 Play 종료와 `satisfaction_2.vmd`/`.vrm` 백업 복원만 수행한다.
+삭제한 스크립트의 `recover <runId>`와 시간 초과 뒤 3분 대기 복구는 대체가 없다. 새 테스트는 시도 종료 때 Play 종료와 `satisfaction_2.vrm` 백업 복원만 수행한다.
 
 이 폴더의 Markdown 문서는 로컬 전용이며 Git 추적 대상에서 제외된다.
 

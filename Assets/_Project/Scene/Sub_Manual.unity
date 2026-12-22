@@ -667,46 +667,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 240061973030223375, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: ToeIKAmplifier
-      value: 12.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 240061973030223375, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: ForceLeftToeEnd
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 240061973030223375, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: TrimMorphNumber
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240061973030223375, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: ForceRightToeEnd
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 240061973030223375, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: KeyReductionLevel
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 240061973030223375, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: DefaultBoneAmplifier
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 240061973030223375, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: IgnoreInitialPosition
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240061973030223375, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: UseCenterAsParentOfAll
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240061973030223375, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: UseGrooveAsParentOfAll
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240061973030223375, guid: cbbe675d429fd1e48afe756b6e97c91b, type: 3}
-      propertyPath: UseAbsoluteCoordinateSystem
-      value: 1
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

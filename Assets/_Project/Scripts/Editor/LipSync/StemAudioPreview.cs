@@ -26,8 +26,9 @@ namespace FbxMotion.LipSync
         }
 
         const int MaxOutputRetries = 3;
-        const string DeviceNumPrefKey = "FbxMotion.LipSync.PreviewDevice";
-        const string DeviceNamePrefKey = "FbxMotion.LipSync.PreviewDeviceName";
+        // 사용자가 저장한 장치 선택을 잃지 않도록 이전 키 이름을 유지함
+        const string DeviceNumPrefKey = "Fbx2Vmd.LipSync.PreviewDevice";
+        const string DeviceNamePrefKey = "Fbx2Vmd.LipSync.PreviewDeviceName";
 
         /// <summary>현재 재생 중인 경로. 없으면 null.</summary>
         public static string PlayingPath { get; private set; }
