@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using UnityEditor;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 프로젝트 안의 원본 FBX가 쓰는 재질 연결(임베디드 재질 → 텍스처가 든 재질 에셋)을

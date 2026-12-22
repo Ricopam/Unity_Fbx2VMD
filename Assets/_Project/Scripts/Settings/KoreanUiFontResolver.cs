@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     internal static class KoreanUiFontResolver
     {

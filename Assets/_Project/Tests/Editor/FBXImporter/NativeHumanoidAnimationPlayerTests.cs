@@ -27,8 +27,8 @@ namespace Tests.Editor.FBXImporter
         [OneTimeSetUp]
         public void EnsureHumanoidClipImport()
         {
-            Type configuratorType = typeof(Fbx2Vmd.FBXImporter.FbxEditorFeatureWiring).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.EditorHumanoidClipImportConfigurator",
+            Type configuratorType = typeof(FbxMotion.FBXImporter.FbxEditorFeatureWiring).Assembly.GetType(
+                "FbxMotion.FBXImporter.EditorHumanoidClipImportConfigurator",
                 throwOnError: false);
             Assert.That(configuratorType, Is.Not.Null,
                 "FBX 기준 입력을 Humanoid로 준비하는 Editor 설정기가 필요합니다.");
@@ -47,7 +47,7 @@ namespace Tests.Editor.FBXImporter
 
             try
             {
-                var retargeter = retargeterObject.AddComponent<Fbx2Vmd.FBXImporter.PoseSpaceRetargeter>();
+                var retargeter = retargeterObject.AddComponent<FbxMotion.FBXImporter.PoseSpaceRetargeter>();
                 retargeter.ConfigureEditorHumanoidMuscleReference(LoadHumanoidClip());
 
                 Assert.That(
@@ -72,7 +72,7 @@ namespace Tests.Editor.FBXImporter
 
             try
             {
-                var retargeter = retargeterObject.AddComponent<Fbx2Vmd.FBXImporter.PoseSpaceRetargeter>();
+                var retargeter = retargeterObject.AddComponent<FbxMotion.FBXImporter.PoseSpaceRetargeter>();
                 retargeter.ConfigureEditorHumanoidMuscleReference(
                     LoadHumanoidClip(),
                     shouldUseCompletePoseReference: true);
@@ -170,7 +170,7 @@ namespace Tests.Editor.FBXImporter
 
                 Assert.That(target.GetComponentInChildren<Animation>(true), Is.Null,
                     "기준선 모델은 Legacy Animation/Ghost 재생 경로를 포함하면 안 됩니다.");
-                Assert.That(target.GetComponentInChildren<Fbx2Vmd.FBXImporter.PoseSpaceRetargeter>(true), Is.Null,
+                Assert.That(target.GetComponentInChildren<FbxMotion.FBXImporter.PoseSpaceRetargeter>(true), Is.Null,
                     "기준선 모델은 PoseSpaceRetargeter 보정을 포함하면 안 됩니다.");
                 Assert.That(target.GetComponentsInChildren<MonoBehaviour>(true), Is.Empty,
                     "원본 FBX 기준선에는 IK 또는 보정 MonoBehaviour가 없어야 합니다.");
@@ -505,15 +505,15 @@ namespace Tests.Editor.FBXImporter
                     "TryApplyHumanoidBoneLocalRotationsTo",
                     targetAnimator);
 
-                var retargeter = retargeterObject.AddComponent<Fbx2Vmd.FBXImporter.PoseSpaceRetargeter>();
+                var retargeter = retargeterObject.AddComponent<FbxMotion.FBXImporter.PoseSpaceRetargeter>();
                 retargeter.targetAnimator = targetAnimator;
                 WriteField(retargeter, "_useCompleteEditorHumanoidMuscleReference", true);
                 WriteField(retargeter, "_hasEditorHumanoidPoseReferenceForFrame", true);
                 WriteField(retargeter, "_editorHumanoidPoseReferencePlayer", referencePlayer);
                 Assert.That(retargeter.IsCompleteEditorHumanoidPoseReferenceActive, Is.True);
 
-                var guard = target.AddComponent<Fbx2Vmd.FBXImporter.HumanoidArmDeformationGuard>();
-                guard.Configure(new Fbx2Vmd.FBXImporter.ArmDeformationSettings(
+                var guard = target.AddComponent<FbxMotion.FBXImporter.HumanoidArmDeformationGuard>();
+                guard.Configure(new FbxMotion.FBXImporter.ArmDeformationSettings(
                     clampMusclesToHumanRange: false,
                     enableAnatomicalArmGuard: true,
                     stretchMuscleLimit: 0f,
@@ -584,14 +584,14 @@ namespace Tests.Editor.FBXImporter
                     "TryApplyHumanoidBoneLocalRotationsTo",
                     targetAnimator);
 
-                var retargeter = retargeterObject.AddComponent<Fbx2Vmd.FBXImporter.PoseSpaceRetargeter>();
+                var retargeter = retargeterObject.AddComponent<FbxMotion.FBXImporter.PoseSpaceRetargeter>();
                 retargeter.targetAnimator = targetAnimator;
                 WriteField(retargeter, "_useCompleteEditorHumanoidMuscleReference", true);
                 WriteField(retargeter, "_hasEditorHumanoidPoseReferenceForFrame", true);
                 WriteField(retargeter, "_editorHumanoidPoseReferencePlayer", referencePlayer);
                 Assert.That(retargeter.IsCompleteEditorHumanoidPoseReferenceActive, Is.True);
 
-                var guard = target.AddComponent<Fbx2Vmd.FBXImporter.HumanoidArmSwingLimitGuard>();
+                var guard = target.AddComponent<FbxMotion.FBXImporter.HumanoidArmSwingLimitGuard>();
                 guard.Configure(
                     targetAnimator,
                     enabled: true,
@@ -680,8 +680,8 @@ namespace Tests.Editor.FBXImporter
 
             try
             {
-                Type runnerType = typeof(Fbx2Vmd.FBXImporter.UnityManualRefreshGuard).Assembly.GetType(
-                    "Fbx2Vmd.FBXImporter.NativeHumanoidPlaybackBaselineRunner",
+                Type runnerType = typeof(FbxMotion.FBXImporter.UnityManualRefreshGuard).Assembly.GetType(
+                    "FbxMotion.FBXImporter.NativeHumanoidPlaybackBaselineRunner",
                     throwOnError: false);
                 Assert.That(runnerType, Is.Not.Null,
                     "Native Humanoid 기준선 runner가 필요합니다.");
@@ -708,8 +708,8 @@ namespace Tests.Editor.FBXImporter
 
         private static object CreatePlayer()
         {
-            Type playerType = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.NativeHumanoidAnimationPlayer",
+            Type playerType = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.NativeHumanoidAnimationPlayer",
                 throwOnError: false);
             Assert.That(playerType, Is.Not.Null,
                 "모델 중립 Unity Native Humanoid 재생기 타입이 필요합니다.");
@@ -718,8 +718,8 @@ namespace Tests.Editor.FBXImporter
 
         private static object CreateEditorReferencePlayer()
         {
-            Type playerType = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidPoseReferencePlayer",
+            Type playerType = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidPoseReferencePlayer",
                 throwOnError: false);
             Assert.That(playerType, Is.Not.Null,
                 "기존 Native Humanoid 재생기를 재사용하는 Editor pose reference player가 필요합니다.");

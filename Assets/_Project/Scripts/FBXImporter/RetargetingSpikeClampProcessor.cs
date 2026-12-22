@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 루트 위치·엉덩이 로컬 위치의 프레임 스파이크 클램프 상태와 계산을 담당함. PoseSpaceRetargeter에서 분리됨.
     internal sealed class RetargetingSpikeClampProcessor

@@ -14,14 +14,14 @@ namespace Tests.Editor.FBXImporter.ManualRefresh
             var paths = new[]
             {
                 "Assets\\_Project\\Scripts\\AssemblyInfo.cs",
-                "Assets/_Project/Scripts/FBXImporter/FBXVmdPipeline.cs",
+                "Assets/_Project/Scripts/FBXImporter/FBXMotionPipeline.cs",
                 string.Empty,
                 "Packages/com.example/package.json",
                 "C:/outside/file.cs"
             };
 
             Type guardType = Type.GetType(
-                "Fbx2Vmd.FBXImporter.UnityManualRefreshGuard, Assembly-CSharp-Editor",
+                "FbxMotion.FBXImporter.UnityManualRefreshGuard, Assembly-CSharp-Editor",
                 throwOnError: true);
             MethodInfo method = guardType.GetMethod(
                 "GetRefreshableAssetPaths",
@@ -36,7 +36,7 @@ namespace Tests.Editor.FBXImporter.ManualRefresh
             Assert.That(assetPaths, Is.EqualTo(new[]
             {
                 "Assets/_Project/Scripts/AssemblyInfo.cs",
-                "Assets/_Project/Scripts/FBXImporter/FBXVmdPipeline.cs"
+                "Assets/_Project/Scripts/FBXImporter/FBXMotionPipeline.cs"
             }));
         }
     }

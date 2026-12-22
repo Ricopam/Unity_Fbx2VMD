@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 손 주변의 천 삼각형(구운 메시, 월드 좌표)을 모아 선분이 천을 지나 얼마나 더 들어갔는지 잼.

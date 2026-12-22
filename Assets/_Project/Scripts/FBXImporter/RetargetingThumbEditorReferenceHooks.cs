@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 썸/팜 참조군(로컬회전·베이스위치·세그먼트/핸드 방향·팜프레임)과 헬퍼 관계·위험 평가자의

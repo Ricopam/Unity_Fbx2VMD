@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 캐릭터 라이브러리 문서의 불변 조건을 복원하는 IO 독립 정규화기.

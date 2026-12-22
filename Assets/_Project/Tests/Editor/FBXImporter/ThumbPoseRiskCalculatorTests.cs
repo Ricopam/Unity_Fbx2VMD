@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -233,7 +233,7 @@ namespace Tests.Editor.FBXImporter
         private static MethodInfo ResolveCalculatorMethod(string methodName, params Type[] parameterTypes)
         {
             Type calculatorType = typeof(HumanoidThumbDeformationGuard).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.ThumbPoseRiskCalculator",
+                "FbxMotion.FBXImporter.ThumbPoseRiskCalculator",
                 throwOnError: false);
             Assert.That(calculatorType, Is.Not.Null);
 

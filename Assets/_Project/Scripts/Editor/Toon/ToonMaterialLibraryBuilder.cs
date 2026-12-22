@@ -3,12 +3,12 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.EditorTools
+namespace FbxMotion.EditorTools
 {
     /// <summary>
     /// Resources/ToonPresets 아래에 툰 템플릿 머티리얼과 무대용 포스트 프로필을 생성한다.
     /// 템플릿은 lilToon 인스펙터로 직접 다듬는 에셋이며, 이 빌더는 초기값만 만든다.
-    /// 헤드리스: -executeMethod Fbx2Vmd.EditorTools.ToonMaterialLibraryBuilder.Build
+    /// 헤드리스: -executeMethod FbxMotion.EditorTools.ToonMaterialLibraryBuilder.Build
     /// </summary>
     public static class ToonMaterialLibraryBuilder
     {

@@ -1,6 +1,6 @@
 using System.IO;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 사람형 FBX 캐릭터의 메타 읽기. FBX에는 VRM 같은 내장 메타가 없으므로

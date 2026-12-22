@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.IO;
@@ -10,7 +10,7 @@ namespace Tests.Editor.FBXImporter
     public class RuntimeMeshBoneWeightCalculatorTests
     {
         private const string CalculatorTypeName =
-            "Fbx2Vmd.FBXImporter.RuntimeMeshBoneWeightCalculator";
+            "FbxMotion.FBXImporter.RuntimeMeshBoneWeightCalculator";
 
         [Test]
         public void Given_RuntimeMeshImport_When_CheckingOwnership_Then_DelegatesBoneWeightCalculation()

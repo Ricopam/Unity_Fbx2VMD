@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 소스 머티리얼 셰이더(MMD4Mecanim/MToon/Standard 등)의 의미 있는 파라미터를

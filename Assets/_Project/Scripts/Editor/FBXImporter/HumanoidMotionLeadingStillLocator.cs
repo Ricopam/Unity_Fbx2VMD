@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// Humanoid 클립 시작부의 저활동(준비 자세) 구간 끝 시각을 찾음.

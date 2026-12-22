@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Fbx2Vmd.LipSync
+namespace FbxMotion.LipSync
 {
     /// <summary>
     /// 외부 CLI로 음원을 보컬/반주 스템으로 분리한다.

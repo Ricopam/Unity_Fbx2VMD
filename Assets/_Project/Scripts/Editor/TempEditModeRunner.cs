@@ -4,7 +4,7 @@ using UnityEditor.TestTools.TestRunner.Api;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Fbx2Vmd.EditorTools
+namespace FbxMotion.EditorTools
 {
     /// <summary>MCP 브리지가 막혔을 때 쓰는 임시 EditMode 러너.
     /// Temp/run_tests.flag 파일이 생기면 EditMode를 돌리고

@@ -6,7 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-namespace Fbx2Vmd.LipSync
+namespace FbxMotion.LipSync
 {
     /// <summary>
     /// wav2vec2-IPA 음소 추출기 실행 + 결과 CSV → BakedData 변환.

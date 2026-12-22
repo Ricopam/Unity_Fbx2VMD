@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// Humanoid 모션의 시간과 정수 프레임 사이 변환을 계산함.

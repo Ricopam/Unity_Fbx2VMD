@@ -3,7 +3,7 @@ using System.Text;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 재생 중 머리카락 본과 신체 콜라이더의 침투를 측정하는 검증 프로브.

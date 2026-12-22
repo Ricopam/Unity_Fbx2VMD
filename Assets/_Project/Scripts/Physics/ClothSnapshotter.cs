@@ -4,7 +4,7 @@ using System.Text;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// ClothSerializeData의 값형 파라미터를 결정적(flat key→value) 스냅샷으로 덤프한다.

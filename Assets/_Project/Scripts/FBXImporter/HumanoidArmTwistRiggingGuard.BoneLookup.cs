@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 계층 탐색·본 이름 매칭 등 트랜스폼 조회 전담 분할.
     public partial class HumanoidArmTwistRiggingGuard

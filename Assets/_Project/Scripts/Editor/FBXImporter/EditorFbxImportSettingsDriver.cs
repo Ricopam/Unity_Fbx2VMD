@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Profiling;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 제어된 Import_FBX 경로의 에디터 전용 ModelImporter 설정과 본 매핑 적용을 담당하는 드라이버.
@@ -55,7 +55,7 @@ namespace Fbx2Vmd.FBXImporter
         internal static bool IsControlledImportAssetPath(string relativePath)
         {
             return !string.IsNullOrEmpty(relativePath)
-                && relativePath.Replace("\\", "/").StartsWith($"Assets/Resources/{FBXVmdPipeline.IMPORT_FBX_FOLDER}/", StringComparison.OrdinalIgnoreCase);
+                && relativePath.Replace("\\", "/").StartsWith($"Assets/Resources/{FBXMotionPipeline.IMPORT_FBX_FOLDER}/", StringComparison.OrdinalIgnoreCase);
         }
 
         internal static string ToAssetRelativePath(string filePath, string dataPath)

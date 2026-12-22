@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -377,7 +377,7 @@ namespace Tests.Editor.FBXImporter
         private static void EnsureHumanoidClipImport()
         {
             Type configuratorType = typeof(FbxEditorFeatureWiring).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.EditorHumanoidClipImportConfigurator",
+                "FbxMotion.FBXImporter.EditorHumanoidClipImportConfigurator",
                 throwOnError: false);
             MethodInfo method = configuratorType?.GetMethod(
                 "EnsureHumanoid",
@@ -422,8 +422,8 @@ namespace Tests.Editor.FBXImporter
 
         private static object CreateController()
         {
-            Type controllerType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidMotionPlaybackController",
+            Type controllerType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidMotionPlaybackController",
                 throwOnError: false);
             Assert.That(controllerType, Is.Not.Null);
             return Activator.CreateInstance(controllerType, nonPublic: true);
@@ -450,8 +450,8 @@ namespace Tests.Editor.FBXImporter
         private static T CreateMetricDelegate<T>(string methodName)
             where T : Delegate
         {
-            Type calculatorType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidArmQualityMetricCalculator",
+            Type calculatorType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidArmQualityMetricCalculator",
                 throwOnError: false);
             MethodInfo method = calculatorType?.GetMethod(
                 methodName,

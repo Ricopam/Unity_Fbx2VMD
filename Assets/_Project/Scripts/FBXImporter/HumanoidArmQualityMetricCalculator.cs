@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// Humanoid 팔 품질 진단에 필요한 방향·Twist·근접 거리를 계산함.

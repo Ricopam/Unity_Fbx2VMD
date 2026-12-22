@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-namespace Fbx2Vmd.Profiling
+namespace FbxMotion.Profiling
 {
     /// <summary>
     /// ProfilingRunRecord를 JSON 파일로 저장합니다.

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 머리카락 체인을 부위별 스프링(SpringHairDynamics) 생성물로 만들고 찾음.

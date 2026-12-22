@@ -3,7 +3,7 @@ using System.Linq;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 스커트 본이 실제 재생 애니메이션에 의해 움직이는지 판정한다.

@@ -1,4 +1,4 @@
-using Fbx2Vmd.CharacterLibrary;
+using FbxMotion.CharacterLibrary;
 using NUnit.Framework;
 using UnityEngine;
 

@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Rendering.Universal;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     /// <summary>
     /// 직렬화 설정 표면 — 본체에서 이관한 데이터 홀더 partial.

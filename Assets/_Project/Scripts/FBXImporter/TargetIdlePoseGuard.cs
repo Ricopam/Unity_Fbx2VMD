@@ -1,11 +1,11 @@
 using UnityEngine;
 using System.Collections.Generic;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// Play 진입과 FBX 선택 전 대기 상태에서 타깃 캐릭터의 Idle 자세를 유지하는 Guard.
-    /// FBXVmdPipeline에서 추출함.
+    /// FBXMotionPipeline에서 추출함.
     /// </summary>
     public class TargetIdlePoseGuard : MonoBehaviour
     {

@@ -1,5 +1,5 @@
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Recording;
+using FbxMotion.FBXImporter;
+using FbxMotion.Recording;
 using NUnit.Framework;
 using UnityEditor.Recorder;
 using UnityEngine;

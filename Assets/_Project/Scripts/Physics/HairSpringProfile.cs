@@ -1,7 +1,7 @@
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 본 스프링 식 깊이 커브 — 외부 본 스프링 에셋의 Chain.CurveType과 동일한 의미·순서.

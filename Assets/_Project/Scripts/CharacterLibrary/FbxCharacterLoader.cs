@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 사람형 FBX 캐릭터 로더. VRM과 달리 Unity 런타임 임포트가 없으므로

@@ -6,7 +6,7 @@ using UnityEditor.Media;
 using UnityEditor.Recorder.Encoder;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     public sealed class MotionVideoVp9Encoder : IEncoder
     {

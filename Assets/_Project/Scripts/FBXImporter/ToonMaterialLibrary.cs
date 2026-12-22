@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// Resources/ToonPresets 아래에 미리 만들어 둔 툰 템플릿 머티리얼을 읽어

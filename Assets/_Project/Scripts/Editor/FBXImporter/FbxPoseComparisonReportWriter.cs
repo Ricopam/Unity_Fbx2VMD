@@ -7,9 +7,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using UnityEngine;
-using Runner = Fbx2Vmd.FBXImporter.FbxRuntimePoseClipCompareRunner;
+using Runner = FbxMotion.FBXImporter.FbxRuntimePoseClipCompareRunner;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     internal static class FbxPoseComparisonReportWriter
     {

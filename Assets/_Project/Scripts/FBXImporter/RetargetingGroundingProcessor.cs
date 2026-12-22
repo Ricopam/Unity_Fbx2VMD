@@ -1,7 +1,7 @@
 using UnityEngine;
-using Fbx2Vmd.Retargeting;
+using FbxMotion.Retargeting;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 리타게터의 접지 보정 상태와 계산을 담당함. PoseSpaceRetargeter에서 분리됨.
     internal sealed partial class RetargetingGroundingProcessor

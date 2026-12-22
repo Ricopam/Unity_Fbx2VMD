@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 한 프레임 품질 검사용 자세 값. 회전은 월드 기준, 발목·발가락은 [0]=왼쪽, [1]=오른쪽.

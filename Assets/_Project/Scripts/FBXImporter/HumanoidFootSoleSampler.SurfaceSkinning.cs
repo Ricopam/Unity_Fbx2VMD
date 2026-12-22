@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 발 정점만 CPU 선형 블렌드 스키닝으로 계산해 몸 전체 BakeMesh를 피하는 표면 partial.
     // YYB 본체 메시는 정점이 11만 개라 굽기 1회가 약 1.15ms이며, 접지 평가는 프레임마다 여러 번 표본을 뜸.

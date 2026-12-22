@@ -1,4 +1,4 @@
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using NUnit.Framework;
 using System;
 using System.IO;
@@ -307,7 +307,7 @@ namespace Tests.Editor.Settings
         {
             string folder = Path.Combine(
                 Path.GetTempPath(),
-                "UnityFbx2Vmd-MainRecordingSettingsStoreTests",
+                "UnityFbxMotion-MainRecordingSettingsStoreTests",
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             return folder;
@@ -326,7 +326,7 @@ namespace Tests.Editor.Settings
             MainRecordingSettingsDocument document)
         {
             Type normalizerType = typeof(MainRecordingSettingsStore).Assembly.GetType(
-                "Fbx2Vmd.Settings.MainRecordingSettingsDocumentNormalizer");
+                "FbxMotion.Settings.MainRecordingSettingsDocumentNormalizer");
             Assert.That(normalizerType, Is.Not.Null);
 
             MethodInfo normalizeMethod = normalizerType.GetMethod(

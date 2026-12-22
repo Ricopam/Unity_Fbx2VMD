@@ -9,7 +9,7 @@ namespace Tests.Editor.Settings
     public class GraphicSettingCameraFramingBoundsTests
     {
         private const string CameraFramingApplierTypeName =
-            "Fbx2Vmd.Settings.EditorTools.GraphicSettingCameraFramingApplier, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.EditorTools.GraphicSettingCameraFramingApplier, Assembly-CSharp-Editor";
 
         [Test]
         public void Given_ScaledSkinnedRenderer_When_MeasuringFramingBounds_Then_UsesTrueWorldSize()

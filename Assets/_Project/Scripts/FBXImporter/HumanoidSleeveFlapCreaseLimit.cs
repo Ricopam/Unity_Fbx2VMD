@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 한쪽 소매 날개 본을 돌렸을 때 소매 메시가 얼마나 더 꺾이는지 잼. 날개 본마다 각도가 달라 경계 혼합 정점의 면이 접히므로

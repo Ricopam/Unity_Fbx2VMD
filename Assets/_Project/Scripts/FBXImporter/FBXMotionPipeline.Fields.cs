@@ -3,16 +3,16 @@ using UnityEngine.Serialization;
 using System;
 using System.IO;
 using System.Linq;
-using Fbx2Vmd.FileSystem;
-using Fbx2Vmd.Recording;
+using FbxMotion.FileSystem;
+using FbxMotion.Recording;
 
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
-    public partial class FBXVmdPipeline
+    public partial class FBXMotionPipeline
 {
         // 재생 컨트롤 표시 요청은 상위(UI) 도메인이 구독해 처리한다 — 파이프라인이 뷰 타입을 알지 못하게 한다.
-        public static event Action<FBXVmdPipeline> PlaybackControlsEnsureRequested;
+        public static event Action<FBXMotionPipeline> PlaybackControlsEnsureRequested;
 
         // 에디터 녹화기 구현은 에디터 도메인이 등록한다 — 파이프라인이 에디터 타입을 알지 못하게 한다.
         public static Func<IMotionVideoRecorder> EditorMotionVideoRecorderFactory;

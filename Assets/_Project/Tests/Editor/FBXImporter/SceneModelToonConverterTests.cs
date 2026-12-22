@@ -1,5 +1,5 @@
-using Fbx2Vmd.EditorTools;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.EditorTools;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

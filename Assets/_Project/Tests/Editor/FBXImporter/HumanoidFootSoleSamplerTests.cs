@@ -1,6 +1,6 @@
 using System;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -181,7 +181,7 @@ namespace Tests.Editor.FBXImporter
 
         private static Type GetTypeUnderTest()
         {
-            Type type = typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidFootSoleSampler");
+            Type type = typeof(FBXMotionPipeline).Assembly.GetType("FbxMotion.FBXImporter.HumanoidFootSoleSampler");
             Assert.That(type, Is.Not.Null, "실제 밑창 샘플러가 필요합니다.");
             return type;
         }

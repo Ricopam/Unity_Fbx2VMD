@@ -1,10 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Profiling;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// Native 보정의 준비와 최종 프레임 표시를 늦은 Unity 수명주기에서 실행함.
@@ -42,7 +42,7 @@ namespace Fbx2Vmd.FBXImporter
         // 메뉴 설정과 다음 준비 사이에 도메인 리로드가 끼어도 유지되도록
         // SessionState(에디터 세션 생존)에 보관한다.
         private const string ForceRecalculateSessionKey =
-            "Fbx2Vmd.NativeSkinningCorrection.ForceRecalculate";
+            "FbxMotion.NativeSkinningCorrection.ForceRecalculate";
 
         // 메뉴 등 수동 경로가 다음 준비에서 캐시 로드를 건너뛰고 재계산하게 함.
         internal static bool ForceCacheRecalculate

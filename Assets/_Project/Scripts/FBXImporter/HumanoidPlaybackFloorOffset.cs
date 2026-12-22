@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 재생할 클립에서 지지 중인 발의 밑창이 바닥과 얼마나 어긋나는지 재고, 클립 단위로 몸 높이 보정값을 정함.

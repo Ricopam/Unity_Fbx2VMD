@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Reflection;
-using Fbx2Vmd.ClothPhysics;
+using FbxMotion.ClothPhysics;
 using MagicaCloth2;
 using NUnit.Framework;
 using UnityEngine;

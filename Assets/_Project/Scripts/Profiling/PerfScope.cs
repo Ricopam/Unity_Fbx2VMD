@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using Unity.Profiling;
 
-namespace Fbx2Vmd.Profiling
+namespace FbxMotion.Profiling
 {
     /// <summary>
     /// using 블록으로 코드 구간을 계측합니다.
@@ -51,7 +51,7 @@ namespace Fbx2Vmd.Profiling
         {
             if (!Markers.TryGetValue(name, out ProfilerMarker marker))
             {
-                marker = new ProfilerMarker($"Fbx2Vmd.{name}");
+                marker = new ProfilerMarker($"FbxMotion.{name}");
                 Markers[name] = marker;
             }
 

@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System.Collections.Generic;
 using System.IO;

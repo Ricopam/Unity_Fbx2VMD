@@ -2,7 +2,7 @@ using System.Linq;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 머리카락 스프링 본과 의상 클로스의 초기화·재설정을 관리함.

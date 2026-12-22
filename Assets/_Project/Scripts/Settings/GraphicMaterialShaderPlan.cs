@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
 public readonly struct GraphicMaterialShaderPlan
     {

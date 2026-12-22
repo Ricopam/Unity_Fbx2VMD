@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -10,7 +10,7 @@ namespace Tests.Editor.FBXImporter
     {
         private static Type PolicyType =>
             typeof(PoseSpaceRetargeter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.RetargetingMuscleReferencePolicy",
+                "FbxMotion.FBXImporter.RetargetingMuscleReferencePolicy",
                 throwOnError: true);
 
         private static readonly Type[] PoseReferenceParameterTypes =

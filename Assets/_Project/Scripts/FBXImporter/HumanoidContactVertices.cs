@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 스키닝 정점을 지배 본별로 그 본의 쉬는 자세 로컬 좌표·법선으로 한 번만 모음. 손·소매 접촉 판정이 같은 수집 결과를 씀.

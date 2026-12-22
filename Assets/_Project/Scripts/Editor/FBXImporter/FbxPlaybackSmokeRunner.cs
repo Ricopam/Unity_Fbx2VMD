@@ -4,14 +4,14 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Recording;
+using FbxMotion.FBXImporter;
+using FbxMotion.Recording;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     [InitializeOnLoad]
     public static class FbxPlaybackSmokeRunner
@@ -50,7 +50,7 @@ namespace Fbx2Vmd.FBXImporter
         private static string _preselectionStatePath;
         private static Transform[] _preselectionBones;
         private static Vector3[] _preselectionBonePositions;
-        private static FBXVmdPipeline _preselectionPipeline;
+        private static FBXMotionPipeline _preselectionPipeline;
         private enum PlaybackEvidencePhase
         {
             None,
@@ -87,7 +87,7 @@ namespace Fbx2Vmd.FBXImporter
         };
 
         private static PlaybackEvidencePhase _playbackEvidencePhase;
-        private static FBXVmdPipeline _playbackEvidencePipeline;
+        private static FBXMotionPipeline _playbackEvidencePipeline;
         private static PlaybackEvidence _playbackEvidence;
         private static DateTime _playbackEvidenceStartedUtc;
         private static DateTime _playbackCaptureStartedUtc;
@@ -99,7 +99,7 @@ namespace Fbx2Vmd.FBXImporter
         private static readonly List<string> PlaybackStageLog = new List<string>();
         private enum InvalidInputPhase { None, MissingPath, InvalidAvatar }
         private static InvalidInputPhase _invalidInputPhase;
-        private static FBXVmdPipeline _invalidInputPipeline;
+        private static FBXMotionPipeline _invalidInputPipeline;
         private static Animator _invalidInputAnimator;
         private static Avatar _originalAvatar;
         private static InvalidInputEvidence _invalidInputEvidence;
@@ -130,22 +130,22 @@ namespace Fbx2Vmd.FBXImporter
             EditorSceneManager.OpenScene(MainRecordingScenePath, OpenSceneMode.Single);
         }
 
-        [MenuItem(MenuRoot + "Dump Active FBXVmdPipeline Probe", false, 2112)]
-        private static void DumpActiveFBXVmdPipelineProbe()
+        [MenuItem(MenuRoot + "Dump Active FBXMotionPipeline Probe", false, 2112)]
+        private static void DumpActiveFBXMotionPipelineProbe()
         {
             if (!ValidateRuntimeContext(null, interactive: true, out _))
             {
                 return;
             }
 
-            FBXVmdPipeline runtimeFBXVmdPipeline = FindRuntimeFBXVmdPipeline();
-            string fileManagerState = runtimeFBXVmdPipeline != null
-                ? $"found={GetHierarchyPath(runtimeFBXVmdPipeline.transform)}"
+            FBXMotionPipeline runtimeFBXMotionPipeline = FindRuntimeFBXMotionPipeline();
+            string fileManagerState = runtimeFBXMotionPipeline != null
+                ? $"found={GetHierarchyPath(runtimeFBXMotionPipeline.transform)}"
                 : "found=<none>";
-            Debug.Log($"[FbxPlaybackSmokeRunner] FBXVmdPipeline probe: {BuildMainSceneRuntimeSummary()}, runtimeLookup={fileManagerState}");
+            Debug.Log($"[FbxPlaybackSmokeRunner] FBXMotionPipeline probe: {BuildMainSceneRuntimeSummary()}, runtimeLookup={fileManagerState}");
         }
 
-        [MenuItem(MenuRoot + "Dump Active FBXVmdPipeline Probe", true)]
+        [MenuItem(MenuRoot + "Dump Active FBXMotionPipeline Probe", true)]
         private static bool ValidateSmokeMenu()
         {
             return EditorApplication.isPlaying && !EditorApplication.isPaused && !EditorApplication.isCompiling;
@@ -379,7 +379,7 @@ namespace Fbx2Vmd.FBXImporter
                     Directory.CreateDirectory(directory);
                     string statePath = Path.Combine(directory, "state.json");
                     Scene scene = SceneManager.GetActiveScene();
-                    FBXVmdPipeline pipeline = FindRuntimeFBXVmdPipeline();
+                    FBXMotionPipeline pipeline = FindRuntimeFBXMotionPipeline();
                     GameObject model = pipeline != null ? pipeline.targetCharacter : null;
                     Animator animator = model != null ? model.GetComponentInChildren<Animator>(true) : null;
                     E2eEnvironmentEvidence state = new E2eEnvironmentEvidence
@@ -403,9 +403,9 @@ namespace Fbx2Vmd.FBXImporter
                             animator.avatar.isValid && animator.avatar.isHuman,
                         is_processing = pipeline != null && pipeline.IsProcessing,
                         has_prepared_motion = pipeline != null && pipeline.HasPreparedImportedMotion,
-                        character_manager_present = Fbx2Vmd.CharacterLibrary.CharacterLibraryCoordinator.Current != null,
-                        character_manager_active_id = Fbx2Vmd.CharacterLibrary.CharacterLibraryCoordinator.Current != null
-                            ? Fbx2Vmd.CharacterLibrary.CharacterLibraryCoordinator.Current.ActiveEntryId : string.Empty,
+                        character_manager_present = FbxMotion.CharacterLibrary.CharacterLibraryCoordinator.Current != null,
+                        character_manager_active_id = FbxMotion.CharacterLibrary.CharacterLibraryCoordinator.Current != null
+                            ? FbxMotion.CharacterLibrary.CharacterLibraryCoordinator.Current.ActiveEntryId : string.Empty,
                         is_playing_motion = pipeline != null && pipeline.IsImportedMotionPlaying,
                         is_recording = pipeline != null && pipeline.IsImportedMotionRecording,
                         capture_framerate = Time.captureFramerate,
@@ -539,7 +539,7 @@ namespace Fbx2Vmd.FBXImporter
                 else if (isVrmExport)
                 {
                     Scene scene = SceneManager.GetActiveScene();
-                    FBXVmdPipeline pipeline = FindRuntimeFBXVmdPipeline();
+                    FBXMotionPipeline pipeline = FindRuntimeFBXMotionPipeline();
                     GameObject model = pipeline != null ? pipeline.targetCharacter : null;
                     Animator animator = model != null ? model.GetComponent<Animator>() : null;
                     if (EditorApplication.isPlaying || scene.path != MainRecordingScenePath ||
@@ -611,7 +611,7 @@ namespace Fbx2Vmd.FBXImporter
                 {
                     bool targetPlay = isEnter;
                     Scene scene = SceneManager.GetActiveScene();
-                    FBXVmdPipeline pipeline = FindRuntimeFBXVmdPipeline();
+                    FBXMotionPipeline pipeline = FindRuntimeFBXMotionPipeline();
                     string requestedScene = string.IsNullOrEmpty(request.scene_path)
                         ? MainRecordingScenePath : request.scene_path;
                     Animator animator = pipeline?.targetCharacter != null
@@ -712,16 +712,16 @@ namespace Fbx2Vmd.FBXImporter
             Scene scene = SceneManager.GetActiveScene();
             if (SceneManager.sceneCount != 1 || scene.path != MainRecordingScenePath || scene.isDirty)
                 throw new InvalidOperationException("저장된 Main_Recoding 단일 씬에서 시험을 준비해야 합니다.");
-            FBXVmdPipeline pipeline = FindRuntimeFBXVmdPipeline();
+            FBXMotionPipeline pipeline = FindRuntimeFBXMotionPipeline();
             if (pipeline == null || pipeline.IsProcessing || pipeline.HasPreparedImportedMotion ||
                 pipeline.IsImportedMotionRecording)
                 throw new InvalidOperationException("모션·다른 검증이 진행 중이거나 파이프라인이 없습니다.");
-            var manager = Fbx2Vmd.CharacterLibrary.CharacterLibraryCoordinator.Current;
+            var manager = FbxMotion.CharacterLibrary.CharacterLibraryCoordinator.Current;
             if (manager != null && (manager.IsLoading || !string.IsNullOrEmpty(manager.ActiveEntryId)))
                 throw new InvalidOperationException("기존 캐릭터 세션을 먼저 종료해야 합니다.");
             foreach (var setting in UnityEngine.Object.FindObjectsByType<RecordingSetting>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 RequireEmptySettingsOverride(setting, "sharedSettingsFilePathOverride");
-            foreach (var controller in UnityEngine.Object.FindObjectsByType<Fbx2Vmd.Settings.MainRecordingSettingsCompanionController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var controller in UnityEngine.Object.FindObjectsByType<FbxMotion.Settings.MainRecordingSettingsCompanionController>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 RequireEmptySettingsOverride(controller, "settingsFilePathOverride");
         }
 
@@ -764,11 +764,11 @@ namespace Fbx2Vmd.FBXImporter
         private static void VerifyThumbGuardBinding(FbxPlaybackSmokeAutomationRequest request)
         {
             List<string> failures = new List<string>();
-            FBXVmdPipeline pipeline = FindRuntimeFBXVmdPipeline();
+            FBXMotionPipeline pipeline = FindRuntimeFBXMotionPipeline();
             GameObject model = pipeline != null ? pipeline.targetCharacter : null;
             if (pipeline == null)
             {
-                failures.Add("런타임 FBXVmdPipeline을 찾지 못했습니다.");
+                failures.Add("런타임 FBXMotionPipeline을 찾지 못했습니다.");
             }
             if (model == null)
             {
@@ -836,8 +836,8 @@ namespace Fbx2Vmd.FBXImporter
                 case CapturePlaybackSeekEvidenceCommand:
                     return TryStartPlaybackEvidence(request, out message);
                 case CaptureProductUiFlowCommand:
-                    if (!TryGetFBXVmdPipeline(SatisfactionFbxFileName,
-                            out FBXVmdPipeline uiPipeline, interactive: false,
+                    if (!TryGetFBXMotionPipeline(SatisfactionFbxFileName,
+                            out FBXMotionPipeline uiPipeline, interactive: false,
                             out message)) return false;
                     return FbxProductUiFlowCapture.TryStart(uiPipeline, request.request_id,
                         request.run_id, request.screen_width, request.screen_height,
@@ -848,8 +848,8 @@ namespace Fbx2Vmd.FBXImporter
                     {
                         request.fbx_file = SatisfactionFbxFileName;
                     }
-                    if (!TryGetFBXVmdPipeline(request.fbx_file,
-                            out FBXVmdPipeline recordingPipeline, interactive: false,
+                    if (!TryGetFBXMotionPipeline(request.fbx_file,
+                            out FBXMotionPipeline recordingPipeline, interactive: false,
                             out message)) return false;
                     return FbxMotionRecordingEvidenceCapture.TryStart(recordingPipeline,
                         request, out _motionRecordingEvidence, out message);
@@ -897,7 +897,7 @@ namespace Fbx2Vmd.FBXImporter
             }
 
             Scene scene = SceneManager.GetActiveScene();
-            FBXVmdPipeline pipeline = FindRuntimeFBXVmdPipeline();
+            FBXMotionPipeline pipeline = FindRuntimeFBXMotionPipeline();
             GameObject plane = scene.GetRootGameObjects().FirstOrDefault(root => root.name == "Plane");
             Collider planeCollider = plane != null ? plane.GetComponent<Collider>() : null;
             Camera camera = Camera.main;
@@ -1186,7 +1186,7 @@ namespace Fbx2Vmd.FBXImporter
             message = string.Empty;
             string requestId = request?.request_id;
             if (!Guid.TryParse(requestId, out Guid id) ||
-                !TryGetFBXVmdPipeline(SatisfactionFbxFileName, out FBXVmdPipeline pipeline,
+                !TryGetFBXMotionPipeline(SatisfactionFbxFileName, out FBXMotionPipeline pipeline,
                     interactive: false, out message))
             {
                 if (string.IsNullOrEmpty(message)) message = "request id is invalid";
@@ -1367,7 +1367,7 @@ namespace Fbx2Vmd.FBXImporter
                     return;
                 }
 
-                if (_playbackEvidencePipeline.SessionState == FBXVmdPipeline.FBXSessionState.Failed)
+                if (_playbackEvidencePipeline.SessionState == FBXMotionPipeline.FBXSessionState.Failed)
                 {
                     CompletePlaybackEvidence(false, "import_or_playback",
                         _playbackEvidencePipeline.LastSessionMessage);
@@ -1379,7 +1379,7 @@ namespace Fbx2Vmd.FBXImporter
                     case PlaybackEvidencePhase.Importing:
                         if (_playbackEvidencePipeline.IsProcessing ||
                             !_playbackEvidencePipeline.HasPreparedImportedMotion ||
-                            _playbackEvidencePipeline.SessionState != FBXVmdPipeline.FBXSessionState.Ready)
+                            _playbackEvidencePipeline.SessionState != FBXMotionPipeline.FBXSessionState.Ready)
                             return;
 
                         _playbackEvidence.clip_length_seconds =
@@ -1487,7 +1487,7 @@ namespace Fbx2Vmd.FBXImporter
                 pose.actual_frame != frame ||
                 Mathf.Abs(pose.time_seconds - frame / _playbackEvidence.clip_frame_rate) >
                     0.5f / _playbackEvidence.clip_frame_rate ||
-                pose.state != FBXVmdPipeline.FBXSessionState.PreviewPaused.ToString())
+                pose.state != FBXMotionPipeline.FBXSessionState.PreviewPaused.ToString())
                 return false;
 
             string capturedAt = DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
@@ -1591,7 +1591,7 @@ namespace Fbx2Vmd.FBXImporter
                 ? Path.Combine(directory, f11Prefix + "_how-after-foot-side-camera.png") : null;
 
             StageBoneEvidence[] originalFinalPose = CaptureStageBones(animator);
-            var controller = ReadMemberValue(typeof(FBXVmdPipeline), _playbackEvidencePipeline,
+            var controller = ReadMemberValue(typeof(FBXMotionPipeline), _playbackEvidencePipeline,
                 "_humanoidMotionPlaybackController") as HumanoidMotionPlaybackController;
             StageBoneEvidence[] beforeFootStabilization = null;
             bool beforeViewsCaptured = true;
@@ -1872,7 +1872,7 @@ namespace Fbx2Vmd.FBXImporter
                 if (_playbackEvidencePipeline != null &&
                     (_playbackEvidencePipeline.IsImportedMotionPlaying ||
                      _playbackEvidencePipeline.IsPreparingImportedMotionCorrection ||
-                     _playbackEvidencePipeline.SessionState == FBXVmdPipeline.FBXSessionState.PreviewPaused))
+                     _playbackEvidencePipeline.SessionState == FBXMotionPipeline.FBXSessionState.PreviewPaused))
                     _playbackEvidencePipeline.TryStopImportedMotion();
                 File.WriteAllText(statePath, JsonUtility.ToJson(_playbackEvidence, true));
                 WriteStatus(new FbxPlaybackSmokeAutomationStatus
@@ -1943,7 +1943,7 @@ namespace Fbx2Vmd.FBXImporter
         {
             message = string.Empty;
             if (!Guid.TryParse(requestId, out Guid id) ||
-                !TryGetFBXVmdPipeline(null, out FBXVmdPipeline pipeline,
+                !TryGetFBXMotionPipeline(null, out FBXMotionPipeline pipeline,
                     interactive: false, out message))
             {
                 if (string.IsNullOrEmpty(message)) message = "request id is invalid";
@@ -2041,7 +2041,7 @@ namespace Fbx2Vmd.FBXImporter
                     sample.product_status = _invalidInputPipeline.SessionState.ToString();
                     sample.product_error = _invalidInputPipeline.LastSessionMessage;
                     sample.expected_rejection_observed =
-                        _invalidInputPipeline.SessionState == FBXVmdPipeline.FBXSessionState.Failed &&
+                        _invalidInputPipeline.SessionState == FBXMotionPipeline.FBXSessionState.Failed &&
                         sample.product_error.Contains("FBX 파일을 찾을 수 없습니다") &&
                         sample.product_error.Contains(sample.input_path);
                     if (!sample.expected_rejection_observed)
@@ -2068,7 +2068,7 @@ namespace Fbx2Vmd.FBXImporter
                 avatarSample.product_status = _invalidInputPipeline.SessionState.ToString();
                 avatarSample.product_error = _invalidInputPipeline.LastSessionMessage;
                 avatarSample.expected_rejection_observed =
-                    _invalidInputPipeline.SessionState == FBXVmdPipeline.FBXSessionState.Failed &&
+                    _invalidInputPipeline.SessionState == FBXMotionPipeline.FBXSessionState.Failed &&
                     avatarSample.product_error.Contains("유효한 Humanoid Avatar가 없습니다");
                 CompleteInvalidInputEvidence(avatarSample.expected_rejection_observed,
                     avatarSample.expected_rejection_observed ? string.Empty : "avatar_preparation",
@@ -2189,7 +2189,7 @@ namespace Fbx2Vmd.FBXImporter
             }
         }
 
-        private static bool TryGetFBXVmdPipeline(string fbxFileName, out FBXVmdPipeline fileManager, bool interactive, out string errorMessage)
+        private static bool TryGetFBXMotionPipeline(string fbxFileName, out FBXMotionPipeline fileManager, bool interactive, out string errorMessage)
         {
             fileManager = null;
             errorMessage = string.Empty;
@@ -2198,14 +2198,14 @@ namespace Fbx2Vmd.FBXImporter
                 return false;
             }
 
-            fileManager = FindRuntimeFBXVmdPipeline();
+            fileManager = FindRuntimeFBXMotionPipeline();
             if (fileManager != null)
             {
                 return true;
             }
 
-            errorMessage = "현재 Play Mode 씬에서 FBXVmdPipeline를 찾지 못했습니다.";
-            Debug.LogWarning($"[FbxPlaybackSmokeRunner] FBXVmdPipeline 조회 실패: {BuildMainSceneRuntimeSummary()}");
+            errorMessage = "현재 Play Mode 씬에서 FBXMotionPipeline를 찾지 못했습니다.";
+            Debug.LogWarning($"[FbxPlaybackSmokeRunner] FBXMotionPipeline 조회 실패: {BuildMainSceneRuntimeSummary()}");
             if (interactive)
             {
                 EditorUtility.DisplayDialog("FBX Smoke", $"{errorMessage} 콘솔 로그를 확인하세요.", "확인");
@@ -2288,7 +2288,7 @@ namespace Fbx2Vmd.FBXImporter
             return Path.Combine(Application.dataPath, ImportFbxRelativeDirectory);
         }
 
-        private static FBXVmdPipeline FindRuntimeFBXVmdPipeline()
+        private static FBXMotionPipeline FindRuntimeFBXMotionPipeline()
         {
             Scene runtimeScene = SceneManager.GetActiveScene();
             if (runtimeScene.IsValid())
@@ -2300,7 +2300,7 @@ namespace Fbx2Vmd.FBXImporter
                         continue;
                     }
 
-                    FBXVmdPipeline sceneMatch = rootObject.GetComponentInChildren<FBXVmdPipeline>(true);
+                    FBXMotionPipeline sceneMatch = rootObject.GetComponentInChildren<FBXMotionPipeline>(true);
                     if (sceneMatch != null)
                     {
                         return sceneMatch;
@@ -2308,7 +2308,7 @@ namespace Fbx2Vmd.FBXImporter
                 }
             }
 
-            return Resources.FindObjectsOfTypeAll<FBXVmdPipeline>()
+            return Resources.FindObjectsOfTypeAll<FBXMotionPipeline>()
                 .FirstOrDefault(candidate =>
                     candidate != null &&
                     candidate.gameObject.scene.IsValid() &&
@@ -2319,19 +2319,19 @@ namespace Fbx2Vmd.FBXImporter
         {
             Scene editorScene = EditorSceneManager.GetActiveScene();
             Scene runtimeScene = SceneManager.GetActiveScene();
-            FBXVmdPipeline directMatch = FindRuntimeFBXVmdPipeline();
-            FBXVmdPipeline[] allFBXVmdPipelines = Resources.FindObjectsOfTypeAll<FBXVmdPipeline>();
-            int runtimeSceneFBXVmdPipelineCount = allFBXVmdPipelines.Count(candidate =>
+            FBXMotionPipeline directMatch = FindRuntimeFBXMotionPipeline();
+            FBXMotionPipeline[] allFBXMotionPipelines = Resources.FindObjectsOfTypeAll<FBXMotionPipeline>();
+            int runtimeSceneFBXMotionPipelineCount = allFBXMotionPipelines.Count(candidate =>
                 candidate != null &&
                 candidate.gameObject.scene.IsValid() &&
                 string.Equals(candidate.gameObject.scene.name, runtimeScene.name, StringComparison.Ordinal));
 
             return
                 $"editorScene[{SummarizeScene(editorScene)}], runtimeScene[{SummarizeScene(runtimeScene)}], " +
-                $"editorFBXVmdPipelineRoot[{SummarizeNamedRoot(editorScene, "FBXVmdPipeline")}], " +
-                $"runtimeFBXVmdPipelineRoot[{SummarizeNamedRoot(runtimeScene, "FBXVmdPipeline")}], " +
+                $"editorFBXMotionPipelineRoot[{SummarizeNamedRoot(editorScene, "FBXMotionPipeline")}], " +
+                $"runtimeFBXMotionPipelineRoot[{SummarizeNamedRoot(runtimeScene, "FBXMotionPipeline")}], " +
                 $"findObjectOfType={(directMatch != null ? GetHierarchyPath(directMatch.transform) : "<none>")}, " +
-                $"allFBXVmdPipelines={allFBXVmdPipelines.Length}, runtimeSceneFBXVmdPipelines={runtimeSceneFBXVmdPipelineCount}, " +
+                $"allFBXMotionPipelines={allFBXMotionPipelines.Length}, runtimeSceneFBXMotionPipelines={runtimeSceneFBXMotionPipelineCount}, " +
                 $"playing={EditorApplication.isPlaying}, paused={EditorApplication.isPaused}, compiling={EditorApplication.isCompiling}";
         }
 
@@ -2362,12 +2362,12 @@ namespace Fbx2Vmd.FBXImporter
             Component[] childComponents = rootObject.GetComponentsInChildren<Component>(true);
             int directMissingCount = directComponents.Count(component => component == null);
             int childMissingCount = childComponents.Count(component => component == null);
-            int childFBXVmdPipelineCount = rootObject.GetComponentsInChildren<FBXVmdPipeline>(true).Length;
+            int childFBXMotionPipelineCount = rootObject.GetComponentsInChildren<FBXMotionPipeline>(true).Length;
 
             return
                 $"path={GetHierarchyPath(rootObject.transform)}, direct=[{SummarizeComponents(directComponents)}], " +
                 $"directMissing={directMissingCount}, childCount={childComponents.Length}, childMissing={childMissingCount}, " +
-                $"childFBXVmdPipelines={childFBXVmdPipelineCount}, childSample=[{SummarizeComponents(childComponents, 16)}]";
+                $"childFBXMotionPipelines={childFBXMotionPipelineCount}, childSample=[{SummarizeComponents(childComponents, 16)}]";
         }
 
         private static string SummarizeComponents(Component[] components, int maxCount = 12)

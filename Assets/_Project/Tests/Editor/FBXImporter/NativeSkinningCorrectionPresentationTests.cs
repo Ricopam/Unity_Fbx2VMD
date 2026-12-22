@@ -9,7 +9,7 @@ namespace Tests.Editor.FBXImporter
 {
     public class NativeSkinningCorrectionPresentationTests
     {
-        private const string NamespacePrefix = "Fbx2Vmd.FBXImporter.";
+        private const string NamespacePrefix = "FbxMotion.FBXImporter.";
 
         [Test]
         public void Given_SparseFrame_When_ApplyingCache_Then_OnlySelectedVerticesMove()
@@ -76,7 +76,7 @@ namespace Tests.Editor.FBXImporter
             {
                 CreateSkinnedTriangle(out root, out SkinnedMeshRenderer renderer, out sourceMesh);
                 baselineMesh = new Mesh();
-                Fbx2Vmd.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, baselineMesh);
+                FbxMotion.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, baselineMesh);
                 Vector3 baselineVertex = baselineMesh.vertices[0];
                 Vector3 correction = new Vector3(0.05f, 0f, 0f);
                 object cache = CreateCache(
@@ -265,7 +265,7 @@ namespace Tests.Editor.FBXImporter
 
         private static Type RequireType(string shortName)
         {
-            Type type = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
+            Type type = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
                 NamespacePrefix + shortName,
                 throwOnError: false);
             Assert.That(type, Is.Not.Null, $"{shortName} 제품 타입이 필요합니다.");

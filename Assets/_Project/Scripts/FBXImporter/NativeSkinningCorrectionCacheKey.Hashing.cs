@@ -9,7 +9,7 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 캐시 키용 파일·에셋·정점 해시 계산 partial.
     internal static partial class NativeSkinningCorrectionCacheKey

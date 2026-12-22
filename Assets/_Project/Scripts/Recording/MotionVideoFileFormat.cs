@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.Recording
+namespace FbxMotion.Recording
 {
     /// <summary>
     /// 영상 녹화 출력 컨테이너/코덱 선택지.

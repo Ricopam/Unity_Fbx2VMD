@@ -5,7 +5,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.Profiling.EditorTools
+namespace FbxMotion.Profiling.EditorTools
 {
     /// <summary>
     /// Artifacts/Profiling에 누적된 런 기록을 열람·비교하는 에디터 창입니다.

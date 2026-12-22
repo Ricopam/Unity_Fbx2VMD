@@ -4,7 +4,7 @@ using UnityEditor.PackageManager;
 using UnityEditor.PackageManager.Requests;
 using UnityEngine;
 
-namespace Fbx2Vmd.EditorTools
+namespace FbxMotion.EditorTools
 {
     /// <summary>
     /// 헤드리스 UPM 패키지 설치기.

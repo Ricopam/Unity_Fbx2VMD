@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 손 표본점이 몸통·머리 표면 안쪽으로 들어간 깊이를 재고 밀어낼 벡터를 돌려줌.

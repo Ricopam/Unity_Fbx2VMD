@@ -1,8 +1,8 @@
-using Fbx2Vmd.ClothPhysics;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.ClothPhysics;
+using FbxMotion.FBXImporter;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     /// <summary>
     /// 설정창 보정·물리 화면에 보일 적용 상태를 실제 컴포넌트에서 읽음.
@@ -10,7 +10,7 @@ namespace Fbx2Vmd.Settings
     /// </summary>
     public static class CharacterCorrectionStatusReader
     {
-        public static void Read(MainRecordingSettingsState state, FBXVmdPipeline pipeline)
+        public static void Read(MainRecordingSettingsState state, FBXMotionPipeline pipeline)
         {
             if (state == null || pipeline == null)
             {

@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Fbx2Vmd.ClothPhysics;
+using FbxMotion.ClothPhysics;
 using NUnit.Framework;
 
 namespace Tests.Editor.ClothPhysics

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter.Editor
+namespace FbxMotion.FBXImporter.Editor
 {
     /// <summary>
     /// 에디터 수동 참조 하체 세그먼트 방향 보정 구현.

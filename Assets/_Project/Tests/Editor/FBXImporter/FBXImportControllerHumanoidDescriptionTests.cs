@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -49,7 +49,7 @@ namespace Tests.Editor.FBXImporter
             };
 
             Type policyType = typeof(FbxEditorFeatureWiring).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidClipImportPolicy");
+                "FbxMotion.FBXImporter.HumanoidClipImportPolicy");
             MethodInfo applyMethod = policyType?.GetMethod(
                 "ApplyRootPoseContract",
                 BindingFlags.Static | BindingFlags.NonPublic);
@@ -135,7 +135,7 @@ namespace Tests.Editor.FBXImporter
         private static MethodInfo FindPolicyMethod(string methodName)
         {
             Type policyType = typeof(FbxEditorFeatureWiring).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidClipImportPolicy");
+                "FbxMotion.FBXImporter.HumanoidClipImportPolicy");
             MethodInfo method = policyType?.GetMethod(
                 methodName,
                 BindingFlags.Static | BindingFlags.NonPublic);

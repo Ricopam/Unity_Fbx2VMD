@@ -2,13 +2,13 @@ using System;
 using System.Collections;
 using System.Linq;
 using System.Text;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Profiling;
 using MagicaCloth2;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.Profiling;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// Phase 5 — 캐릭터 물리 자동 설정의 성능 계측 러너.

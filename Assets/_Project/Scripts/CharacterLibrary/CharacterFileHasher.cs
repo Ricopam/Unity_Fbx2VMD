@@ -3,7 +3,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 캐릭터 파일의 내용 지문과 파일 상태를 채취한다.

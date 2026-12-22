@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 using UnityEditor;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     // MCP 플러그인(McpLogRecord)이 Assets/UnityMCP/Log 아래에 호출 로그를 기록하면
     // 에셋 감시·리임포트가 반복돼 무거운 작업 중 브리지 무응답으로 이어질 수 있다.

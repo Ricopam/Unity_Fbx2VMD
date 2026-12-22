@@ -1,9 +1,9 @@
 using System;
-using Fbx2Vmd.Profiling;
-using Fbx2Vmd.Recording;
+using FbxMotion.Profiling;
+using FbxMotion.Recording;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 영상 인코더와 Humanoid 모션의 시작·종료 순서를 조립함.

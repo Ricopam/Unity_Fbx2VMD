@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 핵심 컴포넌트·파이널 튜닝·아나토미 가드 직렬화 표면을 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

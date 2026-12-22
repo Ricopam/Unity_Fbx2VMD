@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Reflection;
-using Fbx2Vmd.Recording;
+using FbxMotion.Recording;
 using NUnit.Framework;
 
 namespace Tests.Editor.FBXImporter
@@ -13,7 +13,7 @@ namespace Tests.Editor.FBXImporter
     {
         private static readonly Type RecorderType =
             typeof(EditorMotionVideoRecorderFormatTests).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.EditorMotionVideoRecorder",
+                "FbxMotion.FBXImporter.EditorMotionVideoRecorder",
                 throwOnError: true);
 
         [Test]

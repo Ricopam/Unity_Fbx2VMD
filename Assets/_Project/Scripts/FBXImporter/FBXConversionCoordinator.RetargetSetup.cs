@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Threading.Tasks;
-using Fbx2Vmd.Character;
+using FbxMotion.Character;
 using RootMotion;
 using RootMotion.FinalIK;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// FBX를 불러와 재생 세션으로 잇는 흐름을 조정함.

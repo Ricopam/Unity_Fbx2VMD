@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using UnityEngine;
 using VRM;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 머리카락 부위 하나의 체인 스프링을 실행함. 몸 보정 패스가 최종 자세를 쓴 뒤에 계산해

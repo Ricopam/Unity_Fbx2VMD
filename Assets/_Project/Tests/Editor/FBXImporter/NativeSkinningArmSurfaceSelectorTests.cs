@@ -151,8 +151,8 @@ namespace Tests.Editor.FBXImporter
 
         private static IList FindAll(Animator animator)
         {
-            Type selectorType = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.NativeSkinningArmSurfaceSelector",
+            Type selectorType = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.NativeSkinningArmSurfaceSelector",
                 throwOnError: false);
             Assert.That(selectorType, Is.Not.Null,
                 "모델 중립 팔 표면 선택기가 필요합니다.");

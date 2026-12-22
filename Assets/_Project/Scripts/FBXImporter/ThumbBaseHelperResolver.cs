@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 썸 베이스 헬퍼·명시 소스 transform 탐색과 초기 관계 기준선 기록을 담당하는 런타임 해석기.

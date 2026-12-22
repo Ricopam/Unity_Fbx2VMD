@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.Recording
+namespace FbxMotion.Recording
 {
     /// <summary>
     /// 영상 녹화 백엔드가 없는 환경(스탠드얼론 빌드)에서 재생 컨트롤러의

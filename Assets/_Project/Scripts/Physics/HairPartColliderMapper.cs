@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 자동 생성되는 신체 콜라이더의 부위 카테고리.

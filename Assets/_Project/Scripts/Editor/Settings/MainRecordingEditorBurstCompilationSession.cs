@@ -4,7 +4,7 @@ using UnityEditor;
 using UnityEditor.Compilation;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     internal sealed class MainRecordingEditorBurstCompilationSession
     {

@@ -1,6 +1,6 @@
 using System.IO;
 using System.Linq;
-using Fbx2Vmd.CharacterLibrary;
+using FbxMotion.CharacterLibrary;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;

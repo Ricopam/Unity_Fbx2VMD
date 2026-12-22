@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Fbx2Vmd.Profiling
+namespace FbxMotion.Profiling
 {
     /// <summary>
     /// 세션 상태 진입 시점의 누적 타이밍 샘플입니다.

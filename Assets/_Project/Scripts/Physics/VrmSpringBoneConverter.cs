@@ -3,7 +3,7 @@ using MagicaCloth2;
 using UnityEngine;
 using VRM;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// UniVRM 0.x VRMSpringBone을 MC2 BoneCloth로 변환한다 (C-2 정책).

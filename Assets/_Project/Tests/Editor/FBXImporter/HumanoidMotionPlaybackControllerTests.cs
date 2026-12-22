@@ -81,8 +81,8 @@ namespace Tests.Editor.FBXImporter
         [OneTimeSetUp]
         public void EnsureHumanoidClipImport()
         {
-            Type configuratorType = typeof(Fbx2Vmd.FBXImporter.FbxEditorFeatureWiring).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.EditorHumanoidClipImportConfigurator",
+            Type configuratorType = typeof(FbxMotion.FBXImporter.FbxEditorFeatureWiring).Assembly.GetType(
+                "FbxMotion.FBXImporter.EditorHumanoidClipImportConfigurator",
                 throwOnError: false);
             Assert.That(configuratorType, Is.Not.Null,
                 "FBX 기준 입력을 Humanoid로 준비하는 Editor 설정기가 필요합니다.");
@@ -352,8 +352,8 @@ namespace Tests.Editor.FBXImporter
 
         private static object CreateController()
         {
-            Type controllerType = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidMotionPlaybackController",
+            Type controllerType = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidMotionPlaybackController",
                 throwOnError: false);
             Assert.That(controllerType, Is.Not.Null,
                 "명시적 재생 상태를 관리하는 모델 중립 컨트롤러가 필요합니다.");

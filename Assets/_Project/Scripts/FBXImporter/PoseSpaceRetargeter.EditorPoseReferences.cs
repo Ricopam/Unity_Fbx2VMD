@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 에디터/런타임 Humanoid 포즈 레퍼런스 구성·적용을 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

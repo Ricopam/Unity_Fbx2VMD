@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.Recording
+namespace FbxMotion.Recording
 {
     /// <summary>
     /// 영상 녹화 해상도 선택지. Game 창 크기와 무관하게 카메라를 지정 해상도로 렌더링해 저장함.

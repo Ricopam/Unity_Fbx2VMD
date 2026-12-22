@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 using VertexAttribute = MagicaCloth2.VertexAttribute;
 using UVertexAttribute = UnityEngine.Rendering.VertexAttribute;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 런타임 추출로 생성된 스커트 전용 렌더러의 마커.

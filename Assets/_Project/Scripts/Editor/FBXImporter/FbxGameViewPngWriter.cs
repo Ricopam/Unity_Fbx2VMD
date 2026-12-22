@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// Main Camera가 보는 화면을 지정 크기의 PNG로 저장함. 근거 캡처 도구들이 같이 씀.

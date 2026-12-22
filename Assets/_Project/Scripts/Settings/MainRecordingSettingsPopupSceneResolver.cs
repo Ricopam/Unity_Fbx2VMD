@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     internal static class MainRecordingSettingsPopupSceneResolver
     {
@@ -20,7 +20,7 @@ namespace Fbx2Vmd.Settings
                 popup = popupObject.AddComponent<MainRecordingSettingsPopup>();
             }
 
-            popup.Bind(owner, MainRecordingSettingsActions.ResolveFBXVmdPipeline(owner));
+            popup.Bind(owner, MainRecordingSettingsActions.ResolveFBXMotionPipeline(owner));
             popup.EnsureBuilt();
             return popup;
         }

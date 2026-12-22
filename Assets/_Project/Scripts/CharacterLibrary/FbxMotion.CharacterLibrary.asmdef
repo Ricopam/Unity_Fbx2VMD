@@ -1,7 +1,7 @@
 {
-    "name": "Fbx2Vmd.FileSystem",
-    "rootNamespace": "Fbx2Vmd.FileSystem",
-    "references": ["StandaloneFileBrowser"],
+    "name": "FbxMotion.CharacterLibrary",
+    "rootNamespace": "FbxMotion.CharacterLibrary",
+    "references": ["FbxMotion.FBXImporter", "UniGLTF", "VRM"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

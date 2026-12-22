@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using UnityEngine;
 using VRM;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     public static partial class CharacterPresetSnapshot
     {

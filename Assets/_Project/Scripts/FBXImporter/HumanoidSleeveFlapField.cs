@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 팔뚝에 매달린 소매 날개 본(물리 없이 팔꿈치를 따라 굳은 채 움직임)이 몸통·머리 속으로 들어가면

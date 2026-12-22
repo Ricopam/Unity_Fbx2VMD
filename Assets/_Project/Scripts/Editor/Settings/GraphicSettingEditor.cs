@@ -1,10 +1,10 @@
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Rendering.Universal;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     [CustomEditor(typeof(GraphicSetting))]
     public sealed class GraphicSettingEditor : Editor

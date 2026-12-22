@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -9,12 +9,12 @@ using UnityEngine.TestTools;
 
 namespace Tests.Editor.FBXImporter
 {
-    public class FBXVmdPipelineEditorSmokePathTests
+    public class FBXMotionPipelinePathTests
     {
         private const string EditorSourcePath =
-            "Assets/_Project/Scripts/Editor/FBXImporter/FBXVmdPipelineEditor.cs";
+            "Assets/_Project/Scripts/Editor/FBXImporter/FBXMotionPipelineEditor.cs";
         private const string LegacyEditorSourcePath =
-            "Assets/_Project/Scripts/Editor/Settings/FBXVmdPipelineEditor.cs";
+            "Assets/_Project/Scripts/Editor/Settings/FBXMotionPipelineEditor.cs";
 
         private static readonly Type[] HumanoidReferenceResolverParameterTypes =
         {
@@ -36,13 +36,13 @@ namespace Tests.Editor.FBXImporter
         };
 
         [Test]
-        public void Given_FBXVmdPipelineEditor_When_InspectingSourceOwnership_Then_LivesWithFbxImporterEditorCode()
+        public void Given_FBXMotionPipelineEditor_When_InspectingSourceOwnership_Then_LivesWithFbxImporterEditorCode()
         {
             Assert.That(File.Exists(EditorSourcePath), Is.True, EditorSourcePath);
             Assert.That(File.Exists(LegacyEditorSourcePath), Is.False, LegacyEditorSourcePath);
 
             Type editorType = Type.GetType(
-                "Fbx2Vmd.FBXImporter.FBXVmdPipelineEditor, Assembly-CSharp-Editor",
+                "FbxMotion.FBXImporter.FBXMotionPipelineEditor, Assembly-CSharp-Editor",
                 throwOnError: false);
             Assert.That(editorType, Is.Not.Null);
         }
@@ -131,10 +131,10 @@ namespace Tests.Editor.FBXImporter
         public void Given_EditorHumanoidReference_When_CheckingOwnership_Then_UsesDedicatedApplier()
         {
             Type applierType = typeof(FbxEditorFeatureWiring).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.EditorHumanoidReferenceApplier",
+                "FbxMotion.FBXImporter.EditorHumanoidReferenceApplier",
                 throwOnError: false);
-            Type optionsType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.EditorManualPoseReferenceOptions",
+            Type optionsType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.EditorManualPoseReferenceOptions",
                 throwOnError: false);
 
             Assert.That(applierType, Is.Not.Null);
@@ -150,12 +150,12 @@ namespace Tests.Editor.FBXImporter
                     BindingFlags.Static | BindingFlags.NonPublic),
                 Is.Not.Null);
             Assert.That(
-                typeof(FBXVmdPipeline).GetMethod(
+                typeof(FBXMotionPipeline).GetMethod(
                     "ConfigureEditorHumanoidMuscleReference",
                     BindingFlags.Instance | BindingFlags.NonPublic),
                 Is.Null);
             Assert.That(
-                typeof(FBXVmdPipeline).GetMethod(
+                typeof(FBXMotionPipeline).GetMethod(
                     "ResolveEditorHumanoidReferencePath",
                     BindingFlags.Static | BindingFlags.NonPublic,
                     binder: null,
@@ -163,17 +163,17 @@ namespace Tests.Editor.FBXImporter
                     modifiers: null),
                 Is.Null);
             Assert.That(
-                typeof(FBXVmdPipeline).GetMethod(
+                typeof(FBXMotionPipeline).GetMethod(
                     "LoadEditorHumanoidAnimationClip",
                     BindingFlags.Static | BindingFlags.NonPublic),
                 Is.Null);
             Assert.That(
-                typeof(FBXVmdPipeline).GetMethod(
+                typeof(FBXMotionPipeline).GetMethod(
                     "ConfigureEditorManualFingerPoseReference",
                     BindingFlags.Instance | BindingFlags.NonPublic),
                 Is.Null);
             Assert.That(
-                typeof(FBXVmdPipeline).GetMethod(
+                typeof(FBXMotionPipeline).GetMethod(
                     "CreateEditorManualPoseReferenceOptions",
                     BindingFlags.Instance | BindingFlags.NonPublic),
                 Is.Not.Null);
@@ -185,9 +185,9 @@ namespace Tests.Editor.FBXImporter
             var pipelineObject = new GameObject("EditorManualPoseOptionsPipeline");
             try
             {
-                var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+                var pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
                 pipeline.ShouldUseManualAnimatorLowerBodySegmentDirectionReference = true;
-                MethodInfo createOptionsMethod = typeof(FBXVmdPipeline).GetMethod(
+                MethodInfo createOptionsMethod = typeof(FBXMotionPipeline).GetMethod(
                     "CreateEditorManualPoseReferenceOptions",
                     BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -214,11 +214,11 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_ThumbGuardBinding_When_CheckingOwnership_Then_UsesDedicatedApplier()
         {
-            Type applierType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidThumbDeformationGuardApplier",
+            Type applierType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidThumbDeformationGuardApplier",
                 throwOnError: false);
-            Type optionsType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidThumbDeformationGuardOptions",
+            Type optionsType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidThumbDeformationGuardOptions",
                 throwOnError: false);
 
             Assert.That(applierType, Is.Not.Null);
@@ -229,12 +229,12 @@ namespace Tests.Editor.FBXImporter
                     BindingFlags.Static | BindingFlags.NonPublic),
                 Is.Not.Null);
             Assert.That(
-                typeof(FBXVmdPipeline).GetMethod(
+                typeof(FBXMotionPipeline).GetMethod(
                     "ConfigureTargetThumbDeformationGuard",
                     BindingFlags.Instance | BindingFlags.NonPublic),
                 Is.Null);
             Assert.That(
-                typeof(FBXVmdPipeline).GetMethod(
+                typeof(FBXMotionPipeline).GetMethod(
                     "CreateThumbDeformationGuardOptions",
                     BindingFlags.Instance | BindingFlags.NonPublic),
                 Is.Not.Null);
@@ -312,8 +312,8 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_GhostPresentation_When_CheckingOwnership_Then_UsesDedicatedPresenter()
         {
-            Type presenterType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.GhostModelPresenter",
+            Type presenterType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.GhostModelPresenter",
                 throwOnError: false);
             MethodInfo createContainerMethod = presenterType?.GetMethod(
                 "CreateContainer",
@@ -321,7 +321,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo setVisibilityMethod = presenterType?.GetMethod(
                 "SetVisibility",
                 BindingFlags.Static | BindingFlags.NonPublic);
-            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string pipelineSource = PartialClassSource.Read("FBXMotionPipeline");
             int createIndex = pipelineSource.IndexOf(
                 "GhostModelPresenter.CreateContainer(",
                 StringComparison.Ordinal);
@@ -342,12 +342,12 @@ namespace Tests.Editor.FBXImporter
             Assert.That(createContainerMethod, Is.Not.Null);
             Assert.That(setVisibilityMethod, Is.Not.Null);
             Assert.That(
-                typeof(FBXVmdPipeline).GetMethod(
+                typeof(FBXMotionPipeline).GetMethod(
                     "CreateGhostContainer",
                     BindingFlags.Instance | BindingFlags.NonPublic),
                 Is.Null);
             Assert.That(
-                typeof(FBXVmdPipeline).GetMethod(
+                typeof(FBXMotionPipeline).GetMethod(
                     "SetGhostVisibility",
                     BindingFlags.Static | BindingFlags.NonPublic),
                 Is.Null);
@@ -365,7 +365,7 @@ namespace Tests.Editor.FBXImporter
                 "_Project",
                 "Scripts",
                 "FBXImporter");
-            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string pipelineSource = PartialClassSource.Read("FBXMotionPipeline");
             string rendererPath = Path.Combine(
                 importerDirectory,
                 "GhostSkeletonDebugRenderer.cs");
@@ -383,8 +383,8 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_ImportedModel_When_PreparingGhostPresentation_Then_PreservesContainerAndVisibility()
         {
-            Type presenterType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.GhostModelPresenter",
+            Type presenterType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.GhostModelPresenter",
                 throwOnError: false);
             MethodInfo createContainerMethod = presenterType?.GetMethod(
                 "CreateContainer",
@@ -429,8 +429,8 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_VisibleGhostWithRenderer_When_TogglingVisibility_Then_ReusesAndDisablesSkeletonAid()
         {
-            Type presenterType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.GhostModelPresenter",
+            Type presenterType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.GhostModelPresenter",
                 throwOnError: false);
             MethodInfo setVisibilityMethod = presenterType?.GetMethod(
                 "SetVisibility",
@@ -498,7 +498,7 @@ namespace Tests.Editor.FBXImporter
             params string[] humanoidClipPaths)
         {
             Type applierType = typeof(FbxEditorFeatureWiring).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.EditorHumanoidReferenceApplier",
+                "FbxMotion.FBXImporter.EditorHumanoidReferenceApplier",
                 throwOnError: false);
             Assert.That(applierType, Is.Not.Null,
                 "EditorHumanoidReferenceApplier should own reference path resolution.");
@@ -534,22 +534,22 @@ namespace Tests.Editor.FBXImporter
 
         private static bool ShouldApplyTargetIdlePoseGuardThisFrame(bool isProcessing, bool hasActiveRetargeter)
         {
-            MethodInfo method = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo method = typeof(FBXMotionPipeline).GetMethod(
                 "ShouldApplyTargetIdlePoseGuardThisFrame",
                 BindingFlags.Static | BindingFlags.NonPublic,
                 binder: null,
                 types: new[] { typeof(bool), typeof(bool) },
                 modifiers: null);
 
-            Assert.That(method, Is.Not.Null, "FBXVmdPipeline must expose a testable frame guard decision so preview-only retarget playback is not reset to the idle pose.");
+            Assert.That(method, Is.Not.Null, "FBXMotionPipeline must expose a testable frame guard decision so preview-only retarget playback is not reset to the idle pose.");
 
             return (bool)method.Invoke(null, new object[] { isProcessing, hasActiveRetargeter });
         }
 
         private static bool ShouldAttachGhostSkeletonDebugRenderer(bool visible, int rendererCount)
         {
-            Type presenterType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.GhostModelPresenter",
+            Type presenterType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.GhostModelPresenter",
                 throwOnError: false);
             Assert.That(presenterType, Is.Not.Null, "GhostModelPresenter should own Ghost visibility decisions.");
 

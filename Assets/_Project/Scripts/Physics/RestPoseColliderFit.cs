@@ -4,7 +4,7 @@ using MagicaCloth2;
 using UnityEngine;
 using VRM;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 기본 자세의 흔들림 본을 이미 덮고 있는 신체 콜라이더를 정리함.

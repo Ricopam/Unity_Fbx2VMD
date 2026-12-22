@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 현재 본 자세를 SkinnedMeshRenderer 로컬 공간의 스키닝 행렬로 표본화함.

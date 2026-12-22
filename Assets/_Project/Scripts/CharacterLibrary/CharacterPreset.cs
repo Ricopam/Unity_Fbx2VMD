@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 캐릭터 1개의 프리셋 묶음 JSON. 파일은 presets/&lt;characterId&gt;.json에 저장된다.
@@ -46,7 +46,7 @@ namespace Fbx2Vmd.CharacterLibrary
     }
 
     /// <summary>
-    /// 프리셋 섹션. retarget=FBXVmdPipeline 직렬화 필드 스냅샷,
+    /// 프리셋 섹션. retarget=FBXMotionPipeline 직렬화 필드 스냅샷,
     /// physics=VRMSpringBone 컴포넌트 값, appearance=예약(재질/표정),
     /// placement=캐릭터 루트 배치 + 유휴 가드 플래그.
     /// </summary>

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// Main 씬 파이프라인 점검 결과와 합격 판정. Unity 객체 없이 판정만 하므로 편집 모드 테스트로 검증함.

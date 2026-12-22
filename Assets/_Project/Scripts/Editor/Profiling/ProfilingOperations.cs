@@ -3,16 +3,16 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.Profiling.EditorTools
+namespace FbxMotion.Profiling.EditorTools
 {
     /// <summary>
     /// 프로파일링 운영 동작 모음입니다.
     /// - 에디터 메뉴: 이 머신의 성능 베이스라인을 재측정해 baselines.json에 기록
-    /// - 배치 진입점: -executeMethod Fbx2Vmd.Profiling.EditorTools.BatchOps.RunFixtureProfile
+    /// - 배치 진입점: -executeMethod FbxMotion.Profiling.EditorTools.BatchOps.RunFixtureProfile
     ///   로 헤드리스 환경에서 픽스처 계측 런과 리포트를 생성합니다.
     /// </summary>
     public static class BatchOps

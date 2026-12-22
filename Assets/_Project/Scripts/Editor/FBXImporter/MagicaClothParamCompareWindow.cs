@@ -9,7 +9,7 @@ using MagicaCloth2;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 두 MagicaCloth 컴포넌트의 SerializeData 파라미터를 펼쳐 나란히 비교하고

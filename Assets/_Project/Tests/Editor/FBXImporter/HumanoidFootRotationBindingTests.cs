@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -283,7 +283,7 @@ namespace Tests.Editor.FBXImporter
             return created ? args[3] : null;
         }
 
-        private static Type FindType(string name) => typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter." + name, true);
+        private static Type FindType(string name) => typeof(FBXMotionPipeline).Assembly.GetType("FbxMotion.FBXImporter." + name, true);
         private static object Invoke(object target, string name, params object[] args)
         {
             MethodInfo method = target.GetType().GetMethod(name, Flags);

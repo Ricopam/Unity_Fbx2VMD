@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -193,6 +193,6 @@ namespace Tests.Editor.FBXImporter
         private object Call(string name, params object[] args) => SamplerType().GetMethod(name, Flags).Invoke(_sampler, args);
 
         private static Type SamplerType() =>
-            typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidFootSoleSampler", true);
+            typeof(FBXMotionPipeline).Assembly.GetType("FbxMotion.FBXImporter.HumanoidFootSoleSampler", true);
     }
 }

@@ -1,5 +1,5 @@
-using Fbx2Vmd.CharacterLibrary;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.CharacterLibrary;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.IO;
@@ -33,7 +33,7 @@ namespace Tests.Editor.CharacterLibrary
 
             string folder = Path.Combine(
                 Path.GetTempPath(),
-                "UnityFbx2Vmd-CharacterLibraryE2E",
+                "UnityFbxMotion-CharacterLibraryE2E",
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             string libraryFile = Path.Combine(folder, "characters.json");
@@ -68,7 +68,7 @@ namespace Tests.Editor.CharacterLibrary
 
                 // 3. 프리셋 캡처 → 값 변경 → 적용으로 복원
                 pipelineHost = new GameObject("pipeline");
-                var pipeline = pipelineHost.AddComponent<FBXVmdPipeline>();
+                var pipeline = pipelineHost.AddComponent<FBXMotionPipeline>();
                 root.transform.position = new Vector3(1f, 0f, 2f);
                 float originalStiffness = springs[0].m_stiffnessForce;
 

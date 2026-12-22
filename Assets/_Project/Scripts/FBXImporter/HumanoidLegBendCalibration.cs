@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 모델 복제본을 근육 중립 자세로 만든 뒤 허벅지 로컬 굽힘 평면을 취득함. 결과는 호출 시점의 자세와 무관함.

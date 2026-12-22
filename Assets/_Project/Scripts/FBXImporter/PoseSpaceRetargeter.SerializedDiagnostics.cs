@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 스테이지·엔드포인트 진단 게터 표면을 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 수동 포즈 기준의 회전·본 구간 방향·Hips·Foot 위치를 계산하고 대상 Transform에 적용함.

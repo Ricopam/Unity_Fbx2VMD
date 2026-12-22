@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.FileSystem
+namespace FbxMotion.FileSystem
 {
     public interface IFileBrowserService
     {

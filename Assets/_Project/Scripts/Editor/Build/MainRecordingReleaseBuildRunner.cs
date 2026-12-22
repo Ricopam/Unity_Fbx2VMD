@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-namespace Fbx2Vmd.Build
+namespace FbxMotion.Build
 {
     public static class MainRecordingReleaseBuildRunner
     {

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 머리카락 본 체인 하나의 스프링 계산. 참고 본 스프링 구현(Docs/ref)의 체인 계산을 가져와 정리함.

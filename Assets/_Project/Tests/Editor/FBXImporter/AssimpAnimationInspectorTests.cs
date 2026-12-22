@@ -1,5 +1,5 @@
 using Assimp;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.IO;
@@ -13,7 +13,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_AnimationInspector_When_CheckingOwnership_Then_ImporterKeepsPublicFacadeOnly()
         {
             Type inspectorType = typeof(AssimpFBXImporter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.AssimpAnimationInspector");
+                "FbxMotion.FBXImporter.AssimpAnimationInspector");
             MethodInfo inspectMethod = inspectorType?.GetMethod(
                 "Inspect",
                 BindingFlags.Static | BindingFlags.NonPublic,
@@ -72,7 +72,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_AnimationTicks_When_CalculatingDuration_Then_PreservesFallbackAndValidation()
         {
             Type inspectorType = typeof(AssimpFBXImporter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.AssimpAnimationInspector");
+                "FbxMotion.FBXImporter.AssimpAnimationInspector");
             MethodInfo calculateMethod = inspectorType?.GetMethod(
                 "CalculateDurationSeconds",
                 BindingFlags.Static | BindingFlags.NonPublic,
@@ -114,7 +114,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_SyntheticScene_When_PopulatingReport_Then_AggregatesAnimationMetadata()
         {
             Type inspectorType = typeof(AssimpFBXImporter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.AssimpAnimationInspector");
+                "FbxMotion.FBXImporter.AssimpAnimationInspector");
             MethodInfo populateMethod = inspectorType?.GetMethod(
                 "PopulateReport",
                 BindingFlags.Static | BindingFlags.NonPublic,
@@ -153,7 +153,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_MultilineError_When_NormalizingMessage_Then_ReplacesLineBreaks()
         {
             Type inspectorType = typeof(AssimpFBXImporter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.AssimpAnimationInspector");
+                "FbxMotion.FBXImporter.AssimpAnimationInspector");
             MethodInfo normalizeMethod = inspectorType?.GetMethod(
                 "NormalizeErrorMessage",
                 BindingFlags.Static | BindingFlags.NonPublic,

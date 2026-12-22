@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-namespace Fbx2Vmd.Tests.Editor.Profiling
+namespace FbxMotion.Tests.Editor.Profiling
 {
     /// <summary>
     /// 성능 베이스라인(커밋 대상 JSON)과 현재 측정값을 비교합니다.

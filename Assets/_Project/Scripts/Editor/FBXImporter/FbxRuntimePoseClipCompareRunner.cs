@@ -9,7 +9,7 @@ using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     public static class FbxRuntimePoseClipCompareRunner
     {
@@ -540,7 +540,7 @@ namespace Fbx2Vmd.FBXImporter
         private static List<RawAssimpImportVariantSpec> BuildRawAssimpImportVariantSpecs()
         {
             Assimp.PostProcessSteps runtimeDefault =
-                Fbx2Vmd.FBXImporter.AssimpFBXImporter.BuildAssimpPostProcessStepsForEditorDiagnostics();
+                FbxMotion.FBXImporter.AssimpFBXImporter.BuildAssimpPostProcessStepsForEditorDiagnostics();
             Assimp.PostProcessSteps withoutLeftHandedBasis =
                 runtimeDefault
                 & ~Assimp.PostProcessSteps.MakeLeftHanded
@@ -579,7 +579,7 @@ namespace Fbx2Vmd.FBXImporter
                 projectRoot,
                 assetPath,
                 preservePivots: false,
-                postProcessSteps: Fbx2Vmd.FBXImporter.AssimpFBXImporter.BuildAssimpPostProcessStepsForEditorDiagnostics(),
+                postProcessSteps: FbxMotion.FBXImporter.AssimpFBXImporter.BuildAssimpPostProcessStepsForEditorDiagnostics(),
                 out animationName);
         }
 
@@ -592,9 +592,9 @@ namespace Fbx2Vmd.FBXImporter
         {
             animationName = string.Empty;
             string fullPath = Path.Combine(projectRoot, assetPath.Replace('/', Path.DirectorySeparatorChar));
-            if (!Fbx2Vmd.FBXImporter.AssimpLibraryLoader.IsLoaded)
+            if (!FbxMotion.FBXImporter.AssimpLibraryLoader.IsLoaded)
             {
-                Fbx2Vmd.FBXImporter.AssimpLibraryLoader.LoadLibrary();
+                FbxMotion.FBXImporter.AssimpLibraryLoader.LoadLibrary();
             }
 
             using (var importer = new Assimp.AssimpContext())
@@ -655,7 +655,7 @@ namespace Fbx2Vmd.FBXImporter
         {
             runtimeClipName = string.Empty;
             string fullPath = Path.Combine(projectRoot, assetPath.Replace('/', Path.DirectorySeparatorChar));
-            var importer = new Fbx2Vmd.FBXImporter.AssimpFBXImporter();
+            var importer = new FbxMotion.FBXImporter.AssimpFBXImporter();
             GameObject importedRoot = null;
             try
             {

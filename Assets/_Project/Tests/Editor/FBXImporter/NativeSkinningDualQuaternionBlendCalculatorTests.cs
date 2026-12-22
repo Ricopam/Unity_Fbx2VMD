@@ -56,7 +56,7 @@ namespace Tests.Editor.FBXImporter
                         "Seek",
                         UserReportedFoldFrame / clip.frameRate),
                     Is.True);
-                Fbx2Vmd.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
+                FbxMotion.FBXImporter.NativeSkinningBoneTransformSampler.BakeLocalVertices(renderer, bakedMesh);
 
                 Type surfaceCalculatorType = RequireProductType(
                     "NativeSkinningSurfaceCorrectionCalculator");
@@ -274,8 +274,8 @@ namespace Tests.Editor.FBXImporter
 
         private static Type RequireProductType(string shortName)
         {
-            Type type = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                $"Fbx2Vmd.FBXImporter.{shortName}",
+            Type type = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                $"FbxMotion.FBXImporter.{shortName}",
                 throwOnError: false);
             Assert.That(type, Is.Not.Null, $"{shortName} 타입이 필요합니다.");
             return type;

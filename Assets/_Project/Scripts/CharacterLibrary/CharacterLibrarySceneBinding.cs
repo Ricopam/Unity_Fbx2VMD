@@ -1,14 +1,14 @@
 using System.Collections.Generic;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using UniGLTF;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
-    /// 로드된 라이브러리 캐릭터와 FBXVmdPipeline.targetCharacter 사이의
+    /// 로드된 라이브러리 캐릭터와 FBXMotionPipeline.targetCharacter 사이의
     /// 교체/복원을 담당하는 세션 상태. 에디터 창과 런타임 매니저가 공용한다.
     /// 복원에 필요한 이전 타겟은 CharacterLibraryInstance 마커에 직렬화로 보관한다.
     /// </summary>
@@ -27,7 +27,7 @@ namespace Fbx2Vmd.CharacterLibrary
         /// gltfInstance가 있으면 glTF 지연 표시 메시를 먼저 드러낸다(FBX 경로는 null).
         /// </summary>
         public static void Commit(
-            FBXVmdPipeline pipeline, string entryId, GameObject newRoot,
+            FBXMotionPipeline pipeline, string entryId, GameObject newRoot,
             RuntimeGltfInstance gltfInstance = null, string displayName = null)
         {
             if (pipeline == null || newRoot == null)
@@ -92,7 +92,7 @@ namespace Fbx2Vmd.CharacterLibrary
         }
 
         static void ApplyCommitSwap(
-            FBXVmdPipeline pipeline, GameObject newRoot, GameObject previousTarget,
+            FBXMotionPipeline pipeline, GameObject newRoot, GameObject previousTarget,
             bool previousDeactivated, RuntimeGltfInstance gltfInstance, string displayName)
         {
             try
@@ -116,7 +116,7 @@ namespace Fbx2Vmd.CharacterLibrary
 
         // 배치·툰 룩·활성화·타겟 교체를 한 번에 적용함.
         private static void ApplySwapVisuals(
-            FBXVmdPipeline pipeline, GameObject newRoot, RuntimeGltfInstance gltfInstance, string displayName)
+            FBXMotionPipeline pipeline, GameObject newRoot, RuntimeGltfInstance gltfInstance, string displayName)
         {
             // 설정창이 대상 오브젝트 이름을 현재 캐릭터로 보여 주므로 라이브러리 표시 이름을 씀.
             // 이전 루트 정리는 CharacterLibraryInstance 표식으로 찾아 이름과 무관함.
@@ -137,7 +137,7 @@ namespace Fbx2Vmd.CharacterLibrary
 
         // 같은 씬의 이전 라이브러리 캐릭터가 남아 있으면 정리한다.
         // 다른 열린 씬/프리팹 편집 단계의 마커는 건드리지 않는다.
-        static void CleanupLibraryLeftovers(FBXVmdPipeline pipeline, GameObject newRoot)
+        static void CleanupLibraryLeftovers(FBXMotionPipeline pipeline, GameObject newRoot)
         {
             List<GameObject> leftovers = FindAllLibraryRoots(pipeline.gameObject.scene);
             for (int i = 0; i < leftovers.Count; i++)
@@ -154,7 +154,7 @@ namespace Fbx2Vmd.CharacterLibrary
         /// 이전 타겟이 없으면 라이브러리 루트만 제거하고 false를 돌려준다.
         /// rebindGuard=false면 파이프라인의 유휴 가드 재초기화를 생략한다(씬 저장 콜백용).
         /// </summary>
-        public static bool Restore( FBXVmdPipeline pipeline, out bool removedLibraryCharacter, bool rebindGuard = true)
+        public static bool Restore( FBXMotionPipeline pipeline, out bool removedLibraryCharacter, bool rebindGuard = true)
         {
             GameObject libraryRoot = FindActiveLibraryRoot(pipeline);
             removedLibraryCharacter = libraryRoot != null;
@@ -188,7 +188,7 @@ namespace Fbx2Vmd.CharacterLibrary
         /// 파이프라인 씬(없으면 활성 씬)에서 라이브러리 표식이 붙은 루트를 찾는다.
         /// 파이프라인이 가리키는 루트를 우선하고, 없으면 첫 마커 루트를 돌려준다.
         /// </summary>
-        public static GameObject FindActiveLibraryRoot(FBXVmdPipeline pipeline = null)
+        public static GameObject FindActiveLibraryRoot(FBXMotionPipeline pipeline = null)
         {
             Scene scene = pipeline != null
                 ? pipeline.gameObject.scene

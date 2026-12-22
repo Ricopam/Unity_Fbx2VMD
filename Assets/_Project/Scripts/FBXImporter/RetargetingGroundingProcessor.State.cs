@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 그라운딩 프로세서의 상태 필드를 담당하는 partial 분할.
     internal sealed partial class RetargetingGroundingProcessor

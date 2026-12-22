@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Fbx2Vmd.Retargeting;
+using FbxMotion.Retargeting;
 
-namespace Fbx2Vmd.FBXImporter.Editor
+namespace FbxMotion.FBXImporter.Editor
 {
     /// <summary>
     /// PoseSpaceRetargeter의 에디터 전용 포즈 참조 구현.

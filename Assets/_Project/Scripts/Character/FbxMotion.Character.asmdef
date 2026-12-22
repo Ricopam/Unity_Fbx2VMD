@@ -1,6 +1,6 @@
 {
-    "name": "Fbx2Vmd.Retargeting",
-    "rootNamespace": "Fbx2Vmd.Retargeting",
+    "name": "FbxMotion.Character",
+    "rootNamespace": "FbxMotion.Character",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

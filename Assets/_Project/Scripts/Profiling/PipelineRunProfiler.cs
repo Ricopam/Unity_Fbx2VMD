@@ -4,7 +4,7 @@ using Unity.Profiling;
 using UnityEngine;
 using Stopwatch = System.Diagnostics.Stopwatch;
 
-namespace Fbx2Vmd.Profiling
+namespace FbxMotion.Profiling
 {
     /// <summary>
     /// FBX 가져오기·재생 세션 1회를 작업(Run) 단위로 계측하는 정적 레코더입니다.

@@ -3,11 +3,11 @@ using UnityEngine.Serialization;
 using System;
 using System.IO;
 using System.Linq;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Profiling;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
-    public partial class FBXVmdPipeline
+    public partial class FBXMotionPipeline
 {
 
         internal void ResetTargetStateAfterSession(bool recaptureGuardBaselines)
@@ -26,7 +26,7 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         /// <summary>
-        /// Legacy reflection entry point for FBXVmdPipelineEditorSmokePathTests.
+        /// Legacy reflection entry point for FBXMotionPipelinePathTests.
         /// </summary>
         internal static bool ShouldApplyTargetIdlePoseGuardThisFrame(bool isProcessing, bool hasActiveRetargeter)
         {

@@ -3,7 +3,7 @@ using UnityEditor;
 using UnityEditor.Animations;
 using System.IO;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// EmptyAnimatorController와 EmptyClip을 자동으로 생성하는 Editor 스크립트

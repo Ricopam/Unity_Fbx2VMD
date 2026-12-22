@@ -6,7 +6,7 @@ using UnityEditor.Recorder;
 using UnityEditor.Recorder.Encoder;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     [Serializable]
     [DisplayName("WebM VP9 (투명 배경)")]

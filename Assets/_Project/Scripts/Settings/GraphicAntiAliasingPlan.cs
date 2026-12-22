@@ -1,6 +1,6 @@
 using UnityEngine.Rendering.Universal;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     internal readonly struct GraphicAntiAliasingPlan
     {

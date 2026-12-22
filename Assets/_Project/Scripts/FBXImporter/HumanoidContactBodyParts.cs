@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>손 접촉 판정에 쓰는 몸 부위. Body는 몸통·머리, Arm은 위팔·팔뚝, Leg는 허벅지부터 발가락.</summary>
     internal enum HumanoidContactPart { None, Body, LeftHand, RightHand, Arm, Leg }

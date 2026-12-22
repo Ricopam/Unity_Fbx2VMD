@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 서로 이웃한 두 삼각형의 급접힘을 제한하는 위치 보정값을 계산함.

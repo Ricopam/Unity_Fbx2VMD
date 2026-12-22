@@ -1,9 +1,9 @@
 using System;
 using System.Linq;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using UnityEngine;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 모델 FBX를 Humanoid(CreateFromThisModel)로 설정한다.

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 프레임별 손가락 굽힘 변화량(도)을 시간 평활해 재생 중 손가락이 떨리지 않는 궤적을 만듦.

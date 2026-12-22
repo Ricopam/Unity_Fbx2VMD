@@ -7,7 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 
-namespace Fbx2Vmd.LipSync
+namespace FbxMotion.LipSync
 {
     /// <summary>
     /// 로컬 립싱크 모델 서버(Tools/LipSync/server.py) 클라이언트.

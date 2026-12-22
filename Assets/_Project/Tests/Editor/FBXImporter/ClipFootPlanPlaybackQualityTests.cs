@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -48,7 +48,7 @@ namespace Tests.Editor.FBXImporter
             floor.transform.position = new Vector3(0f, -0.05f, 0f);
             floor.AddComponent<BoxCollider>().size = new Vector3(40f, 0.1f, 40f);
             var pipelineObject = new GameObject("발 계획 전 프레임 검증") { hideFlags = HideFlags.HideAndDontSave };
-            var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+            var pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
             GameObject target = Object.Instantiate(modelAsset);
             GameObject imported = Object.Instantiate(clipModelAsset);
             target.hideFlags = HideFlags.HideAndDontSave;

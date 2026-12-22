@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     internal sealed class MainRecordingSettingsPlayerProcessSession
     {

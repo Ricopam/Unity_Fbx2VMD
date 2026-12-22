@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -10,7 +10,7 @@ namespace Tests.Editor.FBXImporter
     {
         private static Type ManualPoseReferenceApplierType =>
             typeof(PoseSpaceRetargeter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.ManualPoseReferenceApplier",
+                "FbxMotion.FBXImporter.ManualPoseReferenceApplier",
                 throwOnError: true);
 
         private static readonly Type[] HipsLocalPositionReferenceParameterTypes =
@@ -262,7 +262,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_ManualPoseLocalRotationAccess_When_CheckingOwnership_Then_UsesDedicatedApplier()
         {
             Type applierType = typeof(PoseSpaceRetargeter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.ManualPoseReferenceApplier",
+                "FbxMotion.FBXImporter.ManualPoseReferenceApplier",
                 throwOnError: false);
             Assert.That(applierType, Is.Not.Null,
                 "ManualPoseReferenceApplier should own Animator and Transform localRotation access.");

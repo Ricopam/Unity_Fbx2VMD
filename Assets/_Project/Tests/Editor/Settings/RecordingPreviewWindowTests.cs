@@ -12,7 +12,7 @@ namespace Tests.Editor.Settings
     public class RecordingPreviewWindowTests
     {
         private const string PreviewWindowTypeName =
-            "Fbx2Vmd.Settings.EditorTools.RecordingPreviewWindow, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.EditorTools.RecordingPreviewWindow, Assembly-CSharp-Editor";
         private const string MainRecordingScenePath = "Assets/_Project/Scene/Main_Recoding.unity";
         private const BindingFlags StaticMembers = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags InstanceMembers = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;

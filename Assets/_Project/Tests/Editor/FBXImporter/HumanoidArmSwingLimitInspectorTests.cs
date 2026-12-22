@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -16,14 +16,14 @@ namespace Tests.Editor.FBXImporter
                 typeof(HumanoidArmSwingLimitGuard),
                 "_enableSwingLimit");
             FieldInfo pipelineEnableField = FindField(
-                typeof(FBXVmdPipeline),
+                typeof(FBXMotionPipeline),
                 "_enableYybArmSwingLimitCorrection");
 
             AssertHeader(guardEnableField, "휴머노이드 팔 스윙 제한");
             AssertHeader(pipelineEnableField, "휴머노이드 팔 해부학적 스윙 보정");
 
             FieldInfo[] guardSettings = FindSerializedFields(typeof(HumanoidArmSwingLimitGuard));
-            FieldInfo[] pipelineSettings = FindSerializedFields(typeof(FBXVmdPipeline))
+            FieldInfo[] pipelineSettings = FindSerializedFields(typeof(FBXMotionPipeline))
                 .Where(field => field.Name.IndexOf(
                     "YybArmSwing",
                     StringComparison.OrdinalIgnoreCase) >= 0)

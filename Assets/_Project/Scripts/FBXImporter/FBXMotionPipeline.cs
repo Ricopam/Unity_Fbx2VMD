@@ -3,12 +3,12 @@ using UnityEngine.Serialization;
 using System;
 using System.IO;
 using System.Linq;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Profiling;
 
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
-    public partial class FBXVmdPipeline : MonoBehaviour
+    public partial class FBXMotionPipeline : MonoBehaviour
 {
 
         // e2e 녹화 증거 수집이 직렬화 녹화 옵션을 강제할 때 사용함 — Play 모드 인스턴스

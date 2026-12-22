@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 모델별 발 본 축을 고정된 전방·상방 기준으로 연결하고 적용 회전을 복원함.

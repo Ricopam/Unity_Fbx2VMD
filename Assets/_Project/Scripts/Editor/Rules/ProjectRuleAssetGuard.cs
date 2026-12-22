@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.Rules
+namespace FbxMotion.Rules
 {
     // 파일 규칙 위반을 임포트 시점에 Console 경고로 알리는 에디터 가드
     // 하드 게이트는 CheckMachine code-rules(check_code_rules.ps1)가 담당하고, 여기서는 조기 경고만 함

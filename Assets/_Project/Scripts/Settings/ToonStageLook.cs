@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering.PostProcessing;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     /// <summary>
     /// 무대 공연 룩 전역 볼륨 자동 설치.

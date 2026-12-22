@@ -3,7 +3,7 @@ using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     internal sealed class MainRecordingEditorPlayModeTintController
     {

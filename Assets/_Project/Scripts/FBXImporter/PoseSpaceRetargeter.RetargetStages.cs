@@ -1,7 +1,7 @@
 using UnityEngine;
-using Fbx2Vmd.Retargeting;
+using FbxMotion.Retargeting;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 프레임 리타겟 파이프라인 스테이지(LateUpdate 분해)를 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

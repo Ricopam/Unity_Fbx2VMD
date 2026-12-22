@@ -1,8 +1,8 @@
 {
-    "name": "Fbx2Vmd.Character",
-    "rootNamespace": "Fbx2Vmd.Character",
-    "references": [],
-    "includePlatforms": [],
+    "name": "FbxMotion.ClothPhysics.Editor",
+    "rootNamespace": "FbxMotion.ClothPhysics",
+    "references": ["FbxMotion.ClothPhysics", "MagicaClothV2", "MagicaClothV2.Editor"],
+    "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
     "overrideReferences": false,

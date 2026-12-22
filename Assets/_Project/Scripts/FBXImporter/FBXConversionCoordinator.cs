@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Threading.Tasks;
-using Fbx2Vmd.Character;
+using FbxMotion.Character;
 using RootMotion;
 using RootMotion.FinalIK;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// FBX를 불러와 재생 세션으로 잇는 흐름을 조정함.
@@ -16,7 +16,7 @@ namespace Fbx2Vmd.FBXImporter
     /// </summary>
     public partial class FBXConversionCoordinator
     {
-        private readonly FBXVmdPipeline _pipeline;
+        private readonly FBXMotionPipeline _pipeline;
         private readonly FBXImportController _importController;
         private readonly List<BooleanFieldSnapshot> _retargetBooleanSnapshots =
             new List<BooleanFieldSnapshot>();
@@ -35,13 +35,13 @@ namespace Fbx2Vmd.FBXImporter
             }
         }
 
-        public FBXConversionCoordinator(FBXVmdPipeline pipeline)
+        public FBXConversionCoordinator(FBXMotionPipeline pipeline)
             : this(pipeline, null)
         {
         }
 
         internal FBXConversionCoordinator(
-            FBXVmdPipeline pipeline,
+            FBXMotionPipeline pipeline,
             FBXImportController importController)
         {
             _pipeline = pipeline ?? throw new ArgumentNullException(nameof(pipeline));

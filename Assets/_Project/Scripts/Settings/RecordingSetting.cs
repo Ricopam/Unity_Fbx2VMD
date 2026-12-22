@@ -1,13 +1,13 @@
 using System;
 using System.IO;
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Settings;
+using FbxMotion.FBXImporter;
+using FbxMotion.Settings;
 using UnityEngine;
 
 [DisallowMultipleComponent]
 public sealed partial class RecordingSetting : MonoBehaviour
 {
-    private void HandlePlaybackControlsEnsureRequested(FBXVmdPipeline pipeline)
+    private void HandlePlaybackControlsEnsureRequested(FBXMotionPipeline pipeline)
     {
         if (!showGameViewMotionControls)
         {
@@ -19,7 +19,7 @@ public sealed partial class RecordingSetting : MonoBehaviour
 
     private void Awake()
     {
-        FBXVmdPipeline.PlaybackControlsEnsureRequested += HandlePlaybackControlsEnsureRequested;
+        FBXMotionPipeline.PlaybackControlsEnsureRequested += HandlePlaybackControlsEnsureRequested;
 
         if (Application.isPlaying)
         {
@@ -34,7 +34,7 @@ public sealed partial class RecordingSetting : MonoBehaviour
 
     private void OnDestroy()
     {
-        FBXVmdPipeline.PlaybackControlsEnsureRequested -= HandlePlaybackControlsEnsureRequested;
+        FBXMotionPipeline.PlaybackControlsEnsureRequested -= HandlePlaybackControlsEnsureRequested;
 
         if (Application.isPlaying)
         {
@@ -76,9 +76,9 @@ public sealed partial class RecordingSetting : MonoBehaviour
         WriteMotionStateQuietly();
     }
 
-    public void SetRecordingFBXVmdPipeline(FBXVmdPipeline fileManager)
+    public void SetRecordingFBXMotionPipeline(FBXMotionPipeline fileManager)
     {
-        recordingFBXVmdPipeline = fileManager;
+        recordingFBXMotionPipeline = fileManager;
     }
 
     public MainRecordingSettingsPopup EnsureSettingsPopup()
@@ -88,7 +88,7 @@ public sealed partial class RecordingSetting : MonoBehaviour
             settingsPopup = MainRecordingSettingsPopupSceneResolver.EnsurePopup(this);
         }
 
-        settingsPopup.Bind(this, recordingFBXVmdPipeline);
+        settingsPopup.Bind(this, recordingFBXMotionPipeline);
         return settingsPopup;
     }
 

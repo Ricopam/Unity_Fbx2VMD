@@ -8,8 +8,8 @@ namespace Tests.Editor.FBXImporter
     public class LegacyAnimationDriverLifecycleTests
     {
         private static readonly Type DriverType =
-            typeof(Fbx2Vmd.FBXImporter.PoseSpaceRetargeter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.LegacyAnimationDriver", throwOnError: true);
+            typeof(FbxMotion.FBXImporter.PoseSpaceRetargeter).Assembly.GetType(
+                "FbxMotion.FBXImporter.LegacyAnimationDriver", throwOnError: true);
 
         [Test]
         public void Given_AddedAnimationAndEnabledAnimator_When_InitializingAndDisposing_Then_RemovesOwnedComponentAndRestoresAnimator()

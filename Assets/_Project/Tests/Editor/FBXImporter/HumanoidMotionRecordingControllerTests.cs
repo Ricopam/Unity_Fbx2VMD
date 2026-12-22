@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.Recording;
+using FbxMotion.Recording;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -21,8 +21,8 @@ namespace Tests.Editor.FBXImporter
         [OneTimeSetUp]
         public void EnsureHumanoidClipImport()
         {
-            Type configuratorType = typeof(Fbx2Vmd.FBXImporter.FbxEditorFeatureWiring).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.EditorHumanoidClipImportConfigurator",
+            Type configuratorType = typeof(FbxMotion.FBXImporter.FbxEditorFeatureWiring).Assembly.GetType(
+                "FbxMotion.FBXImporter.EditorHumanoidClipImportConfigurator",
                 throwOnError: true);
             MethodInfo method = configuratorType.GetMethod(
                 "EnsureHumanoid",
@@ -572,13 +572,13 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_PipelineRangeSettings_When_ResolvingRange_Then_ConvertsMotionFramesToSeconds()
         {
-            GameObject host = new GameObject("RangeResolveTest", typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline));
+            GameObject host = new GameObject("RangeResolveTest", typeof(FbxMotion.FBXImporter.FBXMotionPipeline));
             GameObject target = InstantiateTarget();
             object playback = CreatePlaybackController(target);
 
             try
             {
-                var pipeline = host.GetComponent<Fbx2Vmd.FBXImporter.FBXVmdPipeline>();
+                var pipeline = host.GetComponent<FbxMotion.FBXImporter.FBXMotionPipeline>();
                 SetField(pipeline, "_humanoidMotionPlaybackController", playback);
                 SetField(pipeline, "_motionVideoRangeEnabled", true);
                 SetField(pipeline, "_motionVideoRangeStartFrame", 30);
@@ -608,13 +608,13 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_PipelineRangeWithReversedFrames_When_ResolvingRange_Then_FailsWithMessage()
         {
-            GameObject host = new GameObject("RangeResolveTest", typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline));
+            GameObject host = new GameObject("RangeResolveTest", typeof(FbxMotion.FBXImporter.FBXMotionPipeline));
             GameObject target = InstantiateTarget();
             object playback = CreatePlaybackController(target);
 
             try
             {
-                var pipeline = host.GetComponent<Fbx2Vmd.FBXImporter.FBXVmdPipeline>();
+                var pipeline = host.GetComponent<FbxMotion.FBXImporter.FBXMotionPipeline>();
                 SetField(pipeline, "_humanoidMotionPlaybackController", playback);
                 SetField(pipeline, "_motionVideoRangeEnabled", true);
                 SetField(pipeline, "_motionVideoRangeStartFrame", 90);
@@ -640,13 +640,13 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_PipelineSkipStill_When_ResolvingRange_Then_StartsAtDetectedMotion()
         {
-            GameObject host = new GameObject("RangeResolveTest", typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline));
+            GameObject host = new GameObject("RangeResolveTest", typeof(FbxMotion.FBXImporter.FBXMotionPipeline));
             GameObject target = InstantiateTarget();
             object playback = CreatePlaybackController(target);
 
             try
             {
-                var pipeline = host.GetComponent<Fbx2Vmd.FBXImporter.FBXVmdPipeline>();
+                var pipeline = host.GetComponent<FbxMotion.FBXImporter.FBXMotionPipeline>();
                 SetField(pipeline, "_humanoidMotionPlaybackController", playback);
                 // 구간 녹화 없이 선두 정지 스킵만 켠 기본 조합을 재현함.
                 SetField(pipeline, "_motionVideoRangeEnabled", false);
@@ -674,8 +674,8 @@ namespace Tests.Editor.FBXImporter
 
         private static bool TryLocateMotionStart(AnimationClip clip, out float motionStart)
         {
-            Type locatorType = typeof(Fbx2Vmd.FBXImporter.FbxEditorFeatureWiring).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidMotionLeadingStillLocator",
+            Type locatorType = typeof(FbxMotion.FBXImporter.FbxEditorFeatureWiring).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidMotionLeadingStillLocator",
                 throwOnError: true);
             MethodInfo method = locatorType.GetMethod(
                 "TryFindMotionStartTime",
@@ -845,7 +845,7 @@ namespace Tests.Editor.FBXImporter
 
             try
             {
-                var pipeline = UnityEngine.Object.FindFirstObjectByType<Fbx2Vmd.FBXImporter.FBXVmdPipeline>();
+                var pipeline = UnityEngine.Object.FindFirstObjectByType<FbxMotion.FBXImporter.FBXMotionPipeline>();
                 Assert.That(pipeline, Is.Not.Null,
                     $"{sceneLabel} 씬에서 영상 녹화 파이프라인을 찾아야 합니다.");
 
@@ -904,8 +904,8 @@ namespace Tests.Editor.FBXImporter
 
         private static object CreatePlaybackController(GameObject target)
         {
-            Type type = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidMotionPlaybackController",
+            Type type = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidMotionPlaybackController",
                 throwOnError: true);
             object controller = Activator.CreateInstance(type, nonPublic: true);
             Invoke(controller, "Prepare", RequireHumanoidAnimator(target), LoadHumanoidClip());
@@ -917,8 +917,8 @@ namespace Tests.Editor.FBXImporter
             IMotionVideoRecorder recorder,
             Renderer[] alphaHiddenRenderers = null)
         {
-            Type type = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidMotionRecordingController",
+            Type type = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidMotionRecordingController",
                 throwOnError: false);
             Assert.That(type, Is.Not.Null,
                 "재생과 영상 녹화 시작 순서를 관리하는 전용 컨트롤러가 필요합니다.");

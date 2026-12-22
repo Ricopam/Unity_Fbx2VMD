@@ -2,7 +2,7 @@ using System;
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using NUnit.Framework;
 
 namespace Tests.Editor.Settings
@@ -10,7 +10,7 @@ namespace Tests.Editor.Settings
     public sealed class MainRecordingSettingsCompanionProcessLauncherTests
     {
         private const string ProcessLauncherTypeName =
-            "Fbx2Vmd.Settings.EditorTools.MainRecordingSettingsCompanionProcessLauncher, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.EditorTools.MainRecordingSettingsCompanionProcessLauncher, Assembly-CSharp-Editor";
         private const string ProcessLauncherSourcePath =
             "Assets/_Project/Scripts/Editor/Settings/MainRecordingSettingsCompanionProcessLauncher.cs";
         private const string CompanionLauncherSourcePath =

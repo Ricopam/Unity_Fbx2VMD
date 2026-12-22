@@ -3,12 +3,12 @@ using UnityEngine.Serialization;
 using System;
 using System.IO;
 using System.Linq;
-using Fbx2Vmd.FileSystem;
+using FbxMotion.FileSystem;
 
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
-    public partial class FBXVmdPipeline
+    public partial class FBXMotionPipeline
     {
         [Header("Final Tuning")]
         [Tooltip("높이 보정 (미터 단위). 0.02 = 2cm 올림")]

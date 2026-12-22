@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 녹화 시작 포즈·베이스라인 진단을 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     public static class GraphicMaterialShaderTargetCollector
     {

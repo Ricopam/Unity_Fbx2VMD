@@ -7,22 +7,22 @@ using UnityEditor;
 
 namespace Tests.Editor.FBXImporter
 {
-    public static class FBXVmdPipelineEditorSmokePathTestBatchRunner
+    public static class FBXMotionPipelinePathTestBatchRunner
     {
         public static void Run()
         {
             string resultPath = GetArgumentValue("-testResults");
             if (string.IsNullOrEmpty(resultPath))
             {
-                resultPath = Path.Combine(Directory.GetCurrentDirectory(), "TestResults-FBXVmdPipelineEditorSmokePath.xml");
+                resultPath = Path.Combine(Directory.GetCurrentDirectory(), "TestResults-FBXMotionPipelinePath.xml");
             }
 
             DateTimeOffset start = DateTimeOffset.UtcNow;
             var results = new List<TestResultRecord>();
-            var tests = new FBXVmdPipelineEditorSmokePathTests();
+            var tests = new FBXMotionPipelinePathTests();
 
-            RunTest(results, nameof(tests.Given_FBXVmdPipelineEditor_When_InspectingSourceOwnership_Then_LivesWithFbxImporterEditorCode),
-                tests.Given_FBXVmdPipelineEditor_When_InspectingSourceOwnership_Then_LivesWithFbxImporterEditorCode);
+            RunTest(results, nameof(tests.Given_FBXMotionPipelineEditor_When_InspectingSourceOwnership_Then_LivesWithFbxImporterEditorCode),
+                tests.Given_FBXMotionPipelineEditor_When_InspectingSourceOwnership_Then_LivesWithFbxImporterEditorCode);
             RunTest(results, nameof(tests.Given_ProjectSourceHasHumanoidClip_When_ResolvingEditorHumanoidReferencePath_Then_UsesSourcePath),
                 tests.Given_ProjectSourceHasHumanoidClip_When_ResolvingEditorHumanoidReferencePath_Then_UsesSourcePath);
             RunTest(results, nameof(tests.Given_ControlledSourceAndProjectClipExists_When_ResolvingEditorHumanoidReferencePath_Then_UsesProjectFallbackPath),
@@ -65,13 +65,13 @@ namespace Tests.Editor.FBXImporter
                 }
             }
 
-            Console.WriteLine($"FBXVmdPipelineEditorSmokePath tests completed; results written to {resultPath}");
+            Console.WriteLine($"FBXMotionPipelinePath tests completed; results written to {resultPath}");
             EditorApplication.Exit(failed == 0 ? 0 : 1);
         }
 
         private static void RunTest(List<TestResultRecord> results, string methodName, TestDelegate action)
         {
-            string name = typeof(FBXVmdPipelineEditorSmokePathTests).FullName + "." + methodName;
+            string name = typeof(FBXMotionPipelinePathTests).FullName + "." + methodName;
             DateTimeOffset start = DateTimeOffset.UtcNow;
             string failure = null;
 
@@ -117,7 +117,7 @@ namespace Tests.Editor.FBXImporter
             var writer = new System.Text.StringBuilder();
             writer.AppendLine("<?xml version=\"1.0\" encoding=\"utf-8\"?>");
             writer.AppendLine($"<test-run testcasecount=\"{results.Count}\" result=\"{runResult}\" total=\"{results.Count}\" passed=\"{passed}\" failed=\"{failed}\" duration=\"{duration:0.000}\">");
-            writer.AppendLine($"  <test-suite type=\"TestFixture\" name=\"{SecurityElement.Escape(typeof(FBXVmdPipelineEditorSmokePathTests).FullName)}\" result=\"{runResult}\" total=\"{results.Count}\" passed=\"{passed}\" failed=\"{failed}\">");
+            writer.AppendLine($"  <test-suite type=\"TestFixture\" name=\"{SecurityElement.Escape(typeof(FBXMotionPipelinePathTests).FullName)}\" result=\"{runResult}\" total=\"{results.Count}\" passed=\"{passed}\" failed=\"{failed}\">");
 
             foreach (TestResultRecord result in results)
             {

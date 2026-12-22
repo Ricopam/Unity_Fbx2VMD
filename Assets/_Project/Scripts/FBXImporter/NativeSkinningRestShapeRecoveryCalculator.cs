@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 휴식 삼각형의 재질 좌표계를 기준으로 심한 스키닝 압축 복원 제약을 계산함.

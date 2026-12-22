@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 손목을 밀어낼 벡터만큼 옮기도록 위팔·팔뚝을 두 마디 IK로 다시 풀고 손 월드 회전은 유지함.

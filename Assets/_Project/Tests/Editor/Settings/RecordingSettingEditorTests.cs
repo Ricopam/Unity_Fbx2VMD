@@ -4,9 +4,9 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.FileSystem;
-using Fbx2Vmd.Settings;
+using FbxMotion.FBXImporter;
+using FbxMotion.FileSystem;
+using FbxMotion.Settings;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -22,33 +22,33 @@ namespace Tests.Editor.Settings
         private const string MainRecordingScenePath = "Assets/_Project/Scene/Main_Recoding.unity";
         private const string SubManualScenePath = "Assets/_Project/Scene/Sub_Manual.unity";
         private const string SettingsLauncherTypeName =
-            "Fbx2Vmd.Settings.EditorTools.MainRecordingSettingsCompanionLauncher, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.EditorTools.MainRecordingSettingsCompanionLauncher, Assembly-CSharp-Editor";
         private const string LayoutSpecTypeName =
-            "Fbx2Vmd.Settings.MainRecordingSettingsLayoutSpec, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.MainRecordingSettingsLayoutSpec, FbxMotion.Settings";
         private const string RuntimePopupTypeName =
-            "Fbx2Vmd.Settings.MainRecordingSettingsPopup, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.MainRecordingSettingsPopup, FbxMotion.Settings";
         private const string KoreanUiTextFallbackTypeName =
-            "Fbx2Vmd.Settings.KoreanUiTextFallback, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.KoreanUiTextFallback, FbxMotion.Settings";
         private const string KoreanUiFontResolverTypeName =
-            "Fbx2Vmd.Settings.KoreanUiFontResolver, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.KoreanUiFontResolver, FbxMotion.Settings";
         private const string CompanionControllerTypeName =
-            "Fbx2Vmd.Settings.MainRecordingSettingsCompanionController, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.MainRecordingSettingsCompanionController, FbxMotion.Settings";
         private const string CompanionDocumentSessionTypeName =
-            "Fbx2Vmd.Settings.MainRecordingSettingsCompanionDocumentSession, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.MainRecordingSettingsCompanionDocumentSession, FbxMotion.Settings";
         private const string EditorPlayModeGuardTypeName =
-            "Fbx2Vmd.Settings.EditorTools.MainRecordingEditorPlayModeGuard, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.EditorTools.MainRecordingEditorPlayModeGuard, Assembly-CSharp-Editor";
         private const string EditorBurstCompilationSessionTypeName =
-            "Fbx2Vmd.Settings.EditorTools.MainRecordingEditorBurstCompilationSession, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.EditorTools.MainRecordingEditorBurstCompilationSession, Assembly-CSharp-Editor";
         private const string EditorPlayModeTintControllerTypeName =
-            "Fbx2Vmd.Settings.EditorTools.MainRecordingEditorPlayModeTintController, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.EditorTools.MainRecordingEditorPlayModeTintController, Assembly-CSharp-Editor";
         private const string RuntimeLauncherTypeName =
-            "Fbx2Vmd.Settings.MainRecordingSettingsLauncher, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.MainRecordingSettingsLauncher, FbxMotion.Settings";
         private const string PlayerProcessSessionTypeName =
-            "Fbx2Vmd.Settings.MainRecordingSettingsPlayerProcessSession, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.MainRecordingSettingsPlayerProcessSession, FbxMotion.Settings";
         private const string RuntimeBootstrapTypeName =
-            "Fbx2Vmd.Settings.MainRecordingSettingsBootstrap, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.MainRecordingSettingsBootstrap, FbxMotion.Settings";
         private const string SharedSettingsFileSessionTypeName =
-            "Fbx2Vmd.Settings.RecordingSharedSettingsFileSession, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.RecordingSharedSettingsFileSession, FbxMotion.Settings";
 
         // RecordingSetting은 partial로 분할돼 있어 소스 스캔은 전 파트를 합쳐 판독함.
         private static string ReadRecordingSettingSources() =>
@@ -162,8 +162,8 @@ namespace Tests.Editor.Settings
             {
                 var firstSetting = firstSettingObject.AddComponent<RecordingSetting>();
                 var secondSetting = secondSettingObject.AddComponent<RecordingSetting>();
-                Func<FBXVmdPipeline, string, bool> firstStarter = (_, _) => true;
-                Func<FBXVmdPipeline, string, bool> secondStarter = (_, _) => false;
+                Func<FBXMotionPipeline, string, bool> firstStarter = (_, _) => true;
+                Func<FBXMotionPipeline, string, bool> secondStarter = (_, _) => false;
                 RecordingSettingTestInspector.SetFbxImportStarter(firstSetting, firstStarter);
                 RecordingSettingTestInspector.SetFbxImportStarter(secondSetting, secondStarter);
 
@@ -182,7 +182,7 @@ namespace Tests.Editor.Settings
         }
 
         [Test]
-        public void Given_MissingFBXVmdPipeline_When_ApplyingSharedSettingsWithFbxPath_Then_ReturnsUserMessage()
+        public void Given_MissingFBXMotionPipeline_When_ApplyingSharedSettingsWithFbxPath_Then_ReturnsUserMessage()
         {
             var document = new MainRecordingSettingsDocument
             {
@@ -210,14 +210,14 @@ namespace Tests.Editor.Settings
                 openSettingsOnStart = false,
             });
 
-            var fileManagerObject = new GameObject("Shared Settings FBXVmdPipeline Test");
+            var fileManagerObject = new GameObject("Shared Settings FBXMotionPipeline Test");
             var settingObject = new GameObject("Shared Settings RecordingSetting Test");
 
             try
             {
-                var fileManager = fileManagerObject.AddComponent<Fbx2Vmd.FBXImporter.FBXVmdPipeline>();
+                var fileManager = fileManagerObject.AddComponent<FbxMotion.FBXImporter.FBXMotionPipeline>();
                 var recodingSetting = settingObject.AddComponent<RecordingSetting>();
-                SetField(recodingSetting, "recordingFBXVmdPipeline", fileManager);
+                SetField(recodingSetting, "recordingFBXMotionPipeline", fileManager);
 
                 MainRecordingSettingsActionResult result =
                     RecordingSettingTestInspector.LoadSharedSettingsFromPath(
@@ -238,14 +238,14 @@ namespace Tests.Editor.Settings
         public void Given_RecodingSetting_When_ApplyingSharedSettingsWithMissingFbxFile_Then_ReturnsFailure()
         {
             string missingFbxPath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.fbx");
-            var fileManagerObject = new GameObject("Shared Settings Missing FBX FBXVmdPipeline Test");
+            var fileManagerObject = new GameObject("Shared Settings Missing FBX FBXMotionPipeline Test");
             var settingObject = new GameObject("Shared Settings Missing FBX RecordingSetting Test");
 
             try
             {
-                var fileManager = fileManagerObject.AddComponent<Fbx2Vmd.FBXImporter.FBXVmdPipeline>();
+                var fileManager = fileManagerObject.AddComponent<FbxMotion.FBXImporter.FBXMotionPipeline>();
                 var recodingSetting = settingObject.AddComponent<RecordingSetting>();
-                SetField(recodingSetting, "recordingFBXVmdPipeline", fileManager);
+                SetField(recodingSetting, "recordingFBXMotionPipeline", fileManager);
 
                 var document = new MainRecordingSettingsDocument
                 {
@@ -271,14 +271,14 @@ namespace Tests.Editor.Settings
         [Test]
         public void Given_RecordingSetting_When_ApplyingDocumentWithoutImportCommand_Then_DoesNotStartImport()
         {
-            var fileManagerObject = new GameObject("Shared Settings Duplicate FBX FBXVmdPipeline Test");
+            var fileManagerObject = new GameObject("Shared Settings Duplicate FBX FBXMotionPipeline Test");
             var settingObject = new GameObject("Shared Settings Duplicate FBX RecordingSetting Test");
 
             try
             {
-                var fileManager = fileManagerObject.AddComponent<Fbx2Vmd.FBXImporter.FBXVmdPipeline>();
+                var fileManager = fileManagerObject.AddComponent<FbxMotion.FBXImporter.FBXMotionPipeline>();
                 var recodingSetting = settingObject.AddComponent<RecordingSetting>();
-                SetField(recodingSetting, "recordingFBXVmdPipeline", fileManager);
+                SetField(recodingSetting, "recordingFBXMotionPipeline", fileManager);
                 int startCount = 0;
                 RecordingSettingTestInspector.SetFbxImportStarter(
                     recodingSetting,
@@ -312,18 +312,18 @@ namespace Tests.Editor.Settings
         public void Given_RecodingSetting_When_ApplyingExistingNewSharedFbxPath_Then_StartsImportOnceAndSkipsDuplicate()
         {
             string tempFbxPath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.fbx");
-            var fileManagerObject = new GameObject("Shared Settings Positive FBX FBXVmdPipeline Test");
+            var fileManagerObject = new GameObject("Shared Settings Positive FBX FBXMotionPipeline Test");
             var settingObject = new GameObject("Shared Settings Positive FBX RecordingSetting Test");
             try
             {
                 File.WriteAllBytes(tempFbxPath, Array.Empty<byte>());
 
-                var fileManager = fileManagerObject.AddComponent<FBXVmdPipeline>();
+                var fileManager = fileManagerObject.AddComponent<FBXMotionPipeline>();
                 var recodingSetting = settingObject.AddComponent<RecordingSetting>();
-                SetField(recodingSetting, "recordingFBXVmdPipeline", fileManager);
+                SetField(recodingSetting, "recordingFBXMotionPipeline", fileManager);
 
                 int startCount = 0;
-                FBXVmdPipeline startedManager = null;
+                FBXMotionPipeline startedManager = null;
                 string startedPath = string.Empty;
                 RecordingSettingTestInspector.SetFbxImportStarter(
                     recodingSetting,
@@ -372,15 +372,15 @@ namespace Tests.Editor.Settings
         public void Given_RecodingSetting_When_ImportCommandIdChangesForSameFbx_Then_StartsImportAgain()
         {
             string tempFbxPath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.fbx");
-            var fileManagerObject = new GameObject("Shared Settings Command FBX FBXVmdPipeline Test");
+            var fileManagerObject = new GameObject("Shared Settings Command FBX FBXMotionPipeline Test");
             var settingObject = new GameObject("Shared Settings Command FBX RecordingSetting Test");
             try
             {
                 File.WriteAllBytes(tempFbxPath, Array.Empty<byte>());
 
-                var fileManager = fileManagerObject.AddComponent<FBXVmdPipeline>();
+                var fileManager = fileManagerObject.AddComponent<FBXMotionPipeline>();
                 var recodingSetting = settingObject.AddComponent<RecordingSetting>();
-                SetField(recodingSetting, "recordingFBXVmdPipeline", fileManager);
+                SetField(recodingSetting, "recordingFBXMotionPipeline", fileManager);
 
                 int startCount = 0;
                 RecordingSettingTestInspector.SetFbxImportStarter(
@@ -433,7 +433,7 @@ namespace Tests.Editor.Settings
             string tempFbxPath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.fbx");
             string settingsPath = CreateTempSettingsPath();
             var store = new MainRecordingSettingsStore(settingsPath);
-            var fileManagerObject = new GameObject("Stored FBX Path FBXVmdPipeline Test");
+            var fileManagerObject = new GameObject("Stored FBX Path FBXMotionPipeline Test");
             var settingObject = new GameObject("Stored FBX Path RecordingSetting Test");
             try
             {
@@ -445,9 +445,9 @@ namespace Tests.Editor.Settings
                     captureHeight = 1080,
                 });
 
-                var fileManager = fileManagerObject.AddComponent<FBXVmdPipeline>();
+                var fileManager = fileManagerObject.AddComponent<FBXMotionPipeline>();
                 var recodingSetting = settingObject.AddComponent<RecordingSetting>();
-                SetField(recodingSetting, "recordingFBXVmdPipeline", fileManager);
+                SetField(recodingSetting, "recordingFBXMotionPipeline", fileManager);
 
                 int startCount = 0;
                 RecordingSettingTestInspector.SetFbxImportStarter(
@@ -484,7 +484,7 @@ namespace Tests.Editor.Settings
             string tempFbxPath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.fbx");
             string settingsPath = CreateTempSettingsPath();
             var store = new MainRecordingSettingsStore(settingsPath);
-            var fileManagerObject = new GameObject("Stale Import Command FBXVmdPipeline Test");
+            var fileManagerObject = new GameObject("Stale Import Command FBXMotionPipeline Test");
             var settingObject = new GameObject("Stale Import Command RecordingSetting Test");
             try
             {
@@ -498,9 +498,9 @@ namespace Tests.Editor.Settings
                 SetImportCommand(document, "cmd-stale-on-play-start", tempFbxPath);
                 store.Save(document);
 
-                var fileManager = fileManagerObject.AddComponent<FBXVmdPipeline>();
+                var fileManager = fileManagerObject.AddComponent<FBXMotionPipeline>();
                 var recodingSetting = settingObject.AddComponent<RecordingSetting>();
-                SetField(recodingSetting, "recordingFBXVmdPipeline", fileManager);
+                SetField(recodingSetting, "recordingFBXMotionPipeline", fileManager);
 
                 int startCount = 0;
                 RecordingSettingTestInspector.SetFbxImportStarter(
@@ -543,15 +543,15 @@ namespace Tests.Editor.Settings
         public void Given_RecodingSetting_When_ImportCommandHasEmptyPath_Then_DoesNotFallbackToStoredFbxPath()
         {
             string tempFbxPath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.fbx");
-            var fileManagerObject = new GameObject("Empty Command Path FBXVmdPipeline Test");
+            var fileManagerObject = new GameObject("Empty Command Path FBXMotionPipeline Test");
             var settingObject = new GameObject("Empty Command Path RecordingSetting Test");
             try
             {
                 File.WriteAllBytes(tempFbxPath, Array.Empty<byte>());
 
-                var fileManager = fileManagerObject.AddComponent<FBXVmdPipeline>();
+                var fileManager = fileManagerObject.AddComponent<FBXMotionPipeline>();
                 var recodingSetting = settingObject.AddComponent<RecordingSetting>();
-                SetField(recodingSetting, "recordingFBXVmdPipeline", fileManager);
+                SetField(recodingSetting, "recordingFBXMotionPipeline", fileManager);
 
                 int startCount = 0;
                 RecordingSettingTestInspector.SetFbxImportStarter(
@@ -601,9 +601,9 @@ namespace Tests.Editor.Settings
             string tempFbxPath = Path.Combine(Path.GetTempPath(), $"{Guid.NewGuid():N}.fbx");
             string settingsPath = CreateTempSettingsPath();
             var store = new MainRecordingSettingsStore(settingsPath);
-            var firstFBXVmdPipelineObject = new GameObject("Consumed Command First FBXVmdPipeline Test");
+            var firstFBXMotionPipelineObject = new GameObject("Consumed Command First FBXMotionPipeline Test");
             var firstSettingObject = new GameObject("Consumed Command First RecordingSetting Test");
-            var secondFBXVmdPipelineObject = new GameObject("Consumed Command Second FBXVmdPipeline Test");
+            var secondFBXMotionPipelineObject = new GameObject("Consumed Command Second FBXMotionPipeline Test");
             var secondSettingObject = new GameObject("Consumed Command Second RecordingSetting Test");
             try
             {
@@ -616,9 +616,9 @@ namespace Tests.Editor.Settings
                 });
 
                 int startCount = 0;
-                var firstFBXVmdPipeline = firstFBXVmdPipelineObject.AddComponent<FBXVmdPipeline>();
+                var firstFBXMotionPipeline = firstFBXMotionPipelineObject.AddComponent<FBXMotionPipeline>();
                 var firstRecodingSetting = firstSettingObject.AddComponent<RecordingSetting>();
-                SetField(firstRecodingSetting, "recordingFBXVmdPipeline", firstFBXVmdPipeline);
+                SetField(firstRecodingSetting, "recordingFBXMotionPipeline", firstFBXMotionPipeline);
                 RecordingSettingTestInspector.SetFbxImportStarter(
                     firstRecodingSetting,
                     (_, path) =>
@@ -657,9 +657,9 @@ namespace Tests.Editor.Settings
                 Assert.That(GetField<string>(consumedCommand, "action"), Is.EqualTo(string.Empty));
                 Assert.That(GetField<string>(consumedCommand, "fbxPath"), Is.EqualTo(string.Empty));
 
-                var secondFBXVmdPipeline = secondFBXVmdPipelineObject.AddComponent<FBXVmdPipeline>();
+                var secondFBXMotionPipeline = secondFBXMotionPipelineObject.AddComponent<FBXMotionPipeline>();
                 var secondRecodingSetting = secondSettingObject.AddComponent<RecordingSetting>();
-                SetField(secondRecodingSetting, "recordingFBXVmdPipeline", secondFBXVmdPipeline);
+                SetField(secondRecodingSetting, "recordingFBXMotionPipeline", secondFBXMotionPipeline);
 
                 MainRecordingSettingsActionResult secondResult =
                     RecordingSettingTestInspector.LoadSharedSettingsFromPath(
@@ -677,9 +677,9 @@ namespace Tests.Editor.Settings
                 }
 
                 UnityEngine.Object.DestroyImmediate(firstSettingObject);
-                UnityEngine.Object.DestroyImmediate(firstFBXVmdPipelineObject);
+                UnityEngine.Object.DestroyImmediate(firstFBXMotionPipelineObject);
                 UnityEngine.Object.DestroyImmediate(secondSettingObject);
-                UnityEngine.Object.DestroyImmediate(secondFBXVmdPipelineObject);
+                UnityEngine.Object.DestroyImmediate(secondFBXMotionPipelineObject);
             }
         }
 
@@ -786,7 +786,7 @@ namespace Tests.Editor.Settings
                 try
                 {
                     Assert.That(editor.GetType().FullName,
-                        Is.EqualTo("Fbx2Vmd.Settings.EditorTools.RecordingSettingEditor"));
+                        Is.EqualTo("FbxMotion.Settings.EditorTools.RecordingSettingEditor"));
                 }
                 finally
                 {
@@ -812,7 +812,7 @@ namespace Tests.Editor.Settings
                 try
                 {
                     Assert.That(editor.GetType().FullName,
-                        Is.EqualTo("Fbx2Vmd.Settings.EditorTools.BackgroundColorSettingEditor"));
+                        Is.EqualTo("FbxMotion.Settings.EditorTools.BackgroundColorSettingEditor"));
                 }
                 finally
                 {
@@ -833,14 +833,14 @@ namespace Tests.Editor.Settings
             const string legacySourcePath =
                 "Assets/_Project/Scripts/Editor/Settings/EditorDrawUtility.cs";
             Type utilityType = Type.GetType(
-                "Fbx2Vmd.EditorTools.EditorDrawUtility, Assembly-CSharp-Editor");
+                "FbxMotion.EditorTools.EditorDrawUtility, Assembly-CSharp-Editor");
 
             Assert.That(File.Exists(sourcePath), Is.True, sourcePath);
             Assert.That(File.Exists(legacySourcePath), Is.False, legacySourcePath);
             Assert.That(utilityType, Is.Not.Null);
             Assert.That(utilityType.Assembly.GetName().Name, Is.EqualTo("Assembly-CSharp-Editor"));
             Assert.That(
-                Type.GetType("Fbx2Vmd.Settings.EditorTools.EditorDrawUtility, Assembly-CSharp-Editor"),
+                Type.GetType("FbxMotion.Settings.EditorTools.EditorDrawUtility, Assembly-CSharp-Editor"),
                 Is.Null);
         }
 
@@ -856,8 +856,8 @@ namespace Tests.Editor.Settings
             AssertInspectorName<BackgroundColorSetting>("applyBackgroundColor", "배경색 적용");
             AssertInspectorName<BackgroundColorSetting>("backgroundColor", "배경색");
 
-            AssertHeader<RecordingSetting>("recordingFBXVmdPipeline", "녹화");
-            AssertInspectorName<RecordingSetting>("recordingFBXVmdPipeline", "녹화 FBXVmdPipeline");
+            AssertHeader<RecordingSetting>("recordingFBXMotionPipeline", "녹화");
+            AssertInspectorName<RecordingSetting>("recordingFBXMotionPipeline", "녹화 FBXMotionPipeline");
             AssertHeader<RecordingSetting>("settingsPopup", "설정 팝업");
             AssertInspectorName<RecordingSetting>("settingsPopup", "런타임 설정 팝업");
             AssertInspectorName<RecordingSetting>("openSettingsPopupOnStart", "시작 시 설정 팝업 열기");
@@ -1270,7 +1270,7 @@ namespace Tests.Editor.Settings
             Type launcherType = RequireType(SettingsLauncherTypeName);
             int launchCount = 0;
             Action openSettings = () => launchCount++;
-            const string sessionKey = "Fbx2Vmd.MainRecordingSettings.EditorLaunched";
+            const string sessionKey = "FbxMotion.MainRecordingSettings.EditorLaunched";
             bool originalLaunchState = SessionState.GetBool(sessionKey, false);
 
             InvokeStatic<object>(launcherType, "ResetAutoLaunchWebSettingsForTests");
@@ -1351,7 +1351,7 @@ namespace Tests.Editor.Settings
             Type launcherType = RequireType(SettingsLauncherTypeName);
             int launchCount = 0;
             string settingsPath = string.Empty;
-            const string sessionKey = "Fbx2Vmd.MainRecordingSettings.EditorLaunched";
+            const string sessionKey = "FbxMotion.MainRecordingSettings.EditorLaunched";
             bool originalLaunchState = SessionState.GetBool(sessionKey, false);
             Action<MainRecordingSettingsLaunchPlan> launcher = plan =>
             {
@@ -1963,20 +1963,20 @@ namespace Tests.Editor.Settings
         }
 
         [Test]
-        public void Given_MainRecordingScene_When_ExecutingImportFbxBeforeFBXVmdPipelineAwake_Then_InitializesFileBrowserAndCancelsSafely()
+        public void Given_MainRecordingScene_When_ExecutingImportFbxBeforeFBXMotionPipelineAwake_Then_InitializesFileBrowserAndCancelsSafely()
         {
             EditorSceneManager.OpenScene(MainRecordingScenePath);
-            FBXVmdPipeline fileManager = UnityEngine.Object.FindFirstObjectByType<FBXVmdPipeline>();
+            FBXMotionPipeline fileManager = UnityEngine.Object.FindFirstObjectByType<FBXMotionPipeline>();
             Assert.That(fileManager, Is.Not.Null);
 
             var fakeFileBrowser = new CancelFileBrowserService();
             Func<IFileBrowserService> originalFactory =
-                GetStaticMemberValue<Func<IFileBrowserService>>(typeof(FBXVmdPipeline), "fileBrowserServiceFactory");
+                GetStaticMemberValue<Func<IFileBrowserService>>(typeof(FBXMotionPipeline), "fileBrowserServiceFactory");
 
             try
             {
                 SetStaticField(
-                    typeof(FBXVmdPipeline),
+                    typeof(FBXMotionPipeline),
                     "fileBrowserServiceFactory",
                     new Func<IFileBrowserService>(() => fakeFileBrowser));
                 SetField(fileManager, "_fileBrowserService", null);
@@ -1999,7 +1999,7 @@ namespace Tests.Editor.Settings
             }
             finally
             {
-                SetStaticField(typeof(FBXVmdPipeline), "fileBrowserServiceFactory", originalFactory);
+                SetStaticField(typeof(FBXMotionPipeline), "fileBrowserServiceFactory", originalFactory);
             }
         }
 
@@ -2686,7 +2686,7 @@ namespace Tests.Editor.Settings
                 MainRecordingSettingsActions.CanExecute(
                     MainRecordingSettingsActionType.ImportFbx,
                     popupComponent.RecordingSetting,
-                    popupComponent.FBXVmdPipeline),
+                    popupComponent.FBXMotionPipeline),
                 Is.True);
             Assert.That(
                 MainRecordingSettingsPopupTestInspector.HasReadableKoreanText(popupComponent),
@@ -2894,7 +2894,7 @@ namespace Tests.Editor.Settings
         {
             string folder = Path.Combine(
                 Path.GetTempPath(),
-                "UnityFbx2Vmd-MainRecordingSettingsEditorTests",
+                "UnityFbxMotion-MainRecordingSettingsEditorTests",
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             return Path.Combine(folder, "main-recording-settings.json");

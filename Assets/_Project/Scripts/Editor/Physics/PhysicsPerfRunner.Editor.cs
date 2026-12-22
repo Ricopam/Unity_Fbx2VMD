@@ -1,7 +1,7 @@
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// PhysicsPerfRunner의 에디터 전용 베이크 단계 — MC2 에디터 어셈블리(MagicaClothV2.Editor)를

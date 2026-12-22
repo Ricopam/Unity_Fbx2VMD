@@ -1,6 +1,6 @@
 using NUnit.Framework;
 using UnityEngine;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 
 namespace Tests.Editor.FBXImporter
 {

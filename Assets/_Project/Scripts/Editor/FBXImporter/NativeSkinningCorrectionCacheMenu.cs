@@ -3,7 +3,7 @@ using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 표면 보정 디스크 캐시의 수동 관리 메뉴.
@@ -12,9 +12,9 @@ namespace Fbx2Vmd.FBXImporter
     internal static class NativeSkinningCorrectionCacheMenu
     {
         private const string DriverTypeName =
-            "Fbx2Vmd.FBXImporter.NativeSkinningCorrectionPlaybackDriver";
+            "FbxMotion.FBXImporter.NativeSkinningCorrectionPlaybackDriver";
         private const string StoreTypeName =
-            "Fbx2Vmd.FBXImporter.NativeSkinningCorrectionCacheFileStore";
+            "FbxMotion.FBXImporter.NativeSkinningCorrectionCacheFileStore";
         private const string ForceRecalculatePath =
             "Tools/FBXImporter/표면 보정 캐시/다음 재생 시 강제 재계산";
         private const string DeleteAllPath =
@@ -75,7 +75,7 @@ namespace Fbx2Vmd.FBXImporter
 
         private static System.Type RequireType(string typeName)
         {
-            System.Type type = typeof(FBXVmdPipeline).Assembly.GetType(
+            System.Type type = typeof(FBXMotionPipeline).Assembly.GetType(
                 typeName,
                 throwOnError: false);
             if (type == null)

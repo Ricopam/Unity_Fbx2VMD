@@ -1,6 +1,6 @@
 using System;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     internal sealed class MainRecordingSettingsFbxImportCommandProcessor
     {
@@ -120,7 +120,7 @@ namespace Fbx2Vmd.Settings
 
             if (tryStartFbxImport == null)
             {
-                failureMessage = "FBX 명령을 적용할 FBXVmdPipeline를 찾지 못했습니다.";
+                failureMessage = "FBX 명령을 적용할 FBXMotionPipeline를 찾지 못했습니다.";
                 return false;
             }
 

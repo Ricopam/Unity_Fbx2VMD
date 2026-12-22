@@ -3,7 +3,7 @@ using System.Linq;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 플레이어 빌드 스모크 체크 — 빌드에서만 동작한다.

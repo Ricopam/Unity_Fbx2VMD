@@ -1,7 +1,7 @@
 using System;
 using System.IO;
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Settings;
+using FbxMotion.FBXImporter;
+using FbxMotion.Settings;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -16,9 +16,9 @@ public sealed partial class RecordingSetting
         new MainRecordingSettingsFbxImportCommandProcessor();
     private readonly MainRecordingSettingsMotionCommandProcessor sharedSettingsMotionCommandProcessor =
         new MainRecordingSettingsMotionCommandProcessor();
-    private static readonly Func<FBXVmdPipeline, string, bool> DefaultSharedSettingsFbxImportStarter =
+    private static readonly Func<FBXMotionPipeline, string, bool> DefaultSharedSettingsFbxImportStarter =
         (fileManager, path) => fileManager.TryStartFbxImportFromSharedSettings(path);
-    private Func<FBXVmdPipeline, string, bool> sharedSettingsFbxImportStarter =
+    private Func<FBXMotionPipeline, string, bool> sharedSettingsFbxImportStarter =
         DefaultSharedSettingsFbxImportStarter;
     private readonly RecordingFileFinalizationTracker recordingFileTracker =
         new RecordingFileFinalizationTracker();
@@ -32,7 +32,7 @@ public sealed partial class RecordingSetting
             MainRecordingSettingsDocument document = sharedSettingsFileSession.LoadCurrent();
             return ApplySharedSettingsDocument(
                 document,
-                recordingFBXVmdPipeline,
+                recordingFBXMotionPipeline,
                 startFbxImport: false,
                 clearPendingCommandWhenSkipped: true);
         }
@@ -55,7 +55,7 @@ public sealed partial class RecordingSetting
                 return MainRecordingSettingsActionResult.Success("공유 설정 변경 없음");
             }
 
-            return ApplySharedSettingsDocument(document, recordingFBXVmdPipeline, true);
+            return ApplySharedSettingsDocument(document, recordingFBXMotionPipeline, true);
         }
         catch (Exception exception)
         {
@@ -84,7 +84,7 @@ public sealed partial class RecordingSetting
             {
                 playMode = isPlaying ? MainRecordingSettingsState.Playing : MainRecordingSettingsState.Stopped
             };
-            FBXVmdPipeline pipeline = recordingFBXVmdPipeline;
+            FBXMotionPipeline pipeline = recordingFBXMotionPipeline;
             if (isPlaying && pipeline != null)
             {
                 WriteMotionAndCharacterState(state, pipeline);
@@ -99,14 +99,14 @@ public sealed partial class RecordingSetting
         }
     }
 
-    private static void WriteMotionAndCharacterState(MainRecordingSettingsState state, FBXVmdPipeline pipeline)
+    private static void WriteMotionAndCharacterState(MainRecordingSettingsState state, FBXMotionPipeline pipeline)
     {
         state.hasPreparedMotion = pipeline.HasPreparedImportedMotion;
         state.isPlayingMotion = pipeline.IsImportedMotionPlaying;
         state.isPreparingMotion = pipeline.IsPreparingImportedMotionCorrection;
         state.isRecording = pipeline.IsImportedMotionRecording;
         state.motionTimeSeconds = pipeline.ImportedMotionCurrentTimeSeconds;
-        state.motionError = pipeline.SessionState == FBXVmdPipeline.FBXSessionState.Failed ? pipeline.LastSessionMessage : string.Empty;
+        state.motionError = pipeline.SessionState == FBXMotionPipeline.FBXSessionState.Failed ? pipeline.LastSessionMessage : string.Empty;
         state.isSurfaceCorrectionEnabled = pipeline.IsNativeSkinningCorrectionEnabled;
         state.surfaceCorrectionFailure = pipeline.LastNativeSkinningCorrectionFailure;
         GameObject target = pipeline.targetCharacter;
@@ -115,7 +115,7 @@ public sealed partial class RecordingSetting
         state.isImportingFbx = pipeline.IsProcessing;
     }
 
-    private void WriteTimelineAndRecordingState(MainRecordingSettingsState state, FBXVmdPipeline pipeline)
+    private void WriteTimelineAndRecordingState(MainRecordingSettingsState state, FBXMotionPipeline pipeline)
     {
         state.currentFrameIndex = pipeline.ImportedMotionCurrentFrameIndex;
         state.lastFrameIndex = pipeline.ImportedMotionLastFrameIndex;
@@ -151,7 +151,7 @@ public sealed partial class RecordingSetting
         }
     }
 
-    private bool TryStartMotionRecording(FBXVmdPipeline pipeline)
+    private bool TryStartMotionRecording(FBXMotionPipeline pipeline)
     {
         if (!pipeline.TryStartImportedMotionRecording())
         {
@@ -178,7 +178,7 @@ public sealed partial class RecordingSetting
 
     public MainRecordingSettingsActionResult ApplySharedSettingsDocument(
         MainRecordingSettingsDocument document,
-        FBXVmdPipeline fileManager = null,
+        FBXMotionPipeline fileManager = null,
         bool startFbxImport = true,
         bool clearPendingCommandWhenSkipped = false)
     {
@@ -187,12 +187,12 @@ public sealed partial class RecordingSetting
             return MainRecordingSettingsActionResult.Failure("공유 설정 문서가 비어 있습니다.");
         }
         openSettingsPopupOnStart = document.openSettingsOnStart;
-        FBXVmdPipeline resolvedFBXVmdPipeline = fileManager != null ? fileManager : recordingFBXVmdPipeline;
-        if (TryProcessMotionCommand( document, resolvedFBXVmdPipeline, startFbxImport, clearPendingCommandWhenSkipped, out MainRecordingSettingsActionResult motionResult))
+        FBXMotionPipeline resolvedFBXMotionPipeline = fileManager != null ? fileManager : recordingFBXMotionPipeline;
+        if (TryProcessMotionCommand( document, resolvedFBXMotionPipeline, startFbxImport, clearPendingCommandWhenSkipped, out MainRecordingSettingsActionResult motionResult))
         {
             return motionResult; }
-        Func<string, bool> tryStartFbxImport = resolvedFBXVmdPipeline == null
-            ? null : path => sharedSettingsFbxImportStarter(resolvedFBXVmdPipeline, path);
+        Func<string, bool> tryStartFbxImport = resolvedFBXMotionPipeline == null
+            ? null : path => sharedSettingsFbxImportStarter(resolvedFBXMotionPipeline, path);
         if (sharedSettingsFbxImportCommandProcessor.TryProcess( document, startFbxImport, clearPendingCommandWhenSkipped, File.Exists, tryStartFbxImport, PersistConsumedSharedSettingsDocumentQuietly, out MainRecordingSettingsActionResult commandResult))
         {
             return commandResult; }
@@ -200,31 +200,31 @@ public sealed partial class RecordingSetting
 
     bool TryProcessMotionCommand(
         MainRecordingSettingsDocument document,
-        FBXVmdPipeline resolvedFBXVmdPipeline,
+        FBXMotionPipeline resolvedFBXMotionPipeline,
         bool startFbxImport,
         bool clearPendingCommandWhenSkipped,
         out MainRecordingSettingsActionResult motionResult)
     {
-        Func<string, bool> tryExecuteMotion = resolvedFBXVmdPipeline == null
+        Func<string, bool> tryExecuteMotion = resolvedFBXMotionPipeline == null
             ? null
             : action => action switch
             {
-                MainRecordingSettingsCommandEnvelope.PlayImportedMotionAction => resolvedFBXVmdPipeline.TryPlayImportedMotion(),
-                MainRecordingSettingsCommandEnvelope.PauseImportedMotionAction => resolvedFBXVmdPipeline.TryPauseImportedMotion(),
-                MainRecordingSettingsCommandEnvelope.StopImportedMotionAction => resolvedFBXVmdPipeline.TryStopImportedMotion(),
-                MainRecordingSettingsCommandEnvelope.EnableNativeSkinningCorrectionAction => resolvedFBXVmdPipeline.TrySetNativeSkinningCorrectionEnabled(true),
-                MainRecordingSettingsCommandEnvelope.DisableNativeSkinningCorrectionAction => resolvedFBXVmdPipeline.TrySetNativeSkinningCorrectionEnabled(false),
-                MainRecordingSettingsCommandEnvelope.StartMotionRecordingAction => TryStartMotionRecording(resolvedFBXVmdPipeline),
-                MainRecordingSettingsCommandEnvelope.StopMotionRecordingAction => resolvedFBXVmdPipeline.TryStopImportedMotionRecording(),
+                MainRecordingSettingsCommandEnvelope.PlayImportedMotionAction => resolvedFBXMotionPipeline.TryPlayImportedMotion(),
+                MainRecordingSettingsCommandEnvelope.PauseImportedMotionAction => resolvedFBXMotionPipeline.TryPauseImportedMotion(),
+                MainRecordingSettingsCommandEnvelope.StopImportedMotionAction => resolvedFBXMotionPipeline.TryStopImportedMotion(),
+                MainRecordingSettingsCommandEnvelope.EnableNativeSkinningCorrectionAction => resolvedFBXMotionPipeline.TrySetNativeSkinningCorrectionEnabled(true),
+                MainRecordingSettingsCommandEnvelope.DisableNativeSkinningCorrectionAction => resolvedFBXMotionPipeline.TrySetNativeSkinningCorrectionEnabled(false),
+                MainRecordingSettingsCommandEnvelope.StartMotionRecordingAction => TryStartMotionRecording(resolvedFBXMotionPipeline),
+                MainRecordingSettingsCommandEnvelope.StopMotionRecordingAction => resolvedFBXMotionPipeline.TryStopImportedMotionRecording(),
                 // 처리기는 실행 뒤에 명령을 비우므로 실행 시점의 paramsJson은 아직 남아 있음.
                 MainRecordingSettingsCommandEnvelope.SeekMotionFrameAction =>
                     MainRecordingSettingsSeekParams.TryReadFrameIndex(document.pendingCommand?.paramsJson, out int frameIndex) &&
-                    resolvedFBXVmdPipeline.TrySeekImportedMotionFrame(frameIndex),
+                    resolvedFBXMotionPipeline.TrySeekImportedMotionFrame(frameIndex),
                 _ => false,
             };
         return sharedSettingsMotionCommandProcessor.TryProcess(
             document, startFbxImport, clearPendingCommandWhenSkipped,
-            resolvedFBXVmdPipeline != null && resolvedFBXVmdPipeline.IsImportedMotionRecording,
+            resolvedFBXMotionPipeline != null && resolvedFBXMotionPipeline.IsImportedMotionRecording,
             tryExecuteMotion, PersistConsumedSharedSettingsDocumentQuietly,
             out motionResult);
     }

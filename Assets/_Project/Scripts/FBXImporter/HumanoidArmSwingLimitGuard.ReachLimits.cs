@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 팔 스윙 제한 가드의 리치(손 도달 거리) 제한 책임 분리 partial.
     public partial class HumanoidArmSwingLimitGuard

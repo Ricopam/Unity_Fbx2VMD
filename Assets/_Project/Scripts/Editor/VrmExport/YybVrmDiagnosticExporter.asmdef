@@ -1,6 +1,6 @@
 {
-  "name": "Fbx2Vmd.YybVrmDiagnosticExporter",
-  "rootNamespace": "Fbx2Vmd.FBXImporter",
+  "name": "FbxMotion.YybVrmDiagnosticExporter",
+  "rootNamespace": "FbxMotion.FBXImporter",
   "references": ["VRM", "UniVRM.Editor", "UniGLTF"],
   "includePlatforms": ["Editor"],
   "autoReferenced": true

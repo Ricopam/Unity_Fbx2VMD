@@ -1,10 +1,10 @@
 using System;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     /// <summary>
     /// FBX 가져오기 세션의 진행률과 안내 문구를 화면에 표시함.
@@ -16,7 +16,7 @@ namespace Fbx2Vmd.Settings
         private const string ErrorPrefix = "오류: ";
         private const string MissingFilePrefix = "FBX 파일을 찾을 수 없습니다: ";
 
-        [SerializeField] private FBXVmdPipeline _pipeline;
+        [SerializeField] private FBXMotionPipeline _pipeline;
         [SerializeField] private Slider _progressSlider;
         [SerializeField] private TextMeshProUGUI _statusLabel;
 
@@ -41,7 +41,7 @@ namespace Fbx2Vmd.Settings
 
             string message = BuildMessage(
                 _pipeline.SessionStatusMessage,
-                _pipeline.SessionState == FBXVmdPipeline.FBXSessionState.Failed);
+                _pipeline.SessionState == FBXMotionPipeline.FBXSessionState.Failed);
             if (_statusLabel == null || message == _shownMessage)
             {
                 return;

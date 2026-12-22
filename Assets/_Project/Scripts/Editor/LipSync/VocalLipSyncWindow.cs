@@ -1,13 +1,13 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
-using Fbx2Vmd.CharacterLibrary;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.CharacterLibrary;
+using FbxMotion.FBXImporter;
 using UnityEditor;
 using UnityEngine;
 using uLipSync;
 
-namespace Fbx2Vmd.LipSync
+namespace FbxMotion.LipSync
 {
     /// <summary>
     /// 노래 음원 → 보컬/BGM 분리(audio-separator/demucs) → 보컬 기반 립싱크 AnimationClip 베이크.
@@ -660,7 +660,7 @@ namespace Fbx2Vmd.LipSync
                 "대상 캐릭터", _targetCharacter, typeof(GameObject), true);
             if (GUILayout.Button("활성 캐릭터", GUILayout.Width(80)))
             {
-                FBXVmdPipeline pipeline = CharacterLibraryCoordinator.Current?.BoundPipeline;
+                FBXMotionPipeline pipeline = CharacterLibraryCoordinator.Current?.BoundPipeline;
                 if (pipeline != null && pipeline.targetCharacter != null)
                 {
                     _targetCharacter = pipeline.targetCharacter;

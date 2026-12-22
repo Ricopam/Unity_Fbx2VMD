@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 명시적으로 연결된 상완 보조 본을 bind 기준으로 추종하고 세션 종료 시 복원함.

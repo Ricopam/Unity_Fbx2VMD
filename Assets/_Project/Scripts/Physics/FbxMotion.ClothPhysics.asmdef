@@ -1,7 +1,7 @@
 {
-    "name": "Fbx2Vmd.Recording",
-    "rootNamespace": "Fbx2Vmd.Recording",
-    "references": [],
+    "name": "FbxMotion.ClothPhysics",
+    "rootNamespace": "FbxMotion.ClothPhysics",
+    "references": ["FbxMotion.Profiling", "FbxMotion.FBXImporter", "FbxMotion.CharacterLibrary", "MagicaClothV2", "VRM", "Unity.Collections", "Unity.Mathematics"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

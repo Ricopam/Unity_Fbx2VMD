@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 썸 로컬회전 가드(초기자세 허용각 제한)와 수동참조 로컬회전 보존 판정을 담당하는 런타임 정책.

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>보정 전 자세에서 읽은 클립 전체의 다리 궤적. 배열은 [0=왼쪽, 1=오른쪽][프레임] 순서임.</summary>
     internal sealed class ClipFootSolveInput

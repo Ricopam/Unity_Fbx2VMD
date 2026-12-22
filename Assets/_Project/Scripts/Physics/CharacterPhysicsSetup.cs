@@ -4,7 +4,7 @@ using System.Linq;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 캐릭터의 머리카락 스프링 본과 의상 물리를 자동 설정함.

@@ -3,13 +3,13 @@ using UnityEngine.Serialization;
 using System;
 using System.IO;
 using System.Linq;
-using Fbx2Vmd.FileSystem;
-using Fbx2Vmd.Recording;
+using FbxMotion.FileSystem;
+using FbxMotion.Recording;
 
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
-    public partial class FBXVmdPipeline
+    public partial class FBXMotionPipeline
 {
 
         [Tooltip("팔 스윙 제한 보정 로그를 출력합니다.")]

@@ -2,7 +2,7 @@ using System;
 using RootMotion.FinalIK;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 추가 굽힘의 방향을 계산하고 기존 다리 IK의 근평행 미세 회전 누락을 보완함.

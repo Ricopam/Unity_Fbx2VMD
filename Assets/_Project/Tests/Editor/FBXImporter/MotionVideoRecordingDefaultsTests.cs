@@ -1,5 +1,5 @@
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Recording;
+using FbxMotion.FBXImporter;
+using FbxMotion.Recording;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -17,7 +17,7 @@ namespace Tests.Editor.FBXImporter
             var host = new GameObject("MotionVideoDefaults");
             try
             {
-                var pipeline = host.AddComponent<FBXVmdPipeline>();
+                var pipeline = host.AddComponent<FBXMotionPipeline>();
 
                 Assert.That(pipeline.motionVideoFormat, Is.EqualTo(MotionVideoFileFormat.Mp4));
                 Assert.That(pipeline.motionVideoFrameRate, Is.EqualTo(MotionVideoFrameRate.Fps30));

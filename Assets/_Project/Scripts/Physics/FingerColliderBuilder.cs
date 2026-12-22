@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 손가락 마디마다 가는 캡슐 충돌체를 만듦. 손바닥 구 하나로는 손가락이 치마 천을 그대로 지나감

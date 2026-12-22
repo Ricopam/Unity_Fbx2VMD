@@ -3,10 +3,10 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 using System.IO;
-using Fbx2Vmd.FileSystem;
-using Fbx2Vmd.Profiling;
+using FbxMotion.FileSystem;
+using FbxMotion.Profiling;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 파일 다이얼로그·Import_FBX 폴더·SharedSettings 진입점 분할.
     public partial class FBXImportController
@@ -22,16 +22,16 @@ namespace Fbx2Vmd.FBXImporter
 
             if (_pipeline._isProcessing)
             {
-                _pipeline.SetSessionState(FBXVmdPipeline.FBXSessionState.LoadingFbx, "이미 FBX 처리 중입니다.", 0.1f);
+                _pipeline.SetSessionState(FBXMotionPipeline.FBXSessionState.LoadingFbx, "이미 FBX 처리 중입니다.", 0.1f);
                 return true;
             }
 
-            _pipeline.SetSessionState(FBXVmdPipeline.FBXSessionState.Idle, "FBX 파일 선택 대기", 0f);
+            _pipeline.SetSessionState(FBXMotionPipeline.FBXSessionState.Idle, "FBX 파일 선택 대기", 0f);
             string[] paths = _fileBrowserService.OpenFilePanel(
-                "Import FBX", "", FBXVmdPipeline.FBX_EXTENSION, false);
+                "Import FBX", "", FBXMotionPipeline.FBX_EXTENSION, false);
             if (paths.Length == 0 || string.IsNullOrEmpty(paths[0]))
             {
-                _pipeline.SetSessionState(FBXVmdPipeline.FBXSessionState.Cancelled, "파일 선택이 취소됨.", 0f);
+                _pipeline.SetSessionState(FBXMotionPipeline.FBXSessionState.Cancelled, "파일 선택이 취소됨.", 0f);
                 return true;
             }
 
@@ -50,21 +50,21 @@ namespace Fbx2Vmd.FBXImporter
         {
             if (_pipeline._isProcessing)
             {
-                _pipeline.SetSessionState(FBXVmdPipeline.FBXSessionState.LoadingFbx, "이미 FBX 처리 중입니다.", 0.1f);
+                _pipeline.SetSessionState(FBXMotionPipeline.FBXSessionState.LoadingFbx, "이미 FBX 처리 중입니다.", 0.1f);
                 return true;
             }
 
             string targetDir = GetControlledImportDirectory();
             if (!Directory.Exists(targetDir))
             {
-                _pipeline.SetSessionState(FBXVmdPipeline.FBXSessionState.Failed, $"Import_FBX 폴더가 없습니다: {targetDir}", 0f);
+                _pipeline.SetSessionState(FBXMotionPipeline.FBXSessionState.Failed, $"Import_FBX 폴더가 없습니다: {targetDir}", 0f);
                 return true;
             }
 
             string[] fbxFiles = Directory.GetFiles(targetDir, "*.fbx", SearchOption.TopDirectoryOnly);
             if (fbxFiles.Length == 0)
             {
-                _pipeline.SetSessionState(FBXVmdPipeline.FBXSessionState.Failed, "Import_FBX 폴더에 FBX 파일이 없습니다", 0f);
+                _pipeline.SetSessionState(FBXMotionPipeline.FBXSessionState.Failed, "Import_FBX 폴더에 FBX 파일이 없습니다", 0f);
                 return true;
             }
 
@@ -77,7 +77,7 @@ namespace Fbx2Vmd.FBXImporter
         {
             if (_pipeline._isProcessing)
             {
-                _pipeline.SetSessionState(FBXVmdPipeline.FBXSessionState.LoadingFbx, "이미 FBX 처리 중입니다.", 0.1f);
+                _pipeline.SetSessionState(FBXMotionPipeline.FBXSessionState.LoadingFbx, "이미 FBX 처리 중입니다.", 0.1f);
                 return false;
             }
 
@@ -89,7 +89,7 @@ namespace Fbx2Vmd.FBXImporter
             // Main 씬은 캐릭터 없이 시작하므로, 처리 도중 실패시키지 않고 요청 단계에서 안내함.
             if (_pipeline.targetCharacter == null)
             {
-                _pipeline.SetSessionState(FBXVmdPipeline.FBXSessionState.Failed, MissingCharacterMessage, 0f);
+                _pipeline.SetSessionState(FBXMotionPipeline.FBXSessionState.Failed, MissingCharacterMessage, 0f);
                 return false;
             }
 

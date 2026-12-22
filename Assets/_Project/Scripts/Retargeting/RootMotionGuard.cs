@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.Retargeting
+namespace FbxMotion.Retargeting
 {
     /// <summary>
     /// Root motion 보정 유틸리티. PoseSpaceRetargeter에서 추출함.

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     internal readonly struct NativeSkinningEdgeKey : IEquatable<NativeSkinningEdgeKey>
     {

@@ -1,16 +1,16 @@
 using System;
 using System.IO;
-using Fbx2Vmd.Settings;
-using Fbx2Vmd.EditorTools;
+using FbxMotion.Settings;
+using FbxMotion.EditorTools;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
-    [CustomEditor(typeof(FBXVmdPipeline))]
-    public class FBXVmdPipelineEditor : UnityEditor.Editor
+    [CustomEditor(typeof(FBXMotionPipeline))]
+    public class FBXMotionPipelineEditor : UnityEditor.Editor
     {
-        private const string EditorPrefsPrefix = "MemberHan.FBXImporter.FBXVmdPipelineEditor";
+        private const string EditorPrefsPrefix = "MemberHan.FBXImporter.FBXMotionPipelineEditor";
 
         public override void OnInspectorGUI()
         {
@@ -46,10 +46,10 @@ namespace Fbx2Vmd.FBXImporter
 
         private void DrawRequiredSettingsValidation()
         {
-            if (target is FBXVmdPipeline pipeline && !pipeline.gameObject.activeInHierarchy)
+            if (target is FBXMotionPipeline pipeline && !pipeline.gameObject.activeInHierarchy)
             {
                 EditorGUILayout.HelpBox(
-                    "FBXVmdPipeline GameObject가 비활성 상태입니다. FBX 임포트와 녹화를 사용하려면 활성화해야 합니다.",
+                    "FBXMotionPipeline GameObject가 비활성 상태입니다. FBX 임포트와 녹화를 사용하려면 활성화해야 합니다.",
                     MessageType.Error);
             }
 
@@ -644,7 +644,7 @@ namespace Fbx2Vmd.FBXImporter
                 }
                 catch (System.Exception ex)
                 {
-                    Debug.LogWarning($"[FBXVmdPipelineEditor] 디렉터리 확인 실패: {ex.Message}");
+                    Debug.LogWarning($"[FBXMotionPipelineEditor] 디렉터리 확인 실패: {ex.Message}");
                     directory = "";
                 }
 

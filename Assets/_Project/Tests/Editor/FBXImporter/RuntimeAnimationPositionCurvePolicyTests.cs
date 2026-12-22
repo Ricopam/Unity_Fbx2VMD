@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -8,7 +8,7 @@ namespace Tests.Editor.FBXImporter
     public class RuntimeAnimationPositionCurvePolicyTests
     {
         private const string PolicyTypeName =
-            "Fbx2Vmd.FBXImporter.RuntimeAnimationPositionCurvePolicy";
+            "FbxMotion.FBXImporter.RuntimeAnimationPositionCurvePolicy";
 
         [Test]
         public void Given_RuntimeAnimationImport_When_CheckingOwnership_Then_DelegatesPositionCurvePolicy()

@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     public static class FbxMaterialResolver
     {

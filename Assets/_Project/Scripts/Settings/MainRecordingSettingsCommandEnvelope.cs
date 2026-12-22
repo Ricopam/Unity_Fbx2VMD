@@ -1,6 +1,6 @@
 using System;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     [Serializable]
     public sealed class MainRecordingSettingsCommandEnvelope

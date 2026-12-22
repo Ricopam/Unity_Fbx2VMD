@@ -4,7 +4,7 @@ using NAudio.Wave;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.LipSync
+namespace FbxMotion.LipSync
 {
     /// <summary>
     /// 분리된 스템/원본 음원을 에디터에서 미리듣기한다.
@@ -26,8 +26,8 @@ namespace Fbx2Vmd.LipSync
         }
 
         const int MaxOutputRetries = 3;
-        const string DeviceNumPrefKey = "Fbx2Vmd.LipSync.PreviewDevice";
-        const string DeviceNamePrefKey = "Fbx2Vmd.LipSync.PreviewDeviceName";
+        const string DeviceNumPrefKey = "FbxMotion.LipSync.PreviewDevice";
+        const string DeviceNamePrefKey = "FbxMotion.LipSync.PreviewDeviceName";
 
         /// <summary>현재 재생 중인 경로. 없으면 null.</summary>
         public static string PlayingPath { get; private set; }

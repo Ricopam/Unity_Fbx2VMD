@@ -2,7 +2,7 @@ using NUnit.Framework;
 using System;
 using System.Diagnostics;
 using System.IO;
-using Fbx2Vmd.CharacterLibrary;
+using FbxMotion.CharacterLibrary;
 using UnityEngine;
 
 namespace Tests.Editor.CharacterLibrary
@@ -46,7 +46,7 @@ namespace Tests.Editor.CharacterLibrary
         [Test]
         public void Given_InterruptedConversion_When_Cleaning_Then_RemovesPartialOutputs()
         {
-            string folder = Path.Combine(Path.GetTempPath(), "UnityFbx2Vmd-PmxPartial", Guid.NewGuid().ToString("N"));
+            string folder = Path.Combine(Path.GetTempPath(), "UnityFbxMotion-PmxPartial", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             try
             {
@@ -86,7 +86,7 @@ namespace Tests.Editor.CharacterLibrary
                 Assert.Ignore("test.pmx 또는 pmx2fbx 변환기가 없습니다.");
             }
 
-            string folder = Path.Combine(Path.GetTempPath(), "UnityFbx2Vmd-PmxName", Guid.NewGuid().ToString("N"));
+            string folder = Path.Combine(Path.GetTempPath(), "UnityFbxMotion-PmxName", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             try
             {

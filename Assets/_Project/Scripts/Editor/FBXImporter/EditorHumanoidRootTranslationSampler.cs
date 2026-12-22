@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 에디터 Humanoid 클립의 RootT XZ 궤적을 절대 시간 기준으로 샘플링함.

@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Profiling;
 using NUnit.Framework;
 
-namespace Fbx2Vmd.Tests.Editor.Profiling
+namespace FbxMotion.Tests.Editor.Profiling
 {
     /// <summary>
     /// Phase 4·5 산출물(HTML 인덱스, Chrome Trace JSON)의 렌더링 계약을 검증합니다.

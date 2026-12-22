@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.LipSync
+namespace FbxMotion.LipSync
 {
     /// <summary>
     /// 베이크된 립싱크 AnimationClip을 플레이 모드 없이 에디트 모드에서 캐릭터에 재생한다.
@@ -11,7 +11,7 @@ namespace Fbx2Vmd.LipSync
     [InitializeOnLoad]
     public static class LipSyncClipPreview
     {
-        private const string SessionKey = "Fbx2Vmd.LipSync.PreviewActive";
+        private const string SessionKey = "FbxMotion.LipSync.PreviewActive";
 
         // 경로별로 재매핑된 임시 클립과 샘플 대상 오브젝트
         private sealed class SampleTarget

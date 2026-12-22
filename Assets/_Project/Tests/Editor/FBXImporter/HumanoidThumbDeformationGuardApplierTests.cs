@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -77,8 +77,8 @@ namespace Tests.Editor.FBXImporter
             var pipelineObject = new GameObject("ThumbGuardOptionsPipeline");
             try
             {
-                var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
-                MethodInfo createOptionsMethod = typeof(FBXVmdPipeline).GetMethod(
+                var pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
+                MethodInfo createOptionsMethod = typeof(FBXMotionPipeline).GetMethod(
                     "CreateThumbDeformationGuardOptions",
                     BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -111,11 +111,11 @@ namespace Tests.Editor.FBXImporter
             out Type optionsType,
             out MethodInfo applyMethod)
         {
-            applierType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidThumbDeformationGuardApplier",
+            applierType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidThumbDeformationGuardApplier",
                 throwOnError: false);
-            optionsType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidThumbDeformationGuardOptions",
+            optionsType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidThumbDeformationGuardOptions",
                 throwOnError: false);
 
             Assert.That(applierType, Is.Not.Null);

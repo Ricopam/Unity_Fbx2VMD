@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// Humanoid Avatar가 없는 모델에서 본 이름 패턴으로 신체 본을 해석하는 폴백 해석기.

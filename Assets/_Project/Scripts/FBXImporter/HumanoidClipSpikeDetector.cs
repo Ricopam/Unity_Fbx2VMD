@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 원본 클립의 몸 위치 궤적에서 모션캡처 글리치(한 프레임 튐, 멈췄다 따라잡기)를 찾아

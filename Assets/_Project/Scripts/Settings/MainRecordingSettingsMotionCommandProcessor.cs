@@ -1,6 +1,6 @@
 using System;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     internal sealed class MainRecordingSettingsMotionCommandProcessor
     {
@@ -79,7 +79,7 @@ namespace Fbx2Vmd.Settings
 
             if (tryExecute == null)
             {
-                return Fail(command, "모션 명령을 적용할 FBXVmdPipeline을 찾지 못했습니다.");
+                return Fail(command, "모션 명령을 적용할 FBXMotionPipeline을 찾지 못했습니다.");
             }
 
             return TryExecuteMotion(command, tryExecute);

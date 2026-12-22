@@ -1,10 +1,10 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEngine;
 
 namespace Tests.Editor.FBXImporter
 {
-    public class FBXVmdPipelineTargetChangeTests
+    public class FBXMotionPipelineTargetChangeTests
     {
         private GameObject _first, _second;
 
@@ -25,8 +25,8 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_PreparedMotion_When_TargetChanges_Then_MotionIsReleased()
         {
-            Assert.IsTrue(FBXVmdPipeline.ShouldReleaseMotionOnTargetChange(_first, _second, true));
-            Assert.IsTrue(FBXVmdPipeline.ShouldReleaseMotionOnTargetChange(_first, null, true));
+            Assert.IsTrue(FBXMotionPipeline.ShouldReleaseMotionOnTargetChange(_first, _second, true));
+            Assert.IsTrue(FBXMotionPipeline.ShouldReleaseMotionOnTargetChange(_first, null, true));
         }
 
         [Test]
@@ -35,14 +35,14 @@ namespace Tests.Editor.FBXImporter
             var destroyed = new GameObject("destroyed");
             Object.DestroyImmediate(destroyed);
 
-            Assert.IsTrue(FBXVmdPipeline.ShouldReleaseMotionOnTargetChange(destroyed, null, true));
+            Assert.IsTrue(FBXMotionPipeline.ShouldReleaseMotionOnTargetChange(destroyed, null, true));
         }
 
         [Test]
         public void Given_SameTargetOrNoMotion_When_TargetAssigned_Then_MotionIsKept()
         {
-            Assert.IsFalse(FBXVmdPipeline.ShouldReleaseMotionOnTargetChange(_first, _first, true));
-            Assert.IsFalse(FBXVmdPipeline.ShouldReleaseMotionOnTargetChange(_first, _second, false));
+            Assert.IsFalse(FBXMotionPipeline.ShouldReleaseMotionOnTargetChange(_first, _first, true));
+            Assert.IsFalse(FBXMotionPipeline.ShouldReleaseMotionOnTargetChange(_first, _second, false));
         }
     }
 }

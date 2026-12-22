@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// FBX를 불러온 결과를 전달하는 DTO임.

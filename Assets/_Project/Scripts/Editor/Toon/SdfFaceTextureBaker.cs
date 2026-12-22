@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.EditorTools
+namespace FbxMotion.EditorTools
 {
     /// <summary>
     /// lilToon SDF 얼굴 그림자 마스크(_ShadowStrengthMask)를 UV 공간에 베이크함.

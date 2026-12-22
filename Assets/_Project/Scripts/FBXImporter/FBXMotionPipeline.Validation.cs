@@ -3,12 +3,12 @@ using UnityEngine.Serialization;
 using System;
 using System.IO;
 using System.Linq;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Profiling;
 
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
-    public partial class FBXVmdPipeline
+    public partial class FBXMotionPipeline
     {
 
         private float ResolveHumanoidPlaybackProgress()

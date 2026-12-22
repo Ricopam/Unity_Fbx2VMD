@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     // 코디네이터의 로드 상태 전이와 파괴 시점 정리 책임 partial.
     public sealed partial class CharacterLibraryCoordinator

@@ -1,6 +1,6 @@
 using System.Reflection;
 using Assimp;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEngine;
 using System;
@@ -14,7 +14,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_RuntimeMaterialAssignment_When_CheckingOwnership_Then_ImporterDelegatesToApplier()
         {
             Type applierType = typeof(AssimpFBXImporter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.AssimpRuntimeMaterialApplier");
+                "FbxMotion.FBXImporter.AssimpRuntimeMaterialApplier");
             MethodInfo applyMethod = applierType?.GetMethod(
                 "Apply",
                 BindingFlags.Static | BindingFlags.NonPublic,
@@ -536,7 +536,7 @@ namespace Tests.Editor.FBXImporter
 
         private static string CreateTempRoot()
         {
-            string root = Path.Combine(Path.GetTempPath(), "UnityFbx2VmdMaterialAssignmentTests", Guid.NewGuid().ToString("N"));
+            string root = Path.Combine(Path.GetTempPath(), "UnityFbxMotionMaterialAssignmentTests", Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(root);
             return root;
         }

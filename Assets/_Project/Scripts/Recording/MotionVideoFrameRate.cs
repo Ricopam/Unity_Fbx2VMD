@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.Recording
+namespace FbxMotion.Recording
 {
     /// <summary>
     /// 영상 녹화 프레임률 선택지. enum 값이 곧 FPS 값임.

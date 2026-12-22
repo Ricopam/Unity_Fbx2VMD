@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.IO;
@@ -10,7 +10,7 @@ namespace Tests.Editor.FBXImporter
     public class ThumbTransformNamePolicyTests
     {
         private const string PolicyTypeName =
-            "Fbx2Vmd.FBXImporter.ThumbTransformNamePolicy";
+            "FbxMotion.FBXImporter.ThumbTransformNamePolicy";
 
         [Test]
         public void Given_ThumbTransformDiscovery_When_CheckingOwnership_Then_UsesSharedNamePolicy()

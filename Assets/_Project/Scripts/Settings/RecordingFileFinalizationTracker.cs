@@ -1,6 +1,6 @@
 using System;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     /// <summary>
     /// 녹화가 끝난 영상 파일이 끝까지 저장됐는지 판정함.

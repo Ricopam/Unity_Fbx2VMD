@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 using VertexAttribute = MagicaCloth2.VertexAttribute;
 using UVertexAttribute = UnityEngine.Rendering.VertexAttribute;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     public static partial class SkirtClothBuilder
     {

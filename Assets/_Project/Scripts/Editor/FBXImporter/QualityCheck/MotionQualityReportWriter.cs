@@ -4,7 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 클립별 문제 구간 CSV와 전체 요약(summary.csv, index.md)을 세션 폴더에 씀.

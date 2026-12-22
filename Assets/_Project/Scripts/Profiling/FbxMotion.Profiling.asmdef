@@ -1,6 +1,6 @@
 {
-    "name": "Fbx2Vmd.Profiling",
-    "rootNamespace": "Fbx2Vmd.Profiling",
+    "name": "FbxMotion.Profiling",
+    "rootNamespace": "FbxMotion.Profiling",
     "references": [],
     "includePlatforms": [],
     "excludePlatforms": [],

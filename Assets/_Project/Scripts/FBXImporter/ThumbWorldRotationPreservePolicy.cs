@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 수동참조 엄지 세계회전 보정의 보존 여부를 판정하는 런타임 정책.

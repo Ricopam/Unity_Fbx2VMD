@@ -1,11 +1,11 @@
 ﻿using System;
-using Fbx2Vmd.Settings;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.Settings;
+using FbxMotion.FBXImporter;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     [InitializeOnLoad]
     public static class MainRecordingSettingsCompanionLauncher
@@ -19,7 +19,7 @@ namespace Fbx2Vmd.Settings.EditorTools
         private const string ElectronAppRoot = "Assets/_Project/Tools/MainRecordingSettings";
         private const string NpmExecutableName = "npm";
         private const string NpmArguments = "run start:prod";
-        private const string SessionLaunchKey = "Fbx2Vmd.MainRecordingSettings.EditorLaunched";
+        private const string SessionLaunchKey = "FbxMotion.MainRecordingSettings.EditorLaunched";
 
         static MainRecordingSettingsCompanionLauncher()
         {

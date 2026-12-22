@@ -8,8 +8,8 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using Fbx2Vmd.CharacterLibrary;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.CharacterLibrary;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -515,7 +515,7 @@ namespace Tests.Editor.FBXImporter
                     AssetDatabase.LoadAssetAtPath<GameObject>(clipAssetPath);
                 Invoke(controller, "PrepareWithArmDirectionReference",
                     animator, clip, sourceModel);
-                // 제품 경로(FBXVmdPipeline)는 지면 반응 접지를 켜고 준비하므로 동일하게 맞춤.
+                // 제품 경로(FBXMotionPipeline)는 지면 반응 접지를 켜고 준비하므로 동일하게 맞춤.
                 Invoke(controller, "SetGroundResponseEnabled", true);
                 // 제품 준비 경로처럼 0번 프레임부터 순차 탐색해 접촉 유지 상태를 동일하게 누적함.
                 for (int frameIndex = 0; frameIndex < failingFrame; frameIndex++)
@@ -1536,11 +1536,11 @@ namespace Tests.Editor.FBXImporter
 
         private static Type RequireProductType(string typeName)
         {
-            Type type = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                    $"Fbx2Vmd.FBXImporter.{typeName}",
+            Type type = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                    $"FbxMotion.FBXImporter.{typeName}",
                     throwOnError: false) ??
                 typeof(FbxEditorFeatureWiring).Assembly.GetType(
-                    $"Fbx2Vmd.FBXImporter.{typeName}",
+                    $"FbxMotion.FBXImporter.{typeName}",
                     throwOnError: false);
             Assert.That(type, Is.Not.Null, $"제품 타입 {typeName}이 필요합니다.");
             return type;

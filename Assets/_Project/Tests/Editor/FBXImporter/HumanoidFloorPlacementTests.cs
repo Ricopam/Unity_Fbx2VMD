@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -76,7 +76,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_NoFloor_When_Placing_Then_LeavesTargetUnchanged()
         {
             Vector3 before = _target.transform.position;
-            Type type = typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidFloorPlacement", true);
+            Type type = typeof(FBXMotionPipeline).Assembly.GetType("FbxMotion.FBXImporter.HumanoidFloorPlacement", true);
             bool placed = (bool)type.GetMethod("TryPlace", BindingFlags.Static | BindingFlags.NonPublic)
                 .Invoke(null, new object[] { _target.GetComponent<Animator>() });
             Assert.That(placed, Is.False);

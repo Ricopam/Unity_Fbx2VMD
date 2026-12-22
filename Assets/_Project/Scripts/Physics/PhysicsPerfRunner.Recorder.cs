@@ -2,7 +2,7 @@ using System;
 using Unity.Profiling;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     // ProfilerRecorder 수명주기(시작·판독·해제) 전담 분할.
     public partial class PhysicsPerfRunner

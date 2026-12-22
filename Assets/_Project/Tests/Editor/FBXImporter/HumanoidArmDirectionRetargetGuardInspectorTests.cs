@@ -1,5 +1,5 @@
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -41,7 +41,7 @@ namespace Tests.Editor.FBXImporter
             string expectedText)
             where TAttribute : System.Attribute
         {
-            FieldInfo field = typeof(FBXVmdPipeline).GetField(
+            FieldInfo field = typeof(FBXMotionPipeline).GetField(
                 fieldName,
                 BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -55,7 +55,7 @@ namespace Tests.Editor.FBXImporter
 
         private static void AssertModelNeutralTooltip(string fieldName)
         {
-            FieldInfo field = typeof(FBXVmdPipeline).GetField(
+            FieldInfo field = typeof(FBXMotionPipeline).GetField(
                 fieldName,
                 BindingFlags.Instance | BindingFlags.NonPublic);
 

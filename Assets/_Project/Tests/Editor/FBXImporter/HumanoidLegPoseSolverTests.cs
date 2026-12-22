@@ -1,6 +1,6 @@
 using System;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -117,7 +117,7 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(CalculateDirection(direction), Is.True);
                 object[] args = { upper.transform, lower.transform, foot.transform,
                     Vector3.down, (Vector3)direction[4], 0f };
-                Type type = typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidLegPoseSolver");
+                Type type = typeof(FBXMotionPipeline).Assembly.GetType("FbxMotion.FBXImporter.HumanoidLegPoseSolver");
                 Assert.That((bool)type.GetMethod("TrySolve", BindingFlags.Static | BindingFlags.NonPublic)
                     .Invoke(null, args), Is.True);
                 Assert.That((float)args[5], Is.LessThan(0.000001f));
@@ -131,7 +131,7 @@ namespace Tests.Editor.FBXImporter
 
         private static bool CalculateDirection(object[] args)
         {
-            Type type = typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidLegPoseSolver");
+            Type type = typeof(FBXMotionPipeline).Assembly.GetType("FbxMotion.FBXImporter.HumanoidLegPoseSolver");
             MethodInfo method = type.GetMethod("TryCalculateBendNormal", BindingFlags.Static | BindingFlags.NonPublic);
             Assert.That(method, Is.Not.Null, "추가 굽힘의 방향 증폭을 제어하는 계산 필요");
             return (bool)method.Invoke(null, args);
@@ -174,7 +174,7 @@ namespace Tests.Editor.FBXImporter
                         "이미 도달한 목표를 굽힘 평면 보완으로 놓치지 않아야 함");
                 upper.transform.localRotation = originalRotation;
                 lower.transform.localRotation = Quaternion.identity;
-                Type type = typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidLegPoseSolver");
+                Type type = typeof(FBXMotionPipeline).Assembly.GetType("FbxMotion.FBXImporter.HumanoidLegPoseSolver");
                 Assert.That(type, Is.Not.Null, "미세 회전 누락을 보완하는 다리 계산 필요");
                 object[] args = { upper.transform, lower.transform, foot.transform, target, bend, 0f };
                 bool success = (bool)type.GetMethod("TrySolve", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, args);
@@ -207,7 +207,7 @@ namespace Tests.Editor.FBXImporter
                 foot.transform.localPosition = new Vector3(-0.209541321f, -0.282833934f, -0.205053329f);
                 Vector3 goal = new Vector3(29.8399181f, 0.1958847f, 29.9694653f);
                 Vector3 originalLower = lower.transform.localPosition, originalFoot = foot.transform.localPosition;
-                Type type = typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidLegPoseSolver");
+                Type type = typeof(FBXMotionPipeline).Assembly.GetType("FbxMotion.FBXImporter.HumanoidLegPoseSolver");
                 Vector3 normal = new Vector3(0.627801f, 0.0954357758f, -0.772501051f);
                 object[] args = { upper.transform, lower.transform, foot.transform, goal, normal, 0f };
                 Assert.That((bool)type.GetMethod("TrySolve", BindingFlags.Static | BindingFlags.NonPublic)

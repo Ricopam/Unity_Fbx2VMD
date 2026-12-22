@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 수동참조 세계회전 보존 판정 한 건의 입력·중간 산출물을 담는 순수 데이터 컨텍스트.

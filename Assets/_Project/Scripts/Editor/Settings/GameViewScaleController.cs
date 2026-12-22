@@ -1,10 +1,10 @@
 using System;
 using System.Reflection;
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     public static class GameViewScaleController
     {

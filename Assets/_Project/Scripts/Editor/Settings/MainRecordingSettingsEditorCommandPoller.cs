@@ -1,10 +1,10 @@
 using System;
 using System.IO;
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     /// <summary>
     /// 공유 설정 문서의 pendingCommand를 에디트 모드에서도 폴링·소비한다.

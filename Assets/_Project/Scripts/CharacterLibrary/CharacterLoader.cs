@@ -7,7 +7,7 @@ using UnityEngine;
 using VRM;
 using Object = UnityEngine.Object;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 캐릭터 런타임 로드 래퍼. VRM은 UniVRM, FBX·PMX는 에디터 임포트 경로로 비동기 로드 → 비활성 상태 반환 → Humanoid 검증까지 담당한다.

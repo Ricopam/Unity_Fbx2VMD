@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     public static class GraphicTextureImportEditorController
     {

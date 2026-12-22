@@ -1,9 +1,9 @@
 ﻿using System;
 using System.IO;
 using System.Linq;
-using Fbx2Vmd.Build;
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Settings;
+using FbxMotion.Build;
+using FbxMotion.FBXImporter;
+using FbxMotion.Settings;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -92,7 +92,7 @@ namespace Tests.Editor.Settings
             Assert.That(
                 documentSource,
                 Does.Not.Contain("public sealed class MainRecordingSettingsCommandEnvelope"));
-            Assert.That(commandEnvelopeSource, Does.Contain("namespace Fbx2Vmd.Settings"));
+            Assert.That(commandEnvelopeSource, Does.Contain("namespace FbxMotion.Settings"));
             Assert.That(commandEnvelopeSource, Does.Contain("[Serializable]"));
             Assert.That(
                 commandEnvelopeSource,
@@ -130,15 +130,15 @@ namespace Tests.Editor.Settings
             Assert.That(
                 layoutSpecSource,
                 Does.Not.Contain("public readonly struct MainRecordingSettingsCardSpec"));
-            Assert.That(actionTypeSource, Does.Contain("namespace Fbx2Vmd.Settings"));
+            Assert.That(actionTypeSource, Does.Contain("namespace FbxMotion.Settings"));
             Assert.That(
                 actionTypeSource,
                 Does.Contain("public enum MainRecordingSettingsActionType"));
-            Assert.That(sidebarItemSpecSource, Does.Contain("namespace Fbx2Vmd.Settings"));
+            Assert.That(sidebarItemSpecSource, Does.Contain("namespace FbxMotion.Settings"));
             Assert.That(
                 sidebarItemSpecSource,
                 Does.Contain("public readonly struct MainRecordingSettingsSidebarItemSpec"));
-            Assert.That(cardSpecSource, Does.Contain("namespace Fbx2Vmd.Settings"));
+            Assert.That(cardSpecSource, Does.Contain("namespace FbxMotion.Settings"));
             Assert.That(
                 cardSpecSource,
                 Does.Contain("public readonly struct MainRecordingSettingsCardSpec"));
@@ -176,7 +176,7 @@ namespace Tests.Editor.Settings
             Assert.That(
                 layoutSpecSource,
                 Does.Not.Contain("public static bool ShouldOpenRuntimePopupFallback"));
-            Assert.That(surfacePolicySource, Does.Contain("namespace Fbx2Vmd.Settings"));
+            Assert.That(surfacePolicySource, Does.Contain("namespace FbxMotion.Settings"));
             Assert.That(
                 surfacePolicySource,
                 Does.Contain("public static class MainRecordingSettingsSurfacePolicy"));
@@ -257,7 +257,7 @@ namespace Tests.Editor.Settings
             Assert.That(File.Exists(ReleaseSmokeScriptPath), Is.True, "Release smoke script must exist.");
 
             string script = File.ReadAllText(ReleaseSmokeScriptPath);
-            Assert.That(script, Does.Contain("Fbx2Vmd.Build.MainRecordingReleaseBuildRunner.BuildWindowsSmoke"));
+            Assert.That(script, Does.Contain("FbxMotion.Build.MainRecordingReleaseBuildRunner.BuildWindowsSmoke"));
             Assert.That(script, Does.Contain("Unity_Fbx2VMD.exe"));
             Assert.That(script, Does.Contain("Unity_Fbx2VMD_Settings.exe"));
             Assert.That(script, Does.Contain("MainRecordingSettings"));

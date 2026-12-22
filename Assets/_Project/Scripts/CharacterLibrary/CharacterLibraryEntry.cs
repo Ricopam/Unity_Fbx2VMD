@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 캐릭터 라이브러리에 등록된 캐릭터(VRM/FBX/PMX) 1개의 영속 데이터.

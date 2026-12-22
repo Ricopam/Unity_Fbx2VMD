@@ -6,7 +6,7 @@ using MagicaCloth2;
 using Unity.Profiling;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 자기·상호 충돌 ON/OFF 성능 비교 프로브 — 플레이 모드에서만 동작.

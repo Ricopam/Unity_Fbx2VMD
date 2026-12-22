@@ -1,4 +1,4 @@
-using Fbx2Vmd.CharacterLibrary;
+using FbxMotion.CharacterLibrary;
 using NUnit.Framework;
 using System;
 using System.IO;
@@ -301,7 +301,7 @@ namespace Tests.Editor.CharacterLibrary
         {
             string folder = Path.Combine(
                 Path.GetTempPath(),
-                "UnityFbx2Vmd-CharacterLibraryTests",
+                "UnityFbxMotion-CharacterLibraryTests",
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             return folder;
@@ -310,7 +310,7 @@ namespace Tests.Editor.CharacterLibrary
         private static CharacterLibraryDocument NormalizeDocument(CharacterLibraryDocument document)
         {
             Type normalizerType = typeof(CharacterLibraryStore).Assembly.GetType(
-                "Fbx2Vmd.CharacterLibrary.CharacterLibraryDocumentNormalizer");
+                "FbxMotion.CharacterLibrary.CharacterLibraryDocumentNormalizer");
             Assert.That(normalizerType, Is.Not.Null);
 
             MethodInfo normalizeMethod = normalizerType.GetMethod(
@@ -325,7 +325,7 @@ namespace Tests.Editor.CharacterLibrary
         private static string InvokeComputeContentHash(string path)
         {
             Type hasherType = typeof(CharacterLibraryStore).Assembly.GetType(
-                "Fbx2Vmd.CharacterLibrary.CharacterFileHasher");
+                "FbxMotion.CharacterLibrary.CharacterFileHasher");
             Assert.That(hasherType, Is.Not.Null);
 
             MethodInfo method = hasherType.GetMethod(

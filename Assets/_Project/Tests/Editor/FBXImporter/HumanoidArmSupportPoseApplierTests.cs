@@ -36,8 +36,8 @@ namespace Tests.Editor.FBXImporter
                 boneWeights = Enumerable.Repeat(new BoneWeight { boneIndex0 = 1, weight0 = 1f }, 3).ToArray()
             };
             _skin.sharedMesh = _mesh;
-            Type type = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidArmSupportPoseApplier", true);
+            Type type = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidArmSupportPoseApplier", true);
             _applier = Activator.CreateInstance(type, true);
         }
 
@@ -150,7 +150,7 @@ namespace Tests.Editor.FBXImporter
                         new GameObject(support.name).transform.SetParent(support.parent, false);
                 }
                 if (reason == "guard")
-                    target.AddComponent<Fbx2Vmd.FBXImporter.HumanoidArmSleeveAnchorGuard>()
+                    target.AddComponent<FbxMotion.FBXImporter.HumanoidArmSleeveAnchorGuard>()
                         .Configure(animator, 1f, 0f, 120f, false);
                 Quaternion[] original = supports.Select(bone => bone.localRotation).ToArray();
                 Invoke("Initialize", animator, clip);

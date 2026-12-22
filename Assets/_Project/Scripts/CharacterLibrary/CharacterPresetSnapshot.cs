@@ -2,18 +2,18 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using UnityEngine;
 using VRM;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 프리셋의 캡처/적용 코덱. [SerializeField] 원시 필드(bool/int/float/string/
     /// Vector3/enum)를 리플렉션으로 읽고 쓴다. 참조형 필드는 자동으로 제외돼
     /// 프리셋이 씬 객체를 잘못 연결하지 않는다.
     /// 섹션별 키 규칙:
-    ///   retarget   = FBXVmdPipeline 필드명
+    ///   retarget   = FBXMotionPipeline 필드명
     ///   placement  = "position"|"rotation"|"scale" (캐릭터 루트), "guard.&lt;필드&gt;" (유휴 가드)
     ///   physics    = "spring[&lt;i&gt;].&lt;필드&gt;" (VRMSpringBone 컴포넌트 순서)
     ///   appearance = 예약
@@ -59,7 +59,7 @@ namespace Fbx2Vmd.CharacterLibrary
         /// <summary>
         /// 파이프라인의 직렬화 원시 필드를 retarget 섹션에 기록한다.
         /// </summary>
-        public static void CaptureRetarget(CharacterPreset preset, FBXVmdPipeline pipeline)
+        public static void CaptureRetarget(CharacterPreset preset, FBXMotionPipeline pipeline)
         {
             preset.sections.retarget.Clear();
             if (pipeline == null)
@@ -128,7 +128,7 @@ namespace Fbx2Vmd.CharacterLibrary
         /// </summary>
         public static List<string> Apply(
             CharacterPreset preset,
-            FBXVmdPipeline pipeline,
+            FBXMotionPipeline pipeline,
             GameObject characterRoot,
             TargetIdlePoseGuard guard)
         {
@@ -200,7 +200,7 @@ namespace Fbx2Vmd.CharacterLibrary
         /// </summary>
         public static List<string> ApplySections(
             CharacterPresetSections sections,
-            FBXVmdPipeline pipeline,
+            FBXMotionPipeline pipeline,
             GameObject characterRoot,
             TargetIdlePoseGuard guard,
             List<string> warnings = null)
@@ -237,7 +237,7 @@ namespace Fbx2Vmd.CharacterLibrary
 #if UNITY_EDITOR
         // 에디트 모드 적용은 되돌리기(Ctrl+Z)가 가능하게 대상을 Undo에 기록한다.
         private static void RecordApplyUndo(
-            FBXVmdPipeline pipeline, GameObject characterRoot,
+            FBXMotionPipeline pipeline, GameObject characterRoot,
             TargetIdlePoseGuard guard)
         {
             if (Application.isPlaying)

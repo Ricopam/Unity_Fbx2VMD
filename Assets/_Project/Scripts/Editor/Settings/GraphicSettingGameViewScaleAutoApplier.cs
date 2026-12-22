@@ -1,10 +1,10 @@
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     [InitializeOnLoad]
     public static class GraphicSettingGameViewScaleAutoApplier

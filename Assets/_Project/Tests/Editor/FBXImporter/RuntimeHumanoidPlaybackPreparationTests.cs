@@ -2,7 +2,7 @@ using System;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -47,7 +47,7 @@ namespace Tests.Editor.FBXImporter
             {
                 hideFlags = HideFlags.HideAndDontSave
             };
-            var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+            var pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
             // 런타임 임포트 결과물은 Assimp 인스턴스지만 계약은 Animator+렌더러뿐이라
             // 에셋 인스턴스로 동일 경로를 검증한다.
             GameObject target = Object.Instantiate(modelAsset);
@@ -152,7 +152,7 @@ namespace Tests.Editor.FBXImporter
             {
                 hideFlags = HideFlags.HideAndDontSave
             };
-            var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+            var pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
             GameObject target = Object.Instantiate(modelAsset);
             // 비활성으로 저장된 모델은 Animator가 본을 쓰지 않아 멈춘 자세만 검증하게 되므로 켬.
             target.SetActive(true);
@@ -235,7 +235,7 @@ namespace Tests.Editor.FBXImporter
             floor.transform.position = new Vector3(0f, -0.05f, 0f);
             floor.AddComponent<BoxCollider>().size = new Vector3(40f, 0.1f, 40f);
             var pipelineObject = new GameObject("골반 누적 회귀 검증") { hideFlags = HideFlags.HideAndDontSave };
-            var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+            var pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
             GameObject target = Object.Instantiate(modelAsset);
             // 비활성으로 저장된 모델은 Animator가 본을 쓰지 않아 멈춘 자세만 검증하게 되므로 켬.
             target.SetActive(true);
@@ -305,7 +305,7 @@ namespace Tests.Editor.FBXImporter
             floor.transform.position = new Vector3(0f, -0.05f, 0f);
             floor.AddComponent<BoxCollider>().size = new Vector3(40f, 0.1f, 40f);
             var pipelineObject = new GameObject("프레임 편집 발 계획 검증") { hideFlags = HideFlags.HideAndDontSave };
-            var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+            var pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
             GameObject target = Object.Instantiate(modelAsset);
             // 비활성으로 저장된 모델은 Animator가 본을 쓰지 않아 멈춘 자세만 검증하게 되므로 켬.
             target.SetActive(true);
@@ -390,7 +390,7 @@ namespace Tests.Editor.FBXImporter
             if (hasGround)
                 floor.AddComponent<BoxCollider>().size = new Vector3(40f, 0.1f, 40f);
             var pipelineObject = new GameObject("발 계획 미적용 검증") { hideFlags = HideFlags.HideAndDontSave };
-            var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+            var pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
             GameObject target = Object.Instantiate(modelAsset);
             // 비활성으로 저장된 모델은 Animator가 본을 쓰지 않아 멈춘 자세만 검증하게 되므로 켬.
             target.SetActive(true);
@@ -482,7 +482,7 @@ namespace Tests.Editor.FBXImporter
             floor.transform.position = origin + new Vector3(0f, -0.05f, 0f);
             floor.AddComponent<BoxCollider>().size = new Vector3(40f, 0.1f, 40f);
             var pipelineObject = new GameObject("발가락 없는 모델 검증") { hideFlags = HideFlags.HideAndDontSave };
-            var pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+            var pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
             GameObject target = Object.Instantiate(modelAsset);
             // 비활성으로 저장된 모델은 Animator가 본을 쓰지 않아 멈춘 자세만 검증하게 되므로 켬.
             target.SetActive(true);

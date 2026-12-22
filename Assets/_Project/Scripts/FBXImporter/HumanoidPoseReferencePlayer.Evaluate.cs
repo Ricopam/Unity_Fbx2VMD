@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 레퍼런스 포즈 평가·캡처 진입점 모음 partial.
     internal sealed partial class HumanoidPoseReferencePlayer

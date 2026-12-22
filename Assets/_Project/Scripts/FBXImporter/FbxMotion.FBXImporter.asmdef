@@ -1,0 +1,14 @@
+{
+    "name": "FbxMotion.FBXImporter",
+    "rootNamespace": "FbxMotion.FBXImporter",
+    "references": ["FbxMotion.Character", "FbxMotion.FileSystem", "FbxMotion.Profiling", "FbxMotion.Recording", "FbxMotion.Retargeting", "FinalIK", "Unity.TextMeshPro", "Newtonsoft.Json", "Unity.Burst", "Unity.Collections", "Unity.Jobs", "Unity.Mathematics", "Unity.Animation.Rigging"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

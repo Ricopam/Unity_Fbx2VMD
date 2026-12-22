@@ -3,13 +3,13 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Profiling;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Fbx2Vmd.Tests.Editor.Profiling
+namespace FbxMotion.Tests.Editor.Profiling
 {
     /// <summary>
     /// 프로파일링 리포트 창의 데이터 경로(파일 열거 → 선택 로드 → 차트 빌드 → 범위 집계 →
@@ -20,7 +20,7 @@ namespace Fbx2Vmd.Tests.Editor.Profiling
     public class ProfilingReportWindowE2ETests
     {
         private const string WindowTypeName =
-            "Fbx2Vmd.Profiling.EditorTools.ProfilingReportWindow, Assembly-CSharp-Editor";
+            "FbxMotion.Profiling.EditorTools.ProfilingReportWindow, Assembly-CSharp-Editor";
         private const string RunBaseName = "run-20990101-000000-e2etest-x";
         private const int SampleCount = 200;
 

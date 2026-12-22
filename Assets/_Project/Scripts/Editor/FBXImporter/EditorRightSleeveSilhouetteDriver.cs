@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter.Editor
+namespace FbxMotion.FBXImporter.Editor
 {
     /// <summary>
     /// 우측 슬리브 실루엣 로컬 오프셋의 에디터 구현.

@@ -1,6 +1,6 @@
 using System.IO;
 using System.Text;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 
 namespace Tests.Editor.FBXImporter

@@ -1,9 +1,9 @@
 using System;
 using System.IO;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Settings;
-using Fbx2Vmd.CharacterLibrary;
+using FbxMotion.FBXImporter;
+using FbxMotion.Settings;
+using FbxMotion.CharacterLibrary;
 using NUnit.Framework;
 using UnityEditor;
 
@@ -11,7 +11,7 @@ namespace Tests.Editor.FBXImporter
 {
     public sealed class FbxProductSettingsE2eSessionTests
     {
-        private const string LaunchKey = "Fbx2Vmd.MainRecordingSettings.EditorLaunched";
+        private const string LaunchKey = "FbxMotion.MainRecordingSettings.EditorLaunched";
         private string _root;
         private string _runId;
         private string _settingsEnvironment;
@@ -31,7 +31,7 @@ namespace Tests.Editor.FBXImporter
             _reloadEnabled = EditorSettings.enterPlayModeOptionsEnabled;
             _reloadOptions = EditorSettings.enterPlayModeOptions;
             _launched = SessionState.GetBool(LaunchKey, false);
-            _journal = SessionState.GetString("Fbx2Vmd.ProductSettingsE2e.Journal", string.Empty);
+            _journal = SessionState.GetString("FbxMotion.ProductSettingsE2e.Journal", string.Empty);
             if (!string.IsNullOrEmpty(_journal))
                 Assert.Ignore("실제 시험 세션의 복원이 끝난 뒤 실행해야 합니다.");
             Directory.CreateDirectory(_root);
@@ -49,14 +49,14 @@ namespace Tests.Editor.FBXImporter
             EditorSettings.enterPlayModeOptionsEnabled = _reloadEnabled;
             EditorSettings.enterPlayModeOptions = _reloadOptions;
             SessionState.SetBool(LaunchKey, _launched);
-            SessionState.SetString("Fbx2Vmd.ProductSettingsE2e.Journal", _journal);
+            SessionState.SetString("FbxMotion.ProductSettingsE2e.Journal", _journal);
             if (Directory.Exists(_root)) Directory.Delete(_root, true);
         }
 
         [Test]
         public void EnvironmentChanges_CancelOnlyPendingCompanionStartup()
         {
-            Type launcher = Type.GetType("Fbx2Vmd.Settings.EditorTools.MainRecordingSettingsCompanionLauncher, Assembly-CSharp-Editor", true);
+            Type launcher = Type.GetType("FbxMotion.Settings.EditorTools.MainRecordingSettingsCompanionLauncher, Assembly-CSharp-Editor", true);
             System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(launcher.TypeHandle);
             var startup = (EditorApplication.CallbackFunction)Delegate.CreateDelegate(
                 typeof(EditorApplication.CallbackFunction), launcher.GetMethod("TryAutoOpenOnEditorStartup", BindingFlags.Static | BindingFlags.NonPublic));
@@ -167,7 +167,7 @@ namespace Tests.Editor.FBXImporter
 
         private string Invoke(string method, string runId)
         {
-            Type type = typeof(FbxPlaybackSmokeRunner).Assembly.GetType("Fbx2Vmd.FBXImporter.FbxProductSettingsE2eSession", true);
+            Type type = typeof(FbxPlaybackSmokeRunner).Assembly.GetType("FbxMotion.FBXImporter.FbxProductSettingsE2eSession", true);
             return (string)type.GetMethod(method, BindingFlags.Static | BindingFlags.NonPublic)
                 .Invoke(null, new object[] { _root, runId });
         }

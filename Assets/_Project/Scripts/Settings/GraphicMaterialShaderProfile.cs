@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     [Serializable]
     public sealed class GraphicMaterialShaderProfile

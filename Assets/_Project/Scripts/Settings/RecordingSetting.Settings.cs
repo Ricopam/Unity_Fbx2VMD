@@ -1,7 +1,7 @@
 using System;
 using System.IO;
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Settings;
+using FbxMotion.FBXImporter;
+using FbxMotion.Settings;
 using UnityEngine;
 
 /// <summary>
@@ -10,9 +10,10 @@ using UnityEngine;
 public sealed partial class RecordingSetting
 {
     [Header("녹화")]
-    [InspectorName("녹화 FBXVmdPipeline")]
-    [Tooltip("FBX 가져오기·재생·영상 녹화를 맡는 FBXVmdPipeline입니다.")]
-    [SerializeField] private FBXVmdPipeline recordingFBXVmdPipeline;
+    [InspectorName("녹화 FBXMotionPipeline")]
+    [Tooltip("FBX 가져오기·재생·영상 녹화를 맡는 FBXMotionPipeline입니다.")]
+    [UnityEngine.Serialization.FormerlySerializedAs("recordingFBXVmdPipeline")]
+    [SerializeField] private FBXMotionPipeline recordingFBXMotionPipeline;
 
     [Header("설정 팝업")]
     [InspectorName("런타임 설정 팝업")]
@@ -41,7 +42,7 @@ public sealed partial class RecordingSetting
     [Tooltip("실행 중 공유 설정 파일의 LastWriteTimeUtc 변경을 확인하는 간격입니다.")]
     [SerializeField, Min(0.1f)] private float sharedSettingsPollingIntervalSeconds = 1f;
 
-    public FBXVmdPipeline RecordingFBXVmdPipeline => recordingFBXVmdPipeline;
+    public FBXMotionPipeline RecordingFBXMotionPipeline => recordingFBXMotionPipeline;
     public MainRecordingSettingsPopup SettingsPopup => settingsPopup;
     public bool OpenSettingsPopupOnStart => openSettingsPopupOnStart;
     public bool LoadSharedSettingsOnAwake => loadSharedSettingsOnAwake;

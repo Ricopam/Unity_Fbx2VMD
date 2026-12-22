@@ -2,10 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
-using Fbx2Vmd.LipSync;
+using FbxMotion.LipSync;
 using NUnit.Framework;
 
-namespace Fbx2Vmd.Tests.LipSync
+namespace FbxMotion.Tests.LipSync
 {
     /// <summary>
     /// 고아 프로세스 마커의 직렬화/검증/소거를 단위 테스트한다.

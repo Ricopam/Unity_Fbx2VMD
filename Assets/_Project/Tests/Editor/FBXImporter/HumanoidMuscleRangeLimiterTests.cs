@@ -2,7 +2,7 @@ using System;
 using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 
 namespace Tests.Editor.FBXImporter
 {
@@ -188,7 +188,7 @@ namespace Tests.Editor.FBXImporter
         private static Type GetLimiterType()
         {
             Type limiterType = typeof(PoseSpaceRetargeter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidMuscleRangeLimiter");
+                "FbxMotion.FBXImporter.HumanoidMuscleRangeLimiter");
             Assert.That(limiterType, Is.Not.Null,
                 "Humanoid muscle 범위 제한은 모델 중립 owner가 소유해야 한다.");
             return limiterType;

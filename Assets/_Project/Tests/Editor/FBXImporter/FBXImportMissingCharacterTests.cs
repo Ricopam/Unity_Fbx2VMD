@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -16,13 +16,13 @@ namespace Tests.Editor.FBXImporter
             var host = new GameObject("PipelineWithoutCharacter");
             try
             {
-                var pipeline = host.AddComponent<FBXVmdPipeline>();
+                var pipeline = host.AddComponent<FBXMotionPipeline>();
 
                 bool started = pipeline.TryStartFbxImportFromSharedSettings("Assets/Resources/Import_FBX/satisfaction_2.fbx");
 
                 Assert.That(started, Is.False);
                 Assert.That(pipeline.IsProcessing, Is.False);
-                Assert.That(pipeline.SessionState, Is.EqualTo(FBXVmdPipeline.FBXSessionState.Failed));
+                Assert.That(pipeline.SessionState, Is.EqualTo(FBXMotionPipeline.FBXSessionState.Failed));
                 Assert.That(pipeline.LastSessionMessage, Is.EqualTo(FBXImportController.MissingCharacterMessage));
             }
             finally

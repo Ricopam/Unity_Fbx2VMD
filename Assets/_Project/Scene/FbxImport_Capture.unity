@@ -469,7 +469,7 @@ GameObject:
   - component: {fileID: 721950034}
   - component: {fileID: 721950035}
   m_Layer: 0
-  m_Name: FBXVmdPipeline
+  m_Name: FBXMotionPipeline
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -880,7 +880,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 721950035}
-        m_TargetAssemblyTypeName: FBXVmdPipeline, Fbx2Vmd.FBXImporter
+        m_TargetAssemblyTypeName: FBXMotionPipeline, FbxMotion.FBXImporter
         m_MethodName: OnClickImportButton
         m_Mode: 1
         m_Arguments:

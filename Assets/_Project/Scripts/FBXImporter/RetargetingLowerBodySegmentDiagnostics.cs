@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 에디터 수동 참조 하체 세그먼트 방향 보정의 진단 스냅샷.
     // 런타임 소유 홀더 — 에디터 드라이버가 기록하고 public 진단 프로퍼티가 위임으로 읽는다.

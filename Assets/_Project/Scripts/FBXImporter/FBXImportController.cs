@@ -3,25 +3,25 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 using System.IO;
-using Fbx2Vmd.FileSystem;
-using Fbx2Vmd.Profiling;
+using FbxMotion.FileSystem;
+using FbxMotion.Profiling;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
-    /// FBXVmdPipeline의 FBX 파일 선택 및 임포트 진입점을 담당하는 컴패니언 컨트롤러입니다.
+    /// FBXMotionPipeline의 FBX 파일 선택 및 임포트 진입점을 담당하는 컴패니언 컨트롤러입니다.
     /// 파일 다이얼로그, Import_FBX 폴더 로드, SharedSettings 연동을 캡슐화합니다.
     /// </summary>
     public partial class FBXImportController
     {
         internal const string BONE_MAPPING_FILE = "BoneMapping_Data.txt";
 
-        private readonly FBXVmdPipeline _pipeline;
+        private readonly FBXMotionPipeline _pipeline;
         private readonly IFileBrowserService _fileBrowserService;
         private readonly Func<string, Task<GameObject>> _importModelAsync;
 
         public FBXImportController(
-            FBXVmdPipeline pipeline,
+            FBXMotionPipeline pipeline,
             IFileBrowserService fileBrowserService,
             Func<string, Task<GameObject>> importModelAsync)
         {
@@ -50,9 +50,9 @@ namespace Fbx2Vmd.FBXImporter
         internal static string GetControlledImportDirectory()
         {
 #if UNITY_EDITOR
-            return Path.Combine(Application.dataPath, "Resources", FBXVmdPipeline.IMPORT_FBX_FOLDER);
+            return Path.Combine(Application.dataPath, "Resources", FBXMotionPipeline.IMPORT_FBX_FOLDER);
 #else
-            return Path.Combine(Application.persistentDataPath, FBXVmdPipeline.IMPORT_FBX_FOLDER);
+            return Path.Combine(Application.persistentDataPath, FBXMotionPipeline.IMPORT_FBX_FOLDER);
 #endif
         }
 
@@ -93,14 +93,14 @@ namespace Fbx2Vmd.FBXImporter
                 return FBXModelImportResult.Fail(sourceValidationError);
             }
 
-            _pipeline.SetSessionState( FBXVmdPipeline.FBXSessionState.Selected, $"선택됨: {Path.GetFileName(sourcePath)}", 0.05f);
+            _pipeline.SetSessionState( FBXMotionPipeline.FBXSessionState.Selected, $"선택됨: {Path.GetFileName(sourcePath)}", 0.05f);
             string targetPath = CopyToControlledImportFolder(sourcePath);
             string outputBaseName = Path.GetFileNameWithoutExtension(targetPath);
-            _pipeline.SetSessionState( FBXVmdPipeline.FBXSessionState.Copied, $"복제 완료: {Path.GetFileName(targetPath)}", 0.15f);
+            _pipeline.SetSessionState( FBXMotionPipeline.FBXSessionState.Copied, $"복제 완료: {Path.GetFileName(targetPath)}", 0.15f);
             SetProfilerInputContext(targetPath);
             ConfigureEditorImportSettingsIfNeeded(sourcePath, targetPath);
 
-            _pipeline.SetSessionState( FBXVmdPipeline.FBXSessionState.LoadingFbx, "FBX 로드 중", 0.25f);
+            _pipeline.SetSessionState( FBXMotionPipeline.FBXSessionState.LoadingFbx, "FBX 로드 중", 0.25f);
             GameObject importedModel;
             // Assimp 네이티브 임포트는 워커 스레드에서 실행되므로 GC 지표는 호출 스레드 기준만 남는다(문서화된 한계).
             using (PerfScope.Measure("FBXImportController.ImportModelAsync"))
@@ -239,7 +239,7 @@ namespace Fbx2Vmd.FBXImporter
             {
                 return false; }
             PipelineRunProfiler.SetContext( clipLengthSec: targetClip.length, boneCount: importedModel.GetComponentsInChildren<Transform>(true).Length);
-            _pipeline.SetSessionState( FBXVmdPipeline.FBXSessionState.AvatarReady, "Humanoid Avatar 준비 완료", 0.45f);
+            _pipeline.SetSessionState( FBXMotionPipeline.FBXSessionState.AvatarReady, "Humanoid Avatar 준비 완료", 0.45f);
             errorMessage = string.Empty;
             return true; }
 

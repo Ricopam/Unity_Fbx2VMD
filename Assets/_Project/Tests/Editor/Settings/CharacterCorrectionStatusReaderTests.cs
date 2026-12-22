@@ -1,6 +1,6 @@
-using Fbx2Vmd.ClothPhysics;
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Settings;
+using FbxMotion.ClothPhysics;
+using FbxMotion.FBXImporter;
+using FbxMotion.Settings;
 using NUnit.Framework;
 using UnityEngine;
 

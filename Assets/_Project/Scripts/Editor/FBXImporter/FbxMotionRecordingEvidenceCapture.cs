@@ -7,7 +7,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 영상 녹화 경로의 e2e 증거 수집기. FBX 임포트→녹화 시작→정지→산출물 파일을
@@ -25,7 +25,7 @@ namespace Fbx2Vmd.FBXImporter
         private const int FileStablePollsRequired = 2;
         private const float FileStablePollIntervalSeconds = 1f;
 
-        private readonly FBXVmdPipeline _pipeline;
+        private readonly FBXMotionPipeline _pipeline;
         private readonly string _directory;
         private readonly string _requestId;
         private readonly string _inputFileName;
@@ -58,7 +58,7 @@ namespace Fbx2Vmd.FBXImporter
         private float _resolvedEndSeconds;
 
         private FbxMotionRecordingEvidenceCapture(
-            FBXVmdPipeline pipeline,
+            FBXMotionPipeline pipeline,
             string directory,
             string requestId,
             FbxPlaybackSmokeAutomationRequest request)
@@ -91,7 +91,7 @@ namespace Fbx2Vmd.FBXImporter
         internal string OutputPath => _outputPath;
 
         internal static bool TryStart(
-            FBXVmdPipeline pipeline,
+            FBXMotionPipeline pipeline,
             FbxPlaybackSmokeAutomationRequest request,
             out FbxMotionRecordingEvidenceCapture capture,
             out string message)
@@ -168,7 +168,7 @@ namespace Fbx2Vmd.FBXImporter
                 }
                 if (DateTime.UtcNow - _startedUtc > TimeSpan.FromMinutes(10))
                     throw new TimeoutException("영상 녹화 증거 수집 시간이 초과되었습니다.");
-                if (_pipeline.SessionState == FBXVmdPipeline.FBXSessionState.Failed)
+                if (_pipeline.SessionState == FBXMotionPipeline.FBXSessionState.Failed)
                 {
                     Finish(_phase.ToString(), _pipeline.LastSessionMessage);
                     return;
@@ -197,7 +197,7 @@ namespace Fbx2Vmd.FBXImporter
         private void PollImporting()
         {
             if (_pipeline.IsProcessing || !_pipeline.HasPreparedImportedMotion ||
-                _pipeline.SessionState != FBXVmdPipeline.FBXSessionState.Ready) return;
+                _pipeline.SessionState != FBXMotionPipeline.FBXSessionState.Ready) return;
             _events.Add("import_ready");
             _pipeline.SetMotionVideoRecordingOptionsForEvidence(
                 _skipLeadingStill, _rangeEnabled,
@@ -268,7 +268,7 @@ namespace Fbx2Vmd.FBXImporter
             _pipeline.ProcessFBXAsync(blockedPath);
             _importRejectMessage = _pipeline.LastSessionMessage ?? string.Empty;
             _importRejected = _pipeline.SessionState ==
-                FBXVmdPipeline.FBXSessionState.Recording &&
+                FBXMotionPipeline.FBXSessionState.Recording &&
                 _importRejectMessage.IndexOf("녹화 중에는", StringComparison.Ordinal) >= 0;
             _events.Add(
                 $"import_attempt rejected={_importRejected} message={_importRejectMessage}");

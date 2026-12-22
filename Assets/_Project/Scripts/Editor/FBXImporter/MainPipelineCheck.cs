@@ -2,14 +2,14 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using Fbx2Vmd.CharacterLibrary;
-using Fbx2Vmd.ClothPhysics;
+using FbxMotion.CharacterLibrary;
+using FbxMotion.ClothPhysics;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// Main 씬 실제 사용 흐름 점검. 빈 무대에서 라이브러리 YYB 선택 → satisfaction_2 적용 →
@@ -42,7 +42,7 @@ namespace Fbx2Vmd.FBXImporter
         private static DateTime _startedUtc;
         private static DateTime _stageStartedUtc;
         private static DateTime _characterSeenUtc;
-        private static FBXVmdPipeline _pipeline;
+        private static FBXMotionPipeline _pipeline;
         private static GameObject _character;
         private static System.Threading.Tasks.Task<bool> _selectTask;
         private static bool _isRunning;
@@ -96,7 +96,7 @@ namespace Fbx2Vmd.FBXImporter
                     throw new TimeoutException($"{_stage} 단계가 {StageLimitSeconds(_stage)}초 안에 끝나지 않았습니다.");
                 if (_stage != Stage.EnteringPlay && !EditorApplication.isPlaying)
                     throw new InvalidOperationException("점검 중 Play가 종료되었습니다.");
-                if (_pipeline != null && _pipeline.SessionState == FBXVmdPipeline.FBXSessionState.Failed)
+                if (_pipeline != null && _pipeline.SessionState == FBXMotionPipeline.FBXSessionState.Failed)
                     throw new InvalidOperationException("파이프라인 실패: " + _pipeline.LastSessionMessage);
                 switch (_stage)
                 {
@@ -118,9 +118,9 @@ namespace Fbx2Vmd.FBXImporter
         {
             if (!EditorApplication.isPlaying)
                 return;
-            _pipeline = UnityEngine.Object.FindFirstObjectByType<FBXVmdPipeline>();
+            _pipeline = UnityEngine.Object.FindFirstObjectByType<FBXMotionPipeline>();
             if (_pipeline == null)
-                throw new InvalidOperationException("Main 씬에 FBXVmdPipeline이 없습니다.");
+                throw new InvalidOperationException("Main 씬에 FBXMotionPipeline이 없습니다.");
             if (_pipeline.targetCharacter != null)
                 throw new InvalidOperationException("Main 씬이 빈 무대로 시작하지 않았습니다.");
             EnterStage(Stage.SelectingCharacter);

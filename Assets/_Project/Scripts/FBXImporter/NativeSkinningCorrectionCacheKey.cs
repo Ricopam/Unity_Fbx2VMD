@@ -9,7 +9,7 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 표면 보정 캐시의 재사용 키를 계산함. 캐릭터·모션·메시·알고리즘 버전이

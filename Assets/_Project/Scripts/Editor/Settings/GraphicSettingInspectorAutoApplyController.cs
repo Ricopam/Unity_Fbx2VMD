@@ -1,11 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     internal static class GraphicSettingInspectorAutoApplyController
     {

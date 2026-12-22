@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 매끄러운 휴식 표면의 급접힘과 심한 압축을 역삼각함수 없이 판정함.

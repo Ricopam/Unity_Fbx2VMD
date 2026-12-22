@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -30,7 +30,7 @@ namespace Tests.Editor.FBXImporter
         private static AnimationClip LoadFirst(string assetPath)
         {
             Type loaderType = typeof(FbxEditorFeatureWiring).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.EditorAnimationClipAssetLoader",
+                "FbxMotion.FBXImporter.EditorAnimationClipAssetLoader",
                 throwOnError: false);
             Assert.That(loaderType, Is.Not.Null, "모델 중립 AnimationClip asset loader 타입이 필요합니다.");
 

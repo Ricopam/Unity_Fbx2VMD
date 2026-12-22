@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using System.IO;
 using Assimp;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 런타임에서 Assimp 라이브러리를 사용하여 FBX 파일을 임포트하는 서비스

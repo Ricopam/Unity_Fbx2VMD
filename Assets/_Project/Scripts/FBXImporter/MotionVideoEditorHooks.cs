@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 모션 비디오 녹화의 에디터 전용 계산이 런타임으로부터 호출받는 경계 계약.

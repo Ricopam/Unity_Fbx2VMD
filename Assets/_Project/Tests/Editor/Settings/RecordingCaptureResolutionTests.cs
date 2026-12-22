@@ -8,9 +8,9 @@ namespace Tests.Editor.Settings
     public class RecordingCaptureResolutionTests
     {
         private const string ResolutionTypeName =
-            "Fbx2Vmd.FBXImporter.RecordingCaptureResolution, Fbx2Vmd.FBXImporter";
+            "FbxMotion.FBXImporter.RecordingCaptureResolution, FbxMotion.FBXImporter";
         private const string PresetTypeName =
-            "Fbx2Vmd.FBXImporter.RecordingCaptureQualityPreset, Fbx2Vmd.FBXImporter";
+            "FbxMotion.FBXImporter.RecordingCaptureQualityPreset, FbxMotion.FBXImporter";
         private const BindingFlags StaticMethods = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
         private const BindingFlags InstanceMembers = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 

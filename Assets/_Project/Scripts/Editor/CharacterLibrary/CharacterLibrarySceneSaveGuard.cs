@@ -1,11 +1,11 @@
 using System.Collections.Generic;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 편집 모드에서 씬 저장 직전에 라이브러리 캐릭터를 원래 씬 캐릭터로 되돌린다.
@@ -33,7 +33,7 @@ namespace Fbx2Vmd.CharacterLibrary
                 return;
             }
 
-            FBXVmdPipeline pipeline = null;
+            FBXMotionPipeline pipeline = null;
             for (int i = 0; i < roots.Count; i++)
             {
                 GameObject root = roots[i];
@@ -44,7 +44,7 @@ namespace Fbx2Vmd.CharacterLibrary
 
                 if (pipeline == null)
                 {
-                    pipeline = Object.FindFirstObjectByType<FBXVmdPipeline>(FindObjectsInactive.Include);
+                    pipeline = Object.FindFirstObjectByType<FBXMotionPipeline>(FindObjectsInactive.Include);
                 }
 
                 // 파이프라인이 가리키는 루트는 이전 캐릭터로 복원하고,

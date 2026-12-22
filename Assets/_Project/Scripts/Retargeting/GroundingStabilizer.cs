@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.Retargeting
+namespace FbxMotion.Retargeting
 {
     /// <summary>
     /// 접지 보정값과 수직 이동량을 입력 값만으로 계산함.

@@ -1,9 +1,9 @@
 using UnityEngine;
 using System;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
-    public partial class FBXVmdPipeline
+    public partial class FBXMotionPipeline
     {
         private HumanoidThumbDeformationGuardOptions CreateThumbDeformationGuardOptions()
         {

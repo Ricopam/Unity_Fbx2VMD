@@ -40,7 +40,7 @@ os.environ.setdefault("HF_HOME", str(MODELS_DIR / "hf"))
 os.environ.setdefault("PYTHONUTF8", "1")
 os.environ.setdefault("PIP_DISABLE_PIP_VERSION_CHECK", "1")
 
-app = FastAPI(title="Fbx2Vmd LipSync Server", version="1.0")
+app = FastAPI(title="FbxMotion LipSync Server", version="1.0")
 # 로컬 전용 도구 — localhost 바인딩 + localhost 오리진만 허용한다.
 app.add_middleware(
     CORSMiddleware,

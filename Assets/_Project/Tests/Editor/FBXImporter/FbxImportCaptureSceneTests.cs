@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System.IO;
 using System.Linq;
@@ -23,10 +23,10 @@ namespace Tests.Editor.FBXImporter
 
             EditorSceneManager.OpenScene(CaptureScenePath);
 
-            FBXVmdPipeline fileManager = Object.FindFirstObjectByType<FBXVmdPipeline>();
+            FBXMotionPipeline fileManager = Object.FindFirstObjectByType<FBXMotionPipeline>();
             Camera mainCamera = Camera.main;
 
-            Assert.That(fileManager, Is.Not.Null, "Capture scene must contain FBXVmdPipeline for FBX selection/import.");
+            Assert.That(fileManager, Is.Not.Null, "Capture scene must contain FBXMotionPipeline for FBX selection/import.");
             Assert.That(fileManager.targetCharacter, Is.Not.Null, "Capture scene must keep a target character for Unity playback/camera capture.");
             Assert.That(mainCamera, Is.Not.Null, "Capture scene must keep a MainCamera for Unity shooting.");
 
@@ -45,7 +45,7 @@ namespace Tests.Editor.FBXImporter
         public void MainRecordingScene_TargetCharacterIsActiveHumanoid()
         {
             EditorSceneManager.OpenScene(MainRecordingScenePath);
-            FBXVmdPipeline pipeline = Object.FindFirstObjectByType<FBXVmdPipeline>();
+            FBXMotionPipeline pipeline = Object.FindFirstObjectByType<FBXMotionPipeline>();
 
             Assert.That(pipeline.targetCharacter, Is.Not.Null);
             Assert.That(pipeline.targetCharacter.activeInHierarchy, Is.True);
@@ -59,7 +59,7 @@ namespace Tests.Editor.FBXImporter
         public void MainRecordingScene_KeepsArmAndThumbProtectionEnabled()
         {
             EditorSceneManager.OpenScene(MainRecordingScenePath);
-            FBXVmdPipeline pipeline = Object.FindFirstObjectByType<FBXVmdPipeline>();
+            FBXMotionPipeline pipeline = Object.FindFirstObjectByType<FBXMotionPipeline>();
 
             Assert.That(pipeline.enableYybArmSwingLimitCorrection, Is.True);
             Assert.That(pipeline.enableAnatomicalArmGuard, Is.True);
@@ -86,16 +86,16 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
-        public void NewFBXVmdPipeline_DefaultsGhostDisplayOff()
+        public void NewFBXMotionPipeline_DefaultsGhostDisplayOff()
         {
-            var root = new GameObject("New FBXVmdPipeline Ghost Default Test");
+            var root = new GameObject("New FBXMotionPipeline Ghost Default Test");
 
             try
             {
-                FBXVmdPipeline fileManager = root.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline fileManager = root.AddComponent<FBXMotionPipeline>();
 
                 Assert.That(fileManager.showGhostModel, Is.False,
-                    "A newly added FBXVmdPipeline must not show imported Ghost models until the user enables the option.");
+                    "A newly added FBXMotionPipeline must not show imported Ghost models until the user enables the option.");
                 Assert.That(fileManager.showGhostSkeletonWhenNoRenderers, Is.False,
                     "Rendererless Ghost skeleton fallback must also default off with the Ghost display option.");
             }
@@ -113,19 +113,19 @@ namespace Tests.Editor.FBXImporter
 
             try
             {
-                FBXVmdPipeline fileManager = pipelineObject.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline fileManager = pipelineObject.AddComponent<FBXMotionPipeline>();
                 fileManager.targetCharacter = targetObject;
 
-                MethodInfo awakeMethod = typeof(FBXVmdPipeline).GetMethod(
+                MethodInfo awakeMethod = typeof(FBXMotionPipeline).GetMethod(
                     "Awake",
                     BindingFlags.Instance | BindingFlags.NonPublic);
-                Assert.That(awakeMethod, Is.Not.Null, "FBXVmdPipeline must keep its Unity Awake lifecycle entry point.");
+                Assert.That(awakeMethod, Is.Not.Null, "FBXMotionPipeline must keep its Unity Awake lifecycle entry point.");
 
                 awakeMethod.Invoke(fileManager, null);
 
                 TargetIdlePoseGuard idlePoseGuard = pipelineObject.GetComponent<TargetIdlePoseGuard>();
                 Assert.That(idlePoseGuard, Is.Not.Null,
-                    "FBXVmdPipeline must provide its idle pose guard even when the scene omitted the component.");
+                    "FBXMotionPipeline must provide its idle pose guard even when the scene omitted the component.");
                 Assert.That(idlePoseGuard.TryApply(isProcessing: false, hasActiveRetargeter: false), Is.True,
                     "The runtime-provided idle pose guard must be initialized for the assigned target.");
             }
@@ -148,9 +148,9 @@ namespace Tests.Editor.FBXImporter
         {
             EditorSceneManager.OpenScene(MainRecordingScenePath);
 
-            FBXVmdPipeline fileManager = Object.FindFirstObjectByType<FBXVmdPipeline>();
+            FBXMotionPipeline fileManager = Object.FindFirstObjectByType<FBXMotionPipeline>();
 
-            Assert.That(fileManager, Is.Not.Null, "Main_recoding scene must keep FBXVmdPipeline for FBX selection/import.");
+            Assert.That(fileManager, Is.Not.Null, "Main_recoding scene must keep FBXMotionPipeline for FBX selection/import.");
             Assert.That(fileManager.ShouldUseManualAnimatorFingerPoseReference, Is.False,
                 "Main_Recoding must not copy manual finger pose into the normal Play/import path.");
             Assert.That(fileManager.ShouldUseManualAnimatorFullBodyPoseReference, Is.False,
@@ -197,9 +197,9 @@ namespace Tests.Editor.FBXImporter
         {
             EditorSceneManager.OpenScene(scenePath);
 
-            FBXVmdPipeline fileManager = Object.FindFirstObjectByType<FBXVmdPipeline>();
+            FBXMotionPipeline fileManager = Object.FindFirstObjectByType<FBXMotionPipeline>();
 
-            Assert.That(fileManager, Is.Not.Null, $"{sceneName} must contain FBXVmdPipeline.");
+            Assert.That(fileManager, Is.Not.Null, $"{sceneName} must contain FBXMotionPipeline.");
             Assert.That(fileManager.showGhostModel, Is.False,
                 $"{sceneName} must keep Ghost display off by default; it is only a user-enabled debug option.");
             Assert.That(fileManager.showGhostSkeletonWhenNoRenderers, Is.False,

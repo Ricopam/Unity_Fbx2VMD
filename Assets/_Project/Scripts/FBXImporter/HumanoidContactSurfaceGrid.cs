@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>최근접 표면 정점·법선과 거리 제곱.</summary>
     internal readonly struct HumanoidContactHit

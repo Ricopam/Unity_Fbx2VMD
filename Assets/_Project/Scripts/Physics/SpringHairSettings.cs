@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 머리카락 체인 스프링 계산에 쓰는 고정 기본값. 프로파일의 체형 기준 값을 월드 값으로 바꿔 둠.

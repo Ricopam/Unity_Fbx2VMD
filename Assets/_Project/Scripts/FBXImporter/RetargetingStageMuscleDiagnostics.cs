@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 스테이지별 팔 근육 스냅샷 1벌
     internal struct RetargetingStageMuscleSnapshot

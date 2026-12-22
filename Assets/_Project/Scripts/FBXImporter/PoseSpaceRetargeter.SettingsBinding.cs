@@ -1,7 +1,7 @@
 using UnityEngine;
-using Fbx2Vmd.Retargeting;
+using FbxMotion.Retargeting;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // RetargetingSettings → 컴포넌트 필드 바인딩을 담당하는 partial 분할. Initialize의 설정 적용 블록을 이관함.
     public partial class PoseSpaceRetargeter

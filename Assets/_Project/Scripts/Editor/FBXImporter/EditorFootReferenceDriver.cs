@@ -2,7 +2,7 @@ using UnityEngine;
 using RootMotion;
 using RootMotion.FinalIK;
 
-namespace Fbx2Vmd.FBXImporter.Editor
+namespace FbxMotion.FBXImporter.Editor
 {
     /// <summary>
     /// PoseSpaceRetargeter의 에디터 전용 발 참조 구현 — hips local·손/발 로컬회전·

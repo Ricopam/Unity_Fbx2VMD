@@ -1,7 +1,7 @@
 using UnityEngine;
-using Fbx2Vmd.Retargeting;
+using FbxMotion.Retargeting;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 레이트 비주얼 그라운딩 보정 체인을 담당하는 partial 분할.
     internal sealed partial class RetargetingGroundingProcessor

@@ -1,14 +1,14 @@
 
 using System;
 using System.IO;
-using Fbx2Vmd.Recording;
+using FbxMotion.Recording;
 using UnityEditor;
 using UnityEditor.Recorder;
 using UnityEditor.Recorder.Encoder;
 using UnityEditor.Recorder.Input;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// Unity Editor의 주 카메라 출력을 선택한 컨테이너/코덱 영상으로 기록함.

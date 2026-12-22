@@ -95,8 +95,8 @@ namespace Tests.Editor.FBXImporter
         private static bool InvokeTry(string methodName, object[] arguments)
         {
             Type calculatorType =
-                typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                    "Fbx2Vmd.FBXImporter.HumanoidArmQualityMetricCalculator",
+                typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                    "FbxMotion.FBXImporter.HumanoidArmQualityMetricCalculator",
                     throwOnError: false);
             Assert.That(calculatorType, Is.Not.Null,
                 "팔 품질 지표를 계산하는 모델 중립 순수 계산기가 필요합니다.");

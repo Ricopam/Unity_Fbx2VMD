@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 표면 보정 솔버의 CG 잡·워커 스크래치 버퍼 — 본체에서 이관한 partial.

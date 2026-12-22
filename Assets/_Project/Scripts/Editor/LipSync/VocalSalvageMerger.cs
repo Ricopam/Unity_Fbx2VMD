@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 
-namespace Fbx2Vmd.LipSync
+namespace FbxMotion.LipSync
 {
     /// <summary>
     /// 정제된 리드 보컬의 과감쇠(무음 처리) 구간을 분리 보컬 스템으로 채운다.

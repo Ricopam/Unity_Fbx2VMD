@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 썸 가드 공개 표면을 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

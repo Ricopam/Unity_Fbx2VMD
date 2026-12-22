@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 스테이지별 엔드포인트 월드 위치 스냅샷과 첫 점프 귀속 진단
     internal sealed class RetargetingEndpointStageDiagnostics

@@ -1,6 +1,6 @@
 using System;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     public sealed class RetargetingSettings
     {
@@ -145,7 +145,7 @@ namespace Fbx2Vmd.FBXImporter
         public float MaxLateVisualGroundingStepPerFrame { get; internal set; }
         public bool ShouldLockTargetHumanoidBonePositions { get; internal set; }
 
-        private RetargetingSettings(FBXVmdPipeline pipeline)
+        private RetargetingSettings(FBXMotionPipeline pipeline)
         {
             RetargetingSettingsCopier.CopyCoreRetargetSettings(this, pipeline);
             RetargetingSettingsCopier.CopyMuscleAndArmGuardSettings(this, pipeline);
@@ -158,7 +158,7 @@ namespace Fbx2Vmd.FBXImporter
             RetargetingSettingsCopier.CopyStabilityAndGroundingSettings(this, pipeline);
         }
 
-        public static RetargetingSettings CreateSnapshot(FBXVmdPipeline pipeline)
+        public static RetargetingSettings CreateSnapshot(FBXMotionPipeline pipeline)
         {
             if (pipeline == null) throw new ArgumentNullException(nameof(pipeline));
             return new RetargetingSettings(pipeline);

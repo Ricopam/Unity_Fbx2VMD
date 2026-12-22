@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // NotThreadSafe: Unity Animation 객체를 메인 스레드에서만 소유하고 호출함.
     internal sealed partial class LegacyAnimationDriver

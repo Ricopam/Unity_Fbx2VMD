@@ -21,7 +21,7 @@ namespace Tests.Editor.FBXImporter
         public void EnsureHumanoidClipImport()
         {
             Type configuratorType = RequireType(
-                "Fbx2Vmd.FBXImporter.EditorHumanoidClipImportConfigurator");
+                "FbxMotion.FBXImporter.EditorHumanoidClipImportConfigurator");
             InvokeStatic(configuratorType, "EnsureHumanoid", ClipAssetPath);
         }
 
@@ -29,7 +29,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_ClipTiming_When_ConvertingFrameAndTime_Then_UsesStableRoundedFrame()
         {
             Type calculatorType = RequireType(
-                "Fbx2Vmd.FBXImporter.HumanoidMotionFrameCalculator");
+                "FbxMotion.FBXImporter.HumanoidMotionFrameCalculator");
 
             int lastFrameIndex = (int)InvokeStatic(
                 calculatorType,
@@ -58,7 +58,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_MuscleDelta_When_SerializingAndRestoring_Then_PreservesCanonicalData()
         {
             Type documentType = RequireType(
-                "Fbx2Vmd.FBXImporter.HumanoidPoseCorrectionDocument");
+                "FbxMotion.FBXImporter.HumanoidPoseCorrectionDocument");
             object document = Activator.CreateInstance(
                 documentType,
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
@@ -90,7 +90,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_InvalidPoseCorrection_When_Storing_Then_RejectsWithoutMutation()
         {
             Type documentType = RequireType(
-                "Fbx2Vmd.FBXImporter.HumanoidPoseCorrectionDocument");
+                "FbxMotion.FBXImporter.HumanoidPoseCorrectionDocument");
             object document = Activator.CreateInstance(
                 documentType,
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
@@ -149,7 +149,7 @@ namespace Tests.Editor.FBXImporter
             GameObject target = InstantiateTarget();
             var pipelineObject = new GameObject("Humanoid Pose Frame Editing Pipeline");
             pipelineObject.SetActive(false);
-            var pipeline = pipelineObject.AddComponent<Fbx2Vmd.FBXImporter.FBXVmdPipeline>();
+            var pipeline = pipelineObject.AddComponent<FbxMotion.FBXImporter.FBXMotionPipeline>();
             object controller = CreatePlaybackController();
 
             try
@@ -496,13 +496,13 @@ namespace Tests.Editor.FBXImporter
         {
             string directoryPath = Path.Combine(
                 Path.GetTempPath(),
-                "Fbx2VmdPoseCorrectionPipelineTests",
+                "FbxMotionPoseCorrectionPipelineTests",
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directoryPath);
             GameObject target = InstantiateTarget();
             var pipelineObject = new GameObject("Pose Correction Persistence Pipeline");
             pipelineObject.SetActive(false);
-            var pipeline = pipelineObject.AddComponent<Fbx2Vmd.FBXImporter.FBXVmdPipeline>();
+            var pipeline = pipelineObject.AddComponent<FbxMotion.FBXImporter.FBXMotionPipeline>();
 
             try
             {
@@ -578,7 +578,7 @@ namespace Tests.Editor.FBXImporter
                 };
                 Assert.That(
                     (bool)InvokeStatic(
-                        RequireType("Fbx2Vmd.FBXImporter.HumanoidPoseCorrectionFileStore"),
+                        RequireType("FbxMotion.FBXImporter.HumanoidPoseCorrectionFileStore"),
                         "TrySave",
                         mismatchedSaveArguments),
                     Is.True);
@@ -605,7 +605,7 @@ namespace Tests.Editor.FBXImporter
         private static object CreateDocument(string motionName, float frameRate)
         {
             Type documentType = RequireType(
-                "Fbx2Vmd.FBXImporter.HumanoidPoseCorrectionDocument");
+                "FbxMotion.FBXImporter.HumanoidPoseCorrectionDocument");
             return Activator.CreateInstance(
                 documentType,
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic,
@@ -617,7 +617,7 @@ namespace Tests.Editor.FBXImporter
         private static object CreatePlaybackController()
         {
             return Activator.CreateInstance(
-                RequireType("Fbx2Vmd.FBXImporter.HumanoidMotionPlaybackController"),
+                RequireType("FbxMotion.FBXImporter.HumanoidMotionPlaybackController"),
                 nonPublic: true);
         }
 
@@ -727,10 +727,10 @@ namespace Tests.Editor.FBXImporter
 
         private static Type RequireType(string fullName)
         {
-            Type type = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
+            Type type = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
                     fullName,
                     throwOnError: false) ??
-                typeof(Fbx2Vmd.FBXImporter.FbxEditorFeatureWiring).Assembly.GetType(
+                typeof(FbxMotion.FBXImporter.FbxEditorFeatureWiring).Assembly.GetType(
                     fullName,
                     throwOnError: false);
             Assert.That(type, Is.Not.Null, $"{fullName} 타입이 필요합니다.");

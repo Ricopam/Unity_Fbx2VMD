@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Reflection;
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using NUnit.Framework;
 
 namespace Tests.Editor.Settings
@@ -14,7 +14,7 @@ namespace Tests.Editor.Settings
         [SetUp]
         public void SetUp()
         {
-            Type type = Type.GetType("Fbx2Vmd.Settings.MainRecordingSettingsMotionCommandProcessor, Fbx2Vmd.Settings");
+            Type type = Type.GetType("FbxMotion.Settings.MainRecordingSettingsMotionCommandProcessor, FbxMotion.Settings");
             Assert.That(type, Is.Not.Null);
             processor = Activator.CreateInstance(type, true);
             process = type.GetMethod("TryProcess", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -114,7 +114,7 @@ namespace Tests.Editor.Settings
             {
                 var store = new MainRecordingSettingsStore(path);
                 store.Save(CreateDocument("PlayImportedMotion"));
-                Type sessionType = Type.GetType("Fbx2Vmd.Settings.RecordingSharedSettingsFileSession, Fbx2Vmd.Settings");
+                Type sessionType = Type.GetType("FbxMotion.Settings.RecordingSharedSettingsFileSession, FbxMotion.Settings");
                 object session = Activator.CreateInstance(sessionType, BindingFlags.Instance | BindingFlags.NonPublic,
                     null, new object[] { path }, null);
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -151,7 +151,7 @@ namespace Tests.Editor.Settings
                 var store = new MainRecordingSettingsStore(path);
                 store.Save(CreateDocument("PlayImportedMotion"));
                 string original = File.ReadAllText(path);
-                Type sessionType = Type.GetType("Fbx2Vmd.Settings.RecordingSharedSettingsFileSession, Fbx2Vmd.Settings");
+                Type sessionType = Type.GetType("FbxMotion.Settings.RecordingSharedSettingsFileSession, FbxMotion.Settings");
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
                 object session = Activator.CreateInstance(sessionType, flags, null, new object[] { path }, null);
                 var state = MainRecordingSettingsState.Create("playing", DateTime.UtcNow);

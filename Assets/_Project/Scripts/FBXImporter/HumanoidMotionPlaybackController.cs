@@ -1,8 +1,8 @@
 using System;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Profiling;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     internal enum HumanoidMotionPlaybackState
     {

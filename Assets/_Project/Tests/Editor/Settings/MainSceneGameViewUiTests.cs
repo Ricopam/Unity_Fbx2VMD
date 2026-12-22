@@ -1,6 +1,6 @@
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using TMPro;
 using UnityEditor;
@@ -65,7 +65,7 @@ namespace Tests.Editor.Settings
         public void PipelineRequest_BuildsPlaybackControlsOnlyWhenEnabled(bool showControls, bool expectControls)
         {
             var settingObject = new GameObject("Setting");
-            var pipelineObject = new GameObject("FBXVmdPipeline");
+            var pipelineObject = new GameObject("FBXMotionPipeline");
             var canvasObject = new GameObject("UI_Canvas", typeof(RectTransform), typeof(Canvas));
             try
             {
@@ -74,7 +74,7 @@ namespace Tests.Editor.Settings
                 var serialized = new SerializedObject(setting);
                 serialized.FindProperty(ShowControlsField).boolValue = showControls;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
 
                 MethodInfo handler = typeof(RecordingSetting).GetMethod(
                     "HandlePlaybackControlsEnsureRequested",

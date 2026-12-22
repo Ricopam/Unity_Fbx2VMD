@@ -1,6 +1,6 @@
 using System;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 에디터 전용 캐릭터 임포트 보조 구현을 런타임 쪽에서 호출하기 위한 슬롯 모음.

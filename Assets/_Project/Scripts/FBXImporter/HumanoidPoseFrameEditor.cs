@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 현재 Humanoid 자세를 읽고 선택 프레임 보정을 대상 Animator에 적용함.

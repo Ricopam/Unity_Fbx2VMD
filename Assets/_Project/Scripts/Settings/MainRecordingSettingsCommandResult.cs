@@ -1,6 +1,6 @@
 using System;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     /// <summary>명령 소비 결과 회답 — Electron이 문서를 읽어 성공/실패를 표시한다.</summary>
     [Serializable]

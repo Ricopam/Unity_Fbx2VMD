@@ -4,7 +4,7 @@ using UnityEngine;
 using VRM;
 using Object = UnityEngine.Object;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// VRM 메타 읽기 결과. UnityEngine.Object 대신 복사된 값만 담아 소유권 문제를 피한다.

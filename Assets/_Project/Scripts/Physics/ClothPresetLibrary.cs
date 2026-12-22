@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// MC2 공식 프리셋(JSON)을 베이스라인으로 ClothSerializeData에 적용한다.

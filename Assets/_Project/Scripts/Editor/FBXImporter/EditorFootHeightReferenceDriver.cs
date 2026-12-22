@@ -1,6 +1,6 @@
-using Fbx2Vmd.Retargeting;
+using FbxMotion.Retargeting;
 
-namespace Fbx2Vmd.FBXImporter.Editor
+namespace FbxMotion.FBXImporter.Editor
 {
     /// <summary>
     /// 풋높이 접지 참조 목표값 평가자의 에디터 구현.

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using VRM;
 
-namespace Fbx2Vmd.LipSync
+namespace FbxMotion.LipSync
 {
     /// <summary>
     /// 보컬 AudioClip을 uLipSync로 60fps 분석해 BakedData를 만들고,

@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 현재 캐릭터 자세에서 품질 검사용 값(본 월드 회전·근육·발목·발가락 위치)을 복사해 읽음.
@@ -54,12 +54,12 @@ namespace Fbx2Vmd.FBXImporter
         }
 
         // 제품 재생 컨트롤러는 파이프라인 내부 필드라 기존 측정 도구와 같은 방식으로 읽음.
-        internal static HumanoidMotionPlaybackController FindController(FBXVmdPipeline pipeline) =>
-            (HumanoidMotionPlaybackController)typeof(FBXVmdPipeline)
+        internal static HumanoidMotionPlaybackController FindController(FBXMotionPipeline pipeline) =>
+            (HumanoidMotionPlaybackController)typeof(FBXMotionPipeline)
                 .GetField("_humanoidMotionPlaybackController", BindingFlags.Instance | BindingFlags.NonPublic)
                 ?.GetValue(pipeline);
 
-        internal static HumanoidMotionPlaybackController ReadController(FBXVmdPipeline pipeline) =>
+        internal static HumanoidMotionPlaybackController ReadController(FBXMotionPipeline pipeline) =>
             FindController(pipeline) ?? throw new InvalidOperationException("재생 컨트롤러를 찾지 못했습니다.");
 
         // 손가락 근육은 정상 클립에서도 범위를 자주 넘어(벌림 1.1~1.5, 엄지 펴기 2.9) 몸통·팔다리·머리 근육만 검사함.

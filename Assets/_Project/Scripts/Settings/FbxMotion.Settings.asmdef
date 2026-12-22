@@ -1,7 +1,7 @@
 {
-    "name": "Fbx2Vmd.ClothPhysics",
-    "rootNamespace": "Fbx2Vmd.ClothPhysics",
-    "references": ["Fbx2Vmd.Profiling", "Fbx2Vmd.FBXImporter", "Fbx2Vmd.CharacterLibrary", "MagicaClothV2", "VRM", "Unity.Collections", "Unity.Mathematics"],
+    "name": "FbxMotion.Settings",
+    "rootNamespace": "FbxMotion.Settings",
+    "references": ["FbxMotion.FBXImporter", "FbxMotion.ClothPhysics", "Unity.TextMeshPro", "Unity.RenderPipelines.Universal.Runtime", "Unity.Postprocessing.Runtime"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

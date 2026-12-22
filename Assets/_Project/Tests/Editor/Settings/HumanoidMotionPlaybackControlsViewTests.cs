@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -30,10 +30,10 @@ namespace Tests.Editor.Settings
                 Button template = CreateButtonTemplate(canvasObject.transform);
                 int importInvocationCount = 0;
                 template.onClick.AddListener(() => importInvocationCount++);
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
 
                 Type viewType = typeof(RecordingSetting).Assembly.GetType(
-                    "Fbx2Vmd.Settings.HumanoidMotionPlaybackControlsView",
+                    "FbxMotion.Settings.HumanoidMotionPlaybackControlsView",
                     throwOnError: false);
                 Assert.That(viewType, Is.Not.Null,
                     "씬 저장 없이 재생 버튼을 만드는 전용 View가 필요합니다.");
@@ -90,17 +90,17 @@ namespace Tests.Editor.Settings
             try
             {
                 Button template = CreateButtonTemplate(canvasObject.transform);
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
                 pipeline.targetCharacter = target;
                 Type viewType = typeof(RecordingSetting).Assembly.GetType(
-                    "Fbx2Vmd.Settings.HumanoidMotionPlaybackControlsView",
+                    "FbxMotion.Settings.HumanoidMotionPlaybackControlsView",
                     throwOnError: true);
                 MethodInfo ensureMethod = viewType.GetMethod(
                     "Ensure",
                     BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
                 ensureMethod.Invoke(null, new object[] { pipeline, template });
 
-                MethodInfo prepareMethod = typeof(FBXVmdPipeline).GetMethod(
+                MethodInfo prepareMethod = typeof(FBXMotionPipeline).GetMethod(
                     "PrepareEditorHumanoidPlayback",
                     BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
                 Assert.That(prepareMethod, Is.Not.Null);
@@ -156,7 +156,7 @@ namespace Tests.Editor.Settings
             }
         }
 
-        private static void ForceNativeSkinningDriverReady(FBXVmdPipeline pipeline)
+        private static void ForceNativeSkinningDriverReady(FBXMotionPipeline pipeline)
         {
             Component driver = GetNativeSkinningDriver(pipeline);
             Type driverType = driver.GetType();
@@ -182,14 +182,14 @@ namespace Tests.Editor.Settings
             GameObject target = InstantiateTarget();
             try
             {
-                var pipeline = host.AddComponent<FBXVmdPipeline>();
+                var pipeline = host.AddComponent<FBXMotionPipeline>();
                 pipeline.targetCharacter = target;
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-                typeof(FBXVmdPipeline).GetMethod("PrepareEditorHumanoidPlayback", flags).Invoke(pipeline,
+                typeof(FBXMotionPipeline).GetMethod("PrepareEditorHumanoidPlayback", flags).Invoke(pipeline,
                     new object[] { RequireHumanoidAnimator(target), LoadHumanoidClip(), "satisfaction_2", null });
-                typeof(FBXVmdPipeline).GetField("_nativeSkinningCorrectionSetupError", flags).SetValue(pipeline, "표면 보정 실패 재현");
+                typeof(FBXMotionPipeline).GetField("_nativeSkinningCorrectionSetupError", flags).SetValue(pipeline, "표면 보정 실패 재현");
                 Assert.That(pipeline.TryPlayImportedMotion(), Is.False);
-                MethodInfo toggle = typeof(FBXVmdPipeline).GetMethod("TrySetNativeSkinningCorrectionEnabled", flags);
+                MethodInfo toggle = typeof(FBXMotionPipeline).GetMethod("TrySetNativeSkinningCorrectionEnabled", flags);
                 Assert.That(toggle, Is.Not.Null);
                 Assert.That(toggle.Invoke(pipeline, new object[] { false }), Is.EqualTo(true));
                 Assert.That(pipeline.TryPlayImportedMotion(), Is.True);
@@ -218,10 +218,10 @@ namespace Tests.Editor.Settings
             GameObject target = InstantiateTarget();
             try
             {
-                var pipeline = host.AddComponent<FBXVmdPipeline>();
+                var pipeline = host.AddComponent<FBXMotionPipeline>();
                 pipeline.targetCharacter = target;
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-                MethodInfo prepare = typeof(FBXVmdPipeline).GetMethod("PrepareEditorHumanoidPlayback", flags);
+                MethodInfo prepare = typeof(FBXMotionPipeline).GetMethod("PrepareEditorHumanoidPlayback", flags);
                 object[] prepareArgs = { RequireHumanoidAnimator(target), LoadHumanoidClip(), "satisfaction_2", null };
                 prepare.Invoke(pipeline, prepareArgs);
                 Assert.That(pipeline.TrySetNativeSkinningCorrectionEnabled(false), Is.True);
@@ -242,18 +242,18 @@ namespace Tests.Editor.Settings
             }
         }
 
-        private static void TickNativeSkinningCorrectionPreparation(FBXVmdPipeline pipeline)
+        private static void TickNativeSkinningCorrectionPreparation(FBXMotionPipeline pipeline)
         {
-            MethodInfo tickMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo tickMethod = typeof(FBXMotionPipeline).GetMethod(
                 "TickNativeSkinningCorrectionPreparation",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(tickMethod, Is.Not.Null, "준비 진행 메서드가 필요합니다.");
             tickMethod.Invoke(pipeline, null);
         }
 
-        private static Component GetNativeSkinningDriver(FBXVmdPipeline pipeline)
+        private static Component GetNativeSkinningDriver(FBXMotionPipeline pipeline)
         {
-            FieldInfo driverField = typeof(FBXVmdPipeline).GetField(
+            FieldInfo driverField = typeof(FBXMotionPipeline).GetField(
                 "_nativeSkinningCorrectionPlaybackDriver",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(driverField, Is.Not.Null, "보정 드라이버 필드가 필요합니다.");
@@ -305,7 +305,7 @@ namespace Tests.Editor.Settings
         {
             Assert.That(label, Is.Not.Null, "한글 표시를 검증할 TMP 라벨이 필요합니다.");
             Type fallbackType = typeof(RecordingSetting).Assembly.GetType(
-                "Fbx2Vmd.Settings.KoreanUiTextFallback",
+                "FbxMotion.Settings.KoreanUiTextFallback",
                 throwOnError: true);
             MethodInfo isReadableMethod = fallbackType.GetMethod(
                 "IsReadable",

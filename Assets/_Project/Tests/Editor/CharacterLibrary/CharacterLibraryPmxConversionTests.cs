@@ -33,7 +33,7 @@ namespace Tests.Editor.CharacterLibrary
 
             string folder = Path.Combine(
                 Path.GetTempPath(),
-                "UnityFbx2Vmd-PmxConversion",
+                "UnityFbxMotion-PmxConversion",
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             try

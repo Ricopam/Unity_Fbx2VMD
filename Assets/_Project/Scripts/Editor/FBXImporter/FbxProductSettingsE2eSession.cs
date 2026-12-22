@@ -2,19 +2,19 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
-using Fbx2Vmd.CharacterLibrary;
-using Fbx2Vmd.Settings;
+using FbxMotion.CharacterLibrary;
+using FbxMotion.Settings;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     public static class FbxProductSettingsE2eSession
     {
         public static event Action EnvironmentChanging;
-        private const string JournalKey = "Fbx2Vmd.ProductSettingsE2e.Journal";
+        private const string JournalKey = "FbxMotion.ProductSettingsE2e.Journal";
         // 기존 companion 자동 실행 계약의 세션 키를 보존하여 시험 창 중복 실행을 막음.
-        private const string CompanionLaunchKey = "Fbx2Vmd.MainRecordingSettings.EditorLaunched";
+        private const string CompanionLaunchKey = "FbxMotion.MainRecordingSettings.EditorLaunched";
 
         [Serializable]
         private sealed class Journal

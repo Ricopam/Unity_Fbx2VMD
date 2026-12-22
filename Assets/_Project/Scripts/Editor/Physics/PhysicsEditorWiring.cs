@@ -1,6 +1,6 @@
 using UnityEditor;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     // 에디터 어셈블리의 구현을 런타임 훅에 연결한다.
     [InitializeOnLoad]

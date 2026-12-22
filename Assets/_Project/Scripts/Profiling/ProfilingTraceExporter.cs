@@ -3,7 +3,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-namespace Fbx2Vmd.Profiling
+namespace FbxMotion.Profiling
 {
     /// <summary>
     /// 런 기록의 스테이지 타임라인을 Chrome Trace Event 포맷(trace.json)으로 보냅니다.

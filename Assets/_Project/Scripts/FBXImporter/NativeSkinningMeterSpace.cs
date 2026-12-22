@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 표면 보정 솔버는 월드 미터 공간에서 푼다. 솔버의 거리 임계값·수치 하한·에너지 가중치가

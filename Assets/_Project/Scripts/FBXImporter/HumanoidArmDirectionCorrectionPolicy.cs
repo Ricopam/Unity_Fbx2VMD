@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 팔 구간별 방향 보정 적용 여부를 결정함.

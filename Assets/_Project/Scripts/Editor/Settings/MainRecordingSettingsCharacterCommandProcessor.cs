@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Fbx2Vmd.CharacterLibrary;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.CharacterLibrary;
+using FbxMotion.FBXImporter;
 using Newtonsoft.Json.Linq;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     /// <summary>
     /// pendingCommand의 캐릭터 라이브러리 명령을 실행한다.
@@ -119,7 +119,7 @@ namespace Fbx2Vmd.Settings.EditorTools
             }
 
             // 프리셋은 캐릭터 귀속이다 — 다른 캐릭터에 인덱스 기반 값을 쓰면 안 된다.
-            FBXVmdPipeline pipeline = RequireLoadedCharacter(manager, entry.id, out GameObject root);
+            FBXMotionPipeline pipeline = RequireLoadedCharacter(manager, entry.id, out GameObject root);
 
             TargetIdlePoseGuard guard = pipeline.GetComponent<TargetIdlePoseGuard>();
             var warnings = CharacterPresetSnapshot.Apply(preset, pipeline, root, guard);
@@ -139,7 +139,7 @@ namespace Fbx2Vmd.Settings.EditorTools
         {
             string entryId = RequireText(command.characterId, "characterId가 필요합니다.");
             CharacterLibraryEntry entry = RequireEntry(manager.Registry, entryId);
-            FBXVmdPipeline pipeline = RequireLoadedCharacter(manager, entry.id, out GameObject root);
+            FBXMotionPipeline pipeline = RequireLoadedCharacter(manager, entry.id, out GameObject root);
 
             string presetName = ReadParams(command)?["presetName"]?.ToString();
             CharacterPresetDocument doc = manager.Registry.LoadPresets(entry.id);
@@ -375,7 +375,7 @@ namespace Fbx2Vmd.Settings.EditorTools
         {
             CharacterLibraryEntry entry = RequireEntry(
                 manager.Registry, RequireText(command.characterId, "characterId가 필요합니다."));
-            FBXVmdPipeline pipeline = RequireLoadedCharacter(manager, entry.id, out GameObject root);
+            FBXMotionPipeline pipeline = RequireLoadedCharacter(manager, entry.id, out GameObject root);
             string fbxKey = ResolveFbxKey(command);
             if (fbxKey.Length == 0)
             {
@@ -407,7 +407,7 @@ namespace Fbx2Vmd.Settings.EditorTools
         {
             CharacterLibraryEntry entry = RequireEntry(
                 manager.Registry, RequireText(command.characterId, "characterId가 필요합니다."));
-            FBXVmdPipeline pipeline = RequireLoadedCharacter(manager, entry.id, out GameObject root);
+            FBXMotionPipeline pipeline = RequireLoadedCharacter(manager, entry.id, out GameObject root);
             string fbxKey = ResolveFbxKey(command);
             CharacterFbxOverride fbxOverride = manager.Registry.FindFbxOverride(entry.id, fbxKey);
             if (fbxOverride == null)
@@ -441,7 +441,7 @@ namespace Fbx2Vmd.Settings.EditorTools
         {
             CharacterLibraryEntry entry = RequireEntry(
                 manager.Registry, RequireText(command.characterId, "characterId가 필요합니다."));
-            FBXVmdPipeline pipeline = RequireLoadedCharacter(manager, entry.id, out GameObject root);
+            FBXMotionPipeline pipeline = RequireLoadedCharacter(manager, entry.id, out GameObject root);
             string fbxKey = ResolveFbxKey(command);
             if (!manager.Registry.RemoveFbxOverride(entry.id, fbxKey))
             {
@@ -474,10 +474,10 @@ namespace Fbx2Vmd.Settings.EditorTools
         /// <summary>
         /// 활성 라이브러리 캐릭터가 entry와 일치하는지 확인하고 파이프라인을 돌려준다.
         /// </summary>
-        private static FBXVmdPipeline RequireLoadedCharacter(
+        private static FBXMotionPipeline RequireLoadedCharacter(
             CharacterLibraryCoordinator manager, string entryId, out GameObject root)
         {
-            FBXVmdPipeline pipeline = manager.BoundPipeline;
+            FBXMotionPipeline pipeline = manager.BoundPipeline;
             root = CharacterLibrarySceneBinding.FindActiveLibraryRoot(pipeline);
             string activeId = root != null
                 ? root.GetComponent<CharacterLibraryInstance>()?.entryId
@@ -519,7 +519,7 @@ namespace Fbx2Vmd.Settings.EditorTools
             }
 
             string dir = Path.Combine(Application.dataPath, "Resources",
-                FBXVmdPipeline.IMPORT_FBX_FOLDER);
+                FBXMotionPipeline.IMPORT_FBX_FOLDER);
             if (!Directory.Exists(dir))
             {
                 return string.Empty;

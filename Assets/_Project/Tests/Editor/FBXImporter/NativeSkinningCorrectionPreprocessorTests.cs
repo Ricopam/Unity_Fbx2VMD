@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -1360,8 +1360,8 @@ namespace Tests.Editor.FBXImporter
 
         private static Type RequireProductType(string shortName)
         {
-            Type type = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter." + shortName,
+            Type type = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter." + shortName,
                 throwOnError: false);
             Assert.That(type, Is.Not.Null, $"{shortName} 제품 타입이 필요합니다.");
             return type;

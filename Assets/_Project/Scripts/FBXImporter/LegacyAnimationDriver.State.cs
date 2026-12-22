@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 시간 추적·스텝 안정성 지표 상태 분할.
     internal sealed partial class LegacyAnimationDriver

@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>손가락/전신 참조 구성의 선택 인자 묶음 — 런타임이 선언해 에디터 구현에 전달한다.</summary>
     internal struct EditorFingerPoseReferenceOptions

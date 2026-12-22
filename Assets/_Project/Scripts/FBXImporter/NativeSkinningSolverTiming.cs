@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 표면 솔버 커널 구간별 누적 계측 — 워커 병렬 호출에서 Interlocked로만 쓰는 진단 전용 싱크.

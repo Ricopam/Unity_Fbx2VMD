@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>썸네일 카메라 위치와 바라볼 지점.</summary>
     public readonly struct ThumbnailFraming

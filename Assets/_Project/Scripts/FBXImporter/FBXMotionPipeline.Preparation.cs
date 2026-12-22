@@ -1,10 +1,10 @@
 using UnityEngine;
 using System;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Profiling;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
-    public partial class FBXVmdPipeline
+    public partial class FBXMotionPipeline
     {
         private bool TryPrepareNativeSkinningCorrection(
             NativeSkinningPendingPlaybackRequest request,
@@ -110,7 +110,7 @@ namespace Fbx2Vmd.FBXImporter
 
         private bool TickNativeSkinningCorrectionPreparation()
         {
-            using var perfScope = PerfScope.Measure("FBXVmdPipeline.TickNativeSkinningCorrectionPreparation");
+            using var perfScope = PerfScope.Measure("FBXMotionPipeline.TickNativeSkinningCorrectionPreparation");
             if (_nativeSkinningCorrectionPlaybackDriver == null)
             {
                 return false;

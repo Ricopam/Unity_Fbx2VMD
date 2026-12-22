@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEditor;
 #endif
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 원본 Humanoid 클립에서 몸 위치 글리치 구간을 찾아, 모든 곡선의 그 구간 내부 키를 앞뒤 경계 사이 선형 보간한 사본을 만듦.

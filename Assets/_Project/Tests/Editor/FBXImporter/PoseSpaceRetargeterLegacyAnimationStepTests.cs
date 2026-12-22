@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -9,16 +9,16 @@ namespace Tests.Editor.FBXImporter
     public class PoseSpaceRetargeterLegacyAnimationStepTests
     {
         private static Type LegacyAnimationDriverType =>
-            typeof(PoseSpaceRetargeter).Assembly.GetType("Fbx2Vmd.FBXImporter.LegacyAnimationDriver", throwOnError: true);
+            typeof(PoseSpaceRetargeter).Assembly.GetType("FbxMotion.FBXImporter.LegacyAnimationDriver", throwOnError: true);
 
         private static Type RetargetingPoseSmoothingType =>
-            typeof(PoseSpaceRetargeter).Assembly.GetType("Fbx2Vmd.FBXImporter.RetargetingPoseSmoothing", throwOnError: true);
+            typeof(PoseSpaceRetargeter).Assembly.GetType("FbxMotion.FBXImporter.RetargetingPoseSmoothing", throwOnError: true);
 
         private static Type RetargetingEndpointDiagnosticsType =>
-            typeof(PoseSpaceRetargeter).Assembly.GetType("Fbx2Vmd.FBXImporter.RetargetingEndpointDiagnostics", throwOnError: true);
+            typeof(PoseSpaceRetargeter).Assembly.GetType("FbxMotion.FBXImporter.RetargetingEndpointDiagnostics", throwOnError: true);
 
         private static Type RetargetingMuscleReferencePolicyType =>
-            typeof(PoseSpaceRetargeter).Assembly.GetType("Fbx2Vmd.FBXImporter.RetargetingMuscleReferencePolicy", throwOnError: true);
+            typeof(PoseSpaceRetargeter).Assembly.GetType("FbxMotion.FBXImporter.RetargetingMuscleReferencePolicy", throwOnError: true);
 
         private static readonly Type[] ManualAdvanceParameterTypes =
         {
@@ -173,7 +173,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_VisualPoseSmoothingCalculation_When_CheckingOwnership_Then_UsesDedicatedPureType()
         {
             Type smoothingType = typeof(PoseSpaceRetargeter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.RetargetingPoseSmoothing",
+                "FbxMotion.FBXImporter.RetargetingPoseSmoothing",
                 throwOnError: false);
             Assert.That(smoothingType, Is.Not.Null,
                 "RetargetingPoseSmoothing should own visual pose spike calculation.");

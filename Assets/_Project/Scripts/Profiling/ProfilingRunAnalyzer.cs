@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Fbx2Vmd.Profiling
+namespace FbxMotion.Profiling
 {
     /// <summary>
     /// 런 기록을 규칙 기반으로 자동 분석해 병목·회귀·실패·프레임/GC 스파이크를 찾아냅니다.
@@ -106,19 +106,19 @@ namespace Fbx2Vmd.Profiling
                     "FBXImportController.ImportModelAsync (Assimp 네이티브 임포트)", "FBXImportController.ExtractPrimaryClip", "RuntimeHumanoidReferencePoseApplier.TryApply",
                     "FBXImportController.LoadBoneMappingRuntime", "HumanoidAvatarBuilder.SetupHumanoid", }, ["AvatarReady"] = new[]
                 {
-                    "FBXVmdPipeline 재생 준비 경로", "NativeSkinningCorrectionPlaybackDriver.BeginPreparation", "HumanoidMotionPlaybackController 클립 준비", }, ["Ready"] = new[]
+                    "FBXMotionPipeline 재생 준비 경로", "NativeSkinningCorrectionPlaybackDriver.BeginPreparation", "HumanoidMotionPlaybackController 클립 준비", }, ["Ready"] = new[]
                 {
-                    "FBXVmdPipeline.TryStartImportedMotionPlaybackNow", "FBXVmdPipeline.TryStartImportedMotionRecordingNow", "NativeSkinningCorrectionPlaybackDriver.BeginPreparation", },
+                    "FBXMotionPipeline.TryStartImportedMotionPlaybackNow", "FBXMotionPipeline.TryStartImportedMotionRecordingNow", "NativeSkinningCorrectionPlaybackDriver.BeginPreparation", },
                 ["Retargeting"] = new[]
                 {
-                    "FBXVmdPipeline.TickNativeSkinningCorrectionPreparation", "HumanoidMotionRecordingController.Tick", "HumanoidMotionPlaybackController.Tick", }, ["Recording"] = new[]
+                    "FBXMotionPipeline.TickNativeSkinningCorrectionPreparation", "HumanoidMotionRecordingController.Tick", "HumanoidMotionPlaybackController.Tick", }, ["Recording"] = new[]
                 {
                     "HumanoidMotionRecordingController.Tick", },
             };
 
         private static readonly string[] FrameSpikeScopes = new[]
         {
-            "FBXVmdPipeline.LateUpdate 프레임 루프",
+            "FBXMotionPipeline.LateUpdate 프레임 루프",
             "HumanoidMotionPlaybackController.Tick",
         };
 

@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// RetargetingSettings 스냅샷에 파이프라인 설정을 복사한다.
@@ -6,7 +6,7 @@ namespace Fbx2Vmd.FBXImporter
     /// </summary>
     internal static class RetargetingSettingsCopier
     {
-        internal static void CopyCoreRetargetSettings(RetargetingSettings settings, FBXVmdPipeline pipeline)
+        internal static void CopyCoreRetargetSettings(RetargetingSettings settings, FBXMotionPipeline pipeline)
         {
             settings.ShouldUseLegacyPoseSpaceFacingCorrection = pipeline.ShouldUseLegacyPoseSpaceFacingCorrection;
             settings.HeightOffset = pipeline.HeightOffset;
@@ -22,7 +22,7 @@ namespace Fbx2Vmd.FBXImporter
             settings.MaxGroundedFootLockStep = pipeline.MaxGroundedFootLockStep;
         }
 
-        internal static void CopyMuscleAndArmGuardSettings(RetargetingSettings settings, FBXVmdPipeline pipeline)
+        internal static void CopyMuscleAndArmGuardSettings(RetargetingSettings settings, FBXMotionPipeline pipeline)
         {
             settings.clampRetargetMusclesToHumanRange = pipeline.clampRetargetMusclesToHumanRange;
             settings.enableAnatomicalArmGuard = pipeline.enableAnatomicalArmGuard;
@@ -32,7 +32,7 @@ namespace Fbx2Vmd.FBXImporter
             settings.LowerArmTwistMuscleLimit = pipeline.LowerArmTwistMuscleLimit;
         }
 
-        internal static void CopyThumbGuardSettings(RetargetingSettings settings, FBXVmdPipeline pipeline)
+        internal static void CopyThumbGuardSettings(RetargetingSettings settings, FBXMotionPipeline pipeline)
         {
             settings.enableThumbAnatomicalGuard = pipeline.enableThumbAnatomicalGuard;
             settings.ThumbStretchMin = pipeline.ThumbStretchMin;
@@ -41,7 +41,7 @@ namespace Fbx2Vmd.FBXImporter
             settings.preserveManualFingerReferenceThumbMuscles = pipeline.preserveManualFingerReferenceThumbMuscles;
         }
 
-        internal static void CopyManualAnimatorPoseSettings(RetargetingSettings settings, FBXVmdPipeline pipeline)
+        internal static void CopyManualAnimatorPoseSettings(RetargetingSettings settings, FBXMotionPipeline pipeline)
         {
             settings.ShouldUseManualAnimatorFullBodyPoseReference = pipeline.ShouldUseManualAnimatorFullBodyPoseReference;
             settings.manualAnimatorFullBodyPoseReferenceWeight = pipeline.manualAnimatorFullBodyPoseReferenceWeight;
@@ -58,7 +58,7 @@ namespace Fbx2Vmd.FBXImporter
             settings.setHumanPoseRightLegTwistOutputReferenceMaxDelta = pipeline.setHumanPoseRightLegTwistOutputReferenceMaxDelta;
         }
 
-        internal static void CopyManualAnimatorHandSettings(RetargetingSettings settings, FBXVmdPipeline pipeline)
+        internal static void CopyManualAnimatorHandSettings(RetargetingSettings settings, FBXMotionPipeline pipeline)
         {
             settings.useManualAnimatorThumbLocalRotationReference = pipeline.useManualAnimatorThumbLocalRotationReference;
             settings.useManualAnimatorHandLocalRotationReference = pipeline.useManualAnimatorHandLocalRotationReference;
@@ -71,7 +71,7 @@ namespace Fbx2Vmd.FBXImporter
             settings.useManualAnimatorThumbBasePositionReference = pipeline.useManualAnimatorThumbBasePositionReference;
         }
 
-        internal static void CopyBodyPositionSettings(RetargetingSettings settings, FBXVmdPipeline pipeline)
+        internal static void CopyBodyPositionSettings(RetargetingSettings settings, FBXMotionPipeline pipeline)
         {
             settings.ShouldUseManualAnimatorHipsLocalPositionReference = pipeline.ShouldUseManualAnimatorHipsLocalPositionReference;
             settings.ShouldUseManualAnimatorBodyRotationReference = pipeline.ShouldUseManualAnimatorBodyRotationReference;
@@ -89,7 +89,7 @@ namespace Fbx2Vmd.FBXImporter
             settings.manualAnimatorHipsLocalPositionMaxOffset = pipeline.manualAnimatorHipsLocalPositionMaxOffset;
         }
 
-        internal static void CopyFootAndLegSegmentSettings(RetargetingSettings settings, FBXVmdPipeline pipeline)
+        internal static void CopyFootAndLegSegmentSettings(RetargetingSettings settings, FBXMotionPipeline pipeline)
         {
             settings.ShouldUseManualAnimatorFootHeightGroundingReference = pipeline.ShouldUseManualAnimatorFootHeightGroundingReference;
             settings.manualAnimatorFootHeightGroundingReferenceWeight = pipeline.manualAnimatorFootHeightGroundingReferenceWeight;
@@ -106,7 +106,7 @@ namespace Fbx2Vmd.FBXImporter
             CopyLowerLegAndFootDetailSettings(settings, pipeline);
         }
 
-        private static void CopyLowerLegAndFootDetailSettings(RetargetingSettings settings, FBXVmdPipeline pipeline)
+        private static void CopyLowerLegAndFootDetailSettings(RetargetingSettings settings, FBXMotionPipeline pipeline)
         {
             settings.manualAnimatorLeftLowerLegToFootSegmentDirectionReferenceMaxAngle = pipeline.manualAnimatorLeftLowerLegToFootSegmentDirectionReferenceMaxAngle;
             settings.manualAnimatorRightLowerLegToFootSegmentDirectionReferenceMaxAngle = pipeline.manualAnimatorRightLowerLegToFootSegmentDirectionReferenceMaxAngle;
@@ -125,13 +125,13 @@ namespace Fbx2Vmd.FBXImporter
             settings.manualAnimatorBipedIkFootPositionReferenceMaxOffset = pipeline.manualAnimatorBipedIkFootPositionReferenceMaxOffset;
         }
 
-        internal static void CopyEndpointPositionSettings(RetargetingSettings settings, FBXVmdPipeline pipeline)
+        internal static void CopyEndpointPositionSettings(RetargetingSettings settings, FBXMotionPipeline pipeline)
         {
             CopyPostEndpointSettings(settings, pipeline);
             CopyPreEndpointAndThumbGuardSettings(settings, pipeline);
         }
 
-        private static void CopyPostEndpointSettings(RetargetingSettings settings, FBXVmdPipeline pipeline)
+        private static void CopyPostEndpointSettings(RetargetingSettings settings, FBXMotionPipeline pipeline)
         {
             settings.usePostSetHumanPoseRightEndpointPositionReference = pipeline.usePostSetHumanPoseRightEndpointPositionReference;
             settings.postSetHumanPoseRightEndpointPositionReferenceWeight = pipeline.postSetHumanPoseRightEndpointPositionReferenceWeight;
@@ -145,7 +145,7 @@ namespace Fbx2Vmd.FBXImporter
             settings.postSetHumanPoseRightFootEvaluatorXzReferenceTargetMagnitude = pipeline.postSetHumanPoseRightFootEvaluatorXzReferenceTargetMagnitude;
         }
 
-        private static void CopyPreEndpointAndThumbGuardSettings(RetargetingSettings settings, FBXVmdPipeline pipeline)
+        private static void CopyPreEndpointAndThumbGuardSettings(RetargetingSettings settings, FBXMotionPipeline pipeline)
         {
             settings.usePreSetHumanPoseRightEndpointPositionReference = pipeline.usePreSetHumanPoseRightEndpointPositionReference;
             settings.preSetHumanPoseRightEndpointPositionReferenceWeight = pipeline.preSetHumanPoseRightEndpointPositionReferenceWeight;
@@ -170,7 +170,7 @@ namespace Fbx2Vmd.FBXImporter
             settings.logThumbLocalRotationGuardCorrections = pipeline.logThumbLocalRotationGuardCorrections;
         }
 
-        internal static void CopyStabilityAndGroundingSettings(RetargetingSettings settings, FBXVmdPipeline pipeline)
+        internal static void CopyStabilityAndGroundingSettings(RetargetingSettings settings, FBXMotionPipeline pipeline)
         {
             settings.clampRetargetRootDeltaSpikes = pipeline.clampRetargetRootDeltaSpikes;
             settings.MaxRetargetRootDeltaPerFrame = pipeline.MaxRetargetRootDeltaPerFrame;

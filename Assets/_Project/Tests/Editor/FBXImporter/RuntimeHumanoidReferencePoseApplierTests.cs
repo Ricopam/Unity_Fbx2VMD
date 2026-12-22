@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -9,7 +9,7 @@ namespace Tests.Editor.FBXImporter
     public class RuntimeHumanoidReferencePoseApplierTests
     {
         private const string ApplierTypeName =
-            "Fbx2Vmd.FBXImporter.RuntimeHumanoidReferencePoseApplier";
+            "FbxMotion.FBXImporter.RuntimeHumanoidReferencePoseApplier";
 
         [Test]
         public void Given_AnimatedHierarchy_When_ApplyingReferencePose_Then_UsesFirstClipSample()

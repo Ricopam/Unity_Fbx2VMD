@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -135,7 +135,7 @@ namespace Tests.Editor.Settings
             const string viewBuilderSourcePath =
                 "Assets/_Project/Scripts/Settings/MainRecordingSettingsPopupViewBuilder.cs";
             const string viewBuilderTypeName =
-                "Fbx2Vmd.Settings.MainRecordingSettingsPopupViewBuilder, Fbx2Vmd.Settings";
+                "FbxMotion.Settings.MainRecordingSettingsPopupViewBuilder, FbxMotion.Settings";
 
             Assert.That(File.Exists(viewBuilderSourcePath), Is.True, viewBuilderSourcePath);
             Assert.That(System.Type.GetType(viewBuilderTypeName), Is.Not.Null, viewBuilderTypeName);

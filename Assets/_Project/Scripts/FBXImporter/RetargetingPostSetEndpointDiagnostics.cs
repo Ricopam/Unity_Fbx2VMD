@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // PostSetHumanPose 우측 엔드포인트 위치 진단 스냅샷
     internal sealed class RetargetingPostSetEndpointDiagnostics

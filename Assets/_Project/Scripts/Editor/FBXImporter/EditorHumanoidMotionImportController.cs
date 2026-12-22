@@ -3,18 +3,18 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 에디터에서 FBX를 Humanoid 클립으로 준비하는 파일 임포트 경계를 담당함.
     /// </summary>
     internal sealed class EditorHumanoidMotionImportController
     {
-        private readonly FBXVmdPipeline _pipeline;
+        private readonly FBXMotionPipeline _pipeline;
         private readonly FBXImportController _importController;
 
         internal EditorHumanoidMotionImportController(
-            FBXVmdPipeline pipeline,
+            FBXMotionPipeline pipeline,
             FBXImportController importController)
         {
             _pipeline = pipeline ?? throw new ArgumentNullException(nameof(pipeline));
@@ -32,7 +32,7 @@ namespace Fbx2Vmd.FBXImporter
             }
 
             _pipeline.SetSessionState(
-                FBXVmdPipeline.FBXSessionState.Selected,
+                FBXMotionPipeline.FBXSessionState.Selected,
                 $"선택됨: {Path.GetFileName(sourcePath)}",
                 0.05f);
 
@@ -47,11 +47,11 @@ namespace Fbx2Vmd.FBXImporter
             }
 
             _pipeline.SetSessionState(
-                FBXVmdPipeline.FBXSessionState.Copied,
+                FBXMotionPipeline.FBXSessionState.Copied,
                 $"복제 완료: {Path.GetFileName(controlledPath)}",
                 0.15f);
             _pipeline.SetSessionState(
-                FBXVmdPipeline.FBXSessionState.LoadingFbx,
+                FBXMotionPipeline.FBXSessionState.LoadingFbx,
                 "Humanoid 클립 준비 중",
                 0.3f);
 
@@ -69,7 +69,7 @@ namespace Fbx2Vmd.FBXImporter
             }
 
             _pipeline.SetSessionState(
-                FBXVmdPipeline.FBXSessionState.AvatarReady,
+                FBXMotionPipeline.FBXSessionState.AvatarReady,
                 "Humanoid 클립 준비 완료",
                 0.7f);
 

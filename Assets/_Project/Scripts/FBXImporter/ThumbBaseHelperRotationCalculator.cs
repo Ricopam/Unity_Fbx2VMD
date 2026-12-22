@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 엄지 베이스 helper의 동기화와 안정화 목표 회전을 값 입력만으로 계산함.

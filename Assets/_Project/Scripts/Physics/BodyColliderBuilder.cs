@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// Humanoid 본 구조를 기반으로 MC2 신체 콜라이더를 자동 생성한다.

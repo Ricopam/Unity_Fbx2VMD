@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 썸 수동 레퍼런스의 에디터 훅 래퍼를 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

@@ -1,10 +1,10 @@
 using System;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     /// <summary>
     /// 기존 FBX 임포트 버튼과 같은 모양의 재생 제어를 Play Mode에 구성함.
@@ -25,7 +25,7 @@ namespace Fbx2Vmd.Settings
         private const float TimelineBottomMargin = 170f;
         private const float MinimumTimelineFontSize = 12f;
 
-        private FBXVmdPipeline _pipeline;
+        private FBXMotionPipeline _pipeline;
         private Button _recordButton;
         private Button _playPauseButton;
         private Button _stopButton;
@@ -34,7 +34,7 @@ namespace Fbx2Vmd.Settings
         private Text _legacyTimelineLabel;
 
         internal static HumanoidMotionPlaybackControlsView Ensure(
-            FBXVmdPipeline pipeline,
+            FBXMotionPipeline pipeline,
             Button importButton = null)
         {
             if (pipeline == null)
@@ -75,7 +75,7 @@ namespace Fbx2Vmd.Settings
             DestroyControlObject(_timelineSlider);
         }
 
-        private void Build(FBXVmdPipeline pipeline, Button template)
+        private void Build(FBXMotionPipeline pipeline, Button template)
         {
             Bind(pipeline);
             // 조작 버튼은 우하단에 위에서 아래로 쌓고, 타임라인은 좌하단에 둬
@@ -87,7 +87,7 @@ namespace Fbx2Vmd.Settings
             Refresh();
         }
 
-        private void Bind(FBXVmdPipeline pipeline)
+        private void Bind(FBXMotionPipeline pipeline)
         {
             _pipeline = pipeline;
         }

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // NaN 빌더·유한성 검사·벡터 유틸을 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

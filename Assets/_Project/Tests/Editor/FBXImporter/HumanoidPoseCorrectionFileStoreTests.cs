@@ -11,9 +11,9 @@ namespace Tests.Editor.FBXImporter
     public class HumanoidPoseCorrectionFileStoreTests
     {
         private const string DocumentTypeName =
-            "Fbx2Vmd.FBXImporter.HumanoidPoseCorrectionDocument";
+            "FbxMotion.FBXImporter.HumanoidPoseCorrectionDocument";
         private const string StoreTypeName =
-            "Fbx2Vmd.FBXImporter.HumanoidPoseCorrectionFileStore";
+            "FbxMotion.FBXImporter.HumanoidPoseCorrectionFileStore";
         private const float ValueTolerance = 0.0001f;
 
         [Test]
@@ -116,7 +116,7 @@ namespace Tests.Editor.FBXImporter
         {
             string path = Path.Combine(
                 Path.GetTempPath(),
-                "Fbx2VmdPoseCorrectionTests",
+                "FbxMotionPoseCorrectionTests",
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(path);
             return path;
@@ -135,7 +135,7 @@ namespace Tests.Editor.FBXImporter
 
         private static Type RequireType(string fullName)
         {
-            Type type = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
+            Type type = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
                 fullName,
                 throwOnError: false);
             Assert.That(type, Is.Not.Null, $"{fullName} 타입이 필요합니다.");

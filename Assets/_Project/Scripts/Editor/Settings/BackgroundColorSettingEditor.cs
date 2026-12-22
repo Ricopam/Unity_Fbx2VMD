@@ -1,9 +1,9 @@
-using Fbx2Vmd.EditorTools;
-using Fbx2Vmd.Settings;
+using FbxMotion.EditorTools;
+using FbxMotion.Settings;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     [CustomEditor(typeof(BackgroundColorSetting))]
     [CanEditMultipleObjects]

@@ -3,7 +3,7 @@ using System.IO;
 using System.Security.Cryptography;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     internal sealed partial class HumanoidMotionPlaybackController
     {

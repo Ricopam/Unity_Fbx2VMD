@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     internal static class GraphicSettingCameraFramingApplier
     {

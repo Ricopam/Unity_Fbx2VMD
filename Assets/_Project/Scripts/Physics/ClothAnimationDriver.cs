@@ -1,7 +1,7 @@
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 곡/클립 시간에 따라 MC2 애니메이션 노출 프로퍼티 7종을 구동하고
@@ -17,7 +17,8 @@ namespace Fbx2Vmd.ClothPhysics
         [Header("대상")]
         public CharacterPhysicsSetup target;
         [Tooltip("FBX 재생 파이프라인 — 지정하면 재생 시간·클립 변경을 자동 추적")]
-        public Fbx2Vmd.FBXImporter.FBXVmdPipeline vmdPipeline;
+        [UnityEngine.Serialization.FormerlySerializedAs("vmdPipeline")]
+        public FbxMotion.FBXImporter.FBXMotionPipeline motionPipeline;
 
         [Header("클립 구동 커브 (시간 0~1 = 클립 처음~끝, 비워두면 해당 값 미구동)")]
         public AnimationCurve blendWeight;
@@ -41,12 +42,12 @@ namespace Fbx2Vmd.ClothPhysics
 
         void Update()
         {
-            if (vmdPipeline == null || !vmdPipeline.IsImportedMotionPlaying)
+            if (motionPipeline == null || !motionPipeline.IsImportedMotionPlaying)
                 return;
-            float len = Mathf.Max(vmdPipeline.ImportedMotionClipLengthSeconds, 0.001f);
+            float len = Mathf.Max(motionPipeline.ImportedMotionClipLengthSeconds, 0.001f);
             ApplyClipTime(
-                vmdPipeline.ImportedMotionCurrentTimeSeconds / len,
-                vmdPipeline.ImportedMotionClipName);
+                motionPipeline.ImportedMotionCurrentTimeSeconds / len,
+                motionPipeline.ImportedMotionClipName);
         }
 
         /// <summary>
@@ -59,8 +60,8 @@ namespace Fbx2Vmd.ClothPhysics
                 DoReset($"클립 변경: {clipName}");
             if (lastNormalizedTime >= 0f)
             {
-                float len = vmdPipeline != null
-                    ? Mathf.Max(vmdPipeline.ImportedMotionClipLengthSeconds, 0.001f) : 1f;
+                float len = motionPipeline != null
+                    ? Mathf.Max(motionPipeline.ImportedMotionClipLengthSeconds, 0.001f) : 1f;
                 if (ShouldReset(lastNormalizedTime, normalizedTime, len, seekResetThreshold))
                     DoReset($"시간 점프 {Mathf.Abs(normalizedTime - lastNormalizedTime) * len:F2}s");
             }

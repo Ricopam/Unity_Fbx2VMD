@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -24,8 +24,8 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_FootAndToesReference_When_CalculatingPosition_Then_RecordsEachCorrectionStage()
         {
-            Type diagnosticsType = GetRequiredType("Fbx2Vmd.FBXImporter.RetargetingEndpointDiagnostics");
-            Type snapshotType = GetRequiredType("Fbx2Vmd.FBXImporter.RetargetingEndpointDiagnosticSnapshot");
+            Type diagnosticsType = GetRequiredType("FbxMotion.FBXImporter.RetargetingEndpointDiagnostics");
+            Type snapshotType = GetRequiredType("FbxMotion.FBXImporter.RetargetingEndpointDiagnosticSnapshot");
             MethodInfo method = diagnosticsType.GetMethod(
                 "TryCalculateReferencePosition",
                 StaticNonPublic,
@@ -177,8 +177,8 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_EvaluatorXzReference_When_CalculatingPosition_Then_RecordsNormalizedCorrection()
         {
-            Type diagnosticsType = GetRequiredType("Fbx2Vmd.FBXImporter.RetargetingEndpointDiagnostics");
-            Type snapshotType = GetRequiredType("Fbx2Vmd.FBXImporter.RetargetingEndpointDiagnosticSnapshot");
+            Type diagnosticsType = GetRequiredType("FbxMotion.FBXImporter.RetargetingEndpointDiagnostics");
+            Type snapshotType = GetRequiredType("FbxMotion.FBXImporter.RetargetingEndpointDiagnosticSnapshot");
             MethodInfo method = diagnosticsType.GetMethod(
                 "TryCalculateEvaluatorXzReferencePosition",
                 StaticNonPublic,
@@ -453,8 +453,8 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_EndpointDiagnosticCalculation_When_CheckingOwnership_Then_UsesDedicatedType()
         {
-            Type diagnosticsType = GetRequiredType("Fbx2Vmd.FBXImporter.RetargetingEndpointDiagnostics");
-            Type snapshotType = GetRequiredType("Fbx2Vmd.FBXImporter.RetargetingEndpointDiagnosticSnapshot");
+            Type diagnosticsType = GetRequiredType("FbxMotion.FBXImporter.RetargetingEndpointDiagnostics");
+            Type snapshotType = GetRequiredType("FbxMotion.FBXImporter.RetargetingEndpointDiagnosticSnapshot");
 
             Assert.That(
                 diagnosticsType.GetMember("TryCalculateReferencePosition", StaticNonPublic),
@@ -512,7 +512,7 @@ namespace Tests.Editor.FBXImporter
             float positiveZScale,
             out Vector3 nextFootPosition)
         {
-            Type diagnosticsType = GetRequiredType("Fbx2Vmd.FBXImporter.RetargetingEndpointDiagnostics");
+            Type diagnosticsType = GetRequiredType("FbxMotion.FBXImporter.RetargetingEndpointDiagnostics");
             MethodInfo method = diagnosticsType.GetMethod(
                 "TryCalculateReferencePosition",
                 StaticNonPublic,
@@ -559,7 +559,7 @@ namespace Tests.Editor.FBXImporter
             float toesBlendWeight,
             out Vector3 nextFootPosition)
         {
-            Type diagnosticsType = GetRequiredType("Fbx2Vmd.FBXImporter.RetargetingEndpointDiagnostics");
+            Type diagnosticsType = GetRequiredType("FbxMotion.FBXImporter.RetargetingEndpointDiagnostics");
             MethodInfo method = diagnosticsType.GetMethod(
                 "TryCalculateReferencePosition",
                 StaticNonPublic,
@@ -606,7 +606,7 @@ namespace Tests.Editor.FBXImporter
             float maxOffset,
             out Vector3 nextFootPosition)
         {
-            Type diagnosticsType = GetRequiredType("Fbx2Vmd.FBXImporter.RetargetingEndpointDiagnostics");
+            Type diagnosticsType = GetRequiredType("FbxMotion.FBXImporter.RetargetingEndpointDiagnostics");
             MethodInfo method = diagnosticsType.GetMethod(
                 "TryCalculateEvaluatorXzReferencePosition",
                 StaticNonPublic,
@@ -649,7 +649,7 @@ namespace Tests.Editor.FBXImporter
             out Vector3 delta,
             out float magnitude)
         {
-            Type diagnosticsType = GetRequiredType("Fbx2Vmd.FBXImporter.RetargetingEndpointDiagnostics");
+            Type diagnosticsType = GetRequiredType("FbxMotion.FBXImporter.RetargetingEndpointDiagnostics");
             MethodInfo method = diagnosticsType.GetMethod(
                 "TryFindFirstStagePositionJump",
                 StaticNonPublic,
@@ -694,7 +694,7 @@ namespace Tests.Editor.FBXImporter
             Vector3 afterToesPosition,
             float maxAllowedIncrease)
         {
-            Type diagnosticsType = GetRequiredType("Fbx2Vmd.FBXImporter.RetargetingEndpointDiagnostics");
+            Type diagnosticsType = GetRequiredType("FbxMotion.FBXImporter.RetargetingEndpointDiagnostics");
             MethodInfo method = diagnosticsType.GetMethod(
                 "ShouldKeepHipsLocalPositionReferenceByTargetGap",
                 StaticNonPublic,

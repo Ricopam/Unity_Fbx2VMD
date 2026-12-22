@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 프레임 스테이지 진단 스냅샷/리셋을 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

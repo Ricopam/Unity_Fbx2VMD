@@ -1,9 +1,9 @@
 using System.Collections;
 using System.Reflection;
-using Fbx2Vmd.CharacterLibrary;
+using FbxMotion.CharacterLibrary;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 캐릭터 라이브러리로 교체된 캐릭터에 씬 캐릭터와 같은 물리 설정을 붙임.

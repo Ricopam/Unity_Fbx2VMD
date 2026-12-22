@@ -1,6 +1,6 @@
 using UnityEditor;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 에디터 Humanoid 모션의 루트 회전과 높이 이동을 본 자세에 보존함.

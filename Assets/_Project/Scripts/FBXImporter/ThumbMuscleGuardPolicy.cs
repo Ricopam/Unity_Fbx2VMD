@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 썸 근육(muscle) 값의 해부학적 클램프와 포즈셰이핑 억제 게이트를 담당하는 런타임 정책.

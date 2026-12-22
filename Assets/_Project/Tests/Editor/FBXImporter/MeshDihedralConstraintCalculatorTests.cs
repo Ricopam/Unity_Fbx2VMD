@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -9,7 +9,7 @@ namespace Tests.Editor.FBXImporter
     public class MeshDihedralConstraintCalculatorTests
     {
         private const string CalculatorTypeName =
-            "Fbx2Vmd.FBXImporter.MeshDihedralConstraintCalculator";
+            "FbxMotion.FBXImporter.MeshDihedralConstraintCalculator";
 
         [Test]
         public void Given_FoldedSurface_When_CalculatingAngle_Then_ReturnsExpectedDihedralAngle()

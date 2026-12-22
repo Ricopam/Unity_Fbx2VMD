@@ -4,9 +4,9 @@ using System;
 using System.IO;
 using System.Linq;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
-    public partial class FBXVmdPipeline
+    public partial class FBXMotionPipeline
     {
         public bool TryPlayImportedMotion()
         {

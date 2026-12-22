@@ -12,7 +12,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-UA = "Fbx2Vmd-LipSync/1.0 (local editor tool)"
+UA = "FbxMotion-LipSync/1.0 (local editor tool)"
 LRC_TAG = re.compile(r"\[([^\[\]]*)\]")
 LRC_TIME = re.compile(r"^(\d+):(\d+(?:\.\d+)?)$")
 

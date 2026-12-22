@@ -4,7 +4,7 @@ using System.Text;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 검증용 동작 시퀀스 — 회전·팔 휘두름·몸 굽힘을 순차 재생하며

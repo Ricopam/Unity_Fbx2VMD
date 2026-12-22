@@ -3,13 +3,13 @@ using UnityEngine.Serialization;
 using System;
 using System.IO;
 using System.Linq;
-using Fbx2Vmd.Recording;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Recording;
+using FbxMotion.Profiling;
 
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
-    public partial class FBXVmdPipeline
+    public partial class FBXMotionPipeline
 {
 
         public bool TryLoadImportedMotionPoseCorrections(

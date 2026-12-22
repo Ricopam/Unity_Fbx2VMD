@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using VRM;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 모델 내장 스프링본(UniVRM 0.x VRMSpringBone)이 시뮬레이션하는 본을 수집한다.

@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
-namespace Fbx2Vmd.Tests.PlayMode
+namespace FbxMotion.Tests.PlayMode
 {
     /// <summary>
     /// 빌드 등록 씬을 PlayMode에서 실제 로드·수 프레임 재생·카메라 렌더까지 수행하는 회귀 스모크.

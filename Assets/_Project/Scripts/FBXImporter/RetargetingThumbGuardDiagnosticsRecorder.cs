@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 썸 가드 경로가 계산한 값을 RetargetingThumbGuardDiagnostics에 좌우·본별로 분기해 기록하는 기록자.

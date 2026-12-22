@@ -5,7 +5,7 @@ using System.IO;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.LipSync
+namespace FbxMotion.LipSync
 {
     /// <summary>
     /// 보컬 분리/정제 같은 장시간 외부 프로세스의 신원(PID·시작 시각·작업 키)을

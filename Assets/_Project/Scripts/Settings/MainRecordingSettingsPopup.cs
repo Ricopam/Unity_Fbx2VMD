@@ -1,12 +1,12 @@
 using System.Collections.Generic;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.Serialization;
 using UnityEngine.UI;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     [DisallowMultipleComponent]
     public sealed partial class MainRecordingSettingsPopup : MonoBehaviour, IBeginDragHandler, IDragHandler
@@ -14,7 +14,7 @@ namespace Fbx2Vmd.Settings
         [SerializeField] private bool openOnStart = true;
         [FormerlySerializedAs("recodingSetting")]
         [SerializeField] private RecordingSetting recordingSetting;
-        [SerializeField] private FBXVmdPipeline fileManager;
+        [SerializeField] private FBXMotionPipeline fileManager;
 
         private readonly List<Button> cardButtons = new List<Button>();
         private RectTransform panelRoot;
@@ -27,7 +27,7 @@ namespace Fbx2Vmd.Settings
         public bool IsOpen => isOpen;
         public bool OpenOnStart => openOnStart;
         public RecordingSetting RecordingSetting => recordingSetting;
-        public FBXVmdPipeline FBXVmdPipeline => MainRecordingSettingsActions.ResolveFBXVmdPipeline(recordingSetting, fileManager);
+        public FBXMotionPipeline FBXMotionPipeline => MainRecordingSettingsActions.ResolveFBXMotionPipeline(recordingSetting, fileManager);
 
         private void Awake()
         {
@@ -47,7 +47,7 @@ namespace Fbx2Vmd.Settings
             return MainRecordingSettingsPopupSceneResolver.EnsurePopup(owner);
         }
 
-        public void Bind(RecordingSetting owner, FBXVmdPipeline manager)
+        public void Bind(RecordingSetting owner, FBXMotionPipeline manager)
         {
             if (owner != null)
             {

@@ -1,6 +1,6 @@
 using System;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     public sealed class FBXImportException : Exception
     {

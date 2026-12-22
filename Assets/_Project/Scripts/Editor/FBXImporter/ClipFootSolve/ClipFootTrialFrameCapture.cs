@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 지정한 프레임 구간에서 하체를 비추는 임시 카메라로 현재 자세를 PNG로 저장함.

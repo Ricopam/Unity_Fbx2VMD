@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
 public static class GraphicMaterialShaderController
     {

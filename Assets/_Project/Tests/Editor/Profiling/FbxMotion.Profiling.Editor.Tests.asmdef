@@ -1,12 +1,12 @@
 {
-    "name": "Fbx2Vmd.Profiling.Editor.Tests",
-    "rootNamespace": "Fbx2Vmd.Tests.Editor.Profiling",
+    "name": "FbxMotion.Profiling.Editor.Tests",
+    "rootNamespace": "FbxMotion.Tests.Editor.Profiling",
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Unity.PerformanceTesting",
         "Unity.PerformanceTesting.Editor",
-        "Fbx2Vmd.Profiling"
+        "FbxMotion.Profiling"
     ],
     "includePlatforms": [
         "Editor"

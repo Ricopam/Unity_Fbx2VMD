@@ -4,7 +4,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Rendering.Universal;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     [DisallowMultipleComponent]
     public sealed partial class GraphicSetting : MonoBehaviour

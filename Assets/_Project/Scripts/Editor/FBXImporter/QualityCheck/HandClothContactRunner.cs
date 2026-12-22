@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
-using Fbx2Vmd.ClothPhysics;
+using FbxMotion.ClothPhysics;
 using MagicaCloth2;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 준비된 재생을 한 프레임씩 차례로 넘기며(천 물리가 이어서 돎) 손과 치마의 겹침을 CSV로 남김.
@@ -100,7 +100,7 @@ namespace Fbx2Vmd.FBXImporter
         internal static bool TryStart(string ranges, string csvPath, string label, out string message)
         {
             message = null;
-            FBXVmdPipeline pipeline = UnityEngine.Object.FindFirstObjectByType<FBXVmdPipeline>();
+            FBXMotionPipeline pipeline = UnityEngine.Object.FindFirstObjectByType<FBXMotionPipeline>();
             if (_active != null || ClipFootProductCaptureRunner.IsRunning || MotionQualityCheckRunner.IsRunning)
                 message = "다른 검사가 진행 중입니다.";
             else if (!EditorApplication.isPlaying || pipeline == null || pipeline.targetCharacter == null)

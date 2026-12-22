@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 기준 자세 대비 국소 면 쌍의 심한 엣지 압축을 크기 독립적으로 판정함.

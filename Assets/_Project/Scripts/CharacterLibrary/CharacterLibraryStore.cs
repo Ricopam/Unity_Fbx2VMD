@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 캐릭터 라이브러리 JSON의 원자적 저장/복원. MainRecordingSettingsStore와 같은 계약:

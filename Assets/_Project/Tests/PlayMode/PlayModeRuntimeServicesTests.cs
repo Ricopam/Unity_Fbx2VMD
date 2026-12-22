@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
-namespace Fbx2Vmd.Tests.PlayMode
+namespace FbxMotion.Tests.PlayMode
 {
     /// <summary>
     /// 런타임 자동 초기화 경로 검증: Magica Cloth 2 매니저, uLipSync 플레이 스텝.

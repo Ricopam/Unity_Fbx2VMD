@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // HumanPose 클램프·해부 가드·트위스트 레퍼런스를 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

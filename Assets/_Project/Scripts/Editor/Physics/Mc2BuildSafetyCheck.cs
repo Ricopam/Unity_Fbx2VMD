@@ -1,12 +1,12 @@
 using System.IO;
 using System.Text;
-using Fbx2Vmd.ClothPhysics;
+using FbxMotion.ClothPhysics;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-namespace Fbx2Vmd.EditorPhysics
+namespace FbxMotion.EditorPhysics
 {
     /// <summary>
     /// MC2/Burst 배포 안전 점검.
@@ -17,7 +17,7 @@ namespace Fbx2Vmd.EditorPhysics
     /// </summary>
     public static class Mc2BuildSafetyCheck
     {
-        [MenuItem("Fbx2Vmd/MC2 QA/빌드 안전 점검")]
+        [MenuItem("FbxMotion/MC2 QA/빌드 안전 점검")]
         public static void Run()
         {
             var sb = new StringBuilder("[MC2 빌드 안전 점검]\n");

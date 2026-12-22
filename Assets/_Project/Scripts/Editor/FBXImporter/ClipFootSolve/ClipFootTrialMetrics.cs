@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>한 방식(보정 전·현재 제품·시제품)으로 재생한 전 프레임 측정값.</summary>
     internal sealed class ClipFootTrialTrack

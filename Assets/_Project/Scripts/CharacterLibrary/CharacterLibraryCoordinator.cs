@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using UnityEngine;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 캐릭터 라이브러리 선택 로드를 오케스트레이션하는 씬 컴포넌트.
@@ -23,8 +23,8 @@ namespace Fbx2Vmd.CharacterLibrary
             Failed,
         }
 
-        [Tooltip("비어 있으면 씬에서 FBXVmdPipeline을 찾습니다.")]
-        [SerializeField] private FBXVmdPipeline _pipeline;
+        [Tooltip("비어 있으면 씬에서 FBXMotionPipeline을 찾습니다.")]
+        [SerializeField] private FBXMotionPipeline _pipeline;
 
         [Tooltip("씬에 직접 배치한 경우에만, Play 시작 시 마지막으로 사용한 라이브러리 캐릭터를 자동으로 다시 불러옵니다.")]
         [SerializeField] private bool _autoLoadLastCharacter = true;
@@ -191,7 +191,7 @@ namespace Fbx2Vmd.CharacterLibrary
 
             if (!EnsurePipeline())
             {
-                _lastError = "씬에 FBXVmdPipeline이 없습니다.";
+                _lastError = "씬에 FBXMotionPipeline이 없습니다.";
                 SetState(LoadState.Failed);
                 return false;
             }
@@ -255,7 +255,7 @@ namespace Fbx2Vmd.CharacterLibrary
             if (!EnsurePipeline())
             {
                 CharacterLoader.DestroyResult(result);
-                _lastError = "로드 중 FBXVmdPipeline이 사라졌습니다.";
+                _lastError = "로드 중 FBXMotionPipeline이 사라졌습니다.";
                 SetState(LoadState.Failed);
                 return false;
             }
@@ -340,7 +340,7 @@ namespace Fbx2Vmd.CharacterLibrary
             }
             if (!EnsurePipeline())
             {
-                _lastError = "씬에 FBXVmdPipeline이 없습니다.";
+                _lastError = "씬에 FBXMotionPipeline이 없습니다.";
                 return false; }
             bool restored = CharacterLibrarySceneBinding.Restore( _pipeline, out bool removedLibraryCharacter);
             if (restored || removedLibraryCharacter)
@@ -369,7 +369,7 @@ namespace Fbx2Vmd.CharacterLibrary
         /// <summary>
         /// 창의 프리셋 캡처 등이 쓰는 바인딩된 파이프라인 접근자.
         /// </summary>
-        public FBXVmdPipeline BoundPipeline => EnsurePipeline() ? _pipeline : null;
+        public FBXMotionPipeline BoundPipeline => EnsurePipeline() ? _pipeline : null;
 
         /// <summary>
         /// 기본 프리셋을 읽어 파이프라인·캐릭터·유휴 가드에 적용한다.
@@ -426,7 +426,7 @@ namespace Fbx2Vmd.CharacterLibrary
                 return true;
             }
 
-            _pipeline = FindFirstObjectByType<FBXVmdPipeline>(FindObjectsInactive.Include);
+            _pipeline = FindFirstObjectByType<FBXMotionPipeline>(FindObjectsInactive.Include);
             return _pipeline != null;
         }
 

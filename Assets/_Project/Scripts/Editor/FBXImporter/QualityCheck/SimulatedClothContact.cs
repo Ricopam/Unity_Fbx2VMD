@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 물리로 움직인 천(구운 메시 정점)에 점이 파고든 깊이를 재는 순수 계산.

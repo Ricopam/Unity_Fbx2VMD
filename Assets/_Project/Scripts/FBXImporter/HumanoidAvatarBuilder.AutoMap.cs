@@ -2,9 +2,9 @@ using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Profiling;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     public static partial class HumanoidAvatarBuilder
     {

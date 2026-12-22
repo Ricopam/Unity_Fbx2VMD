@@ -1,5 +1,5 @@
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Retargeting;
+using FbxMotion.FBXImporter;
+using FbxMotion.Retargeting;
 using NUnit.Framework;
 using System;
 using System.Reflection;

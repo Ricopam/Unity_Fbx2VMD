@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 커플링 다이히드럴 계산의 레스트 변형률 에지 구성 partial.
     internal static partial class NativeSkinningCoupledDihedralProjectionCalculator

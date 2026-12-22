@@ -1,10 +1,10 @@
 using System.IO;
 using System.Text;
-using Fbx2Vmd.ClothPhysics;
+using FbxMotion.ClothPhysics;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.EditorPhysics
+namespace FbxMotion.EditorPhysics
 {
     /// <summary>
     /// 생성된 클로스의 파라미터 스냅샷을 저장·비교하는 에디터 메뉴.
@@ -15,7 +15,7 @@ namespace Fbx2Vmd.EditorPhysics
     {
         const string RootDir = "Docs/Workflow/Local/snapshots";
 
-        [MenuItem("Fbx2Vmd/MC2 QA/클로스 파라미터 스냅샷 저장")]
+        [MenuItem("FbxMotion/MC2 QA/클로스 파라미터 스냅샷 저장")]
         static void SaveSnapshots()
         {
             var setup = FindSetup();
@@ -37,7 +37,7 @@ namespace Fbx2Vmd.EditorPhysics
             Debug.Log($"[MC2 QA] 스냅샷 {n}개 저장 → {dir}");
         }
 
-        [MenuItem("Fbx2Vmd/MC2 QA/저장 스냅샷과 현재 상태 비교")]
+        [MenuItem("FbxMotion/MC2 QA/저장 스냅샷과 현재 상태 비교")]
         static void DiffSnapshots()
         {
             var setup = FindSetup();

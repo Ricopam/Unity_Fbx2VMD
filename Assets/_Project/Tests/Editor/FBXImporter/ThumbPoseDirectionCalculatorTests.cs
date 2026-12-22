@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -134,7 +134,7 @@ namespace Tests.Editor.FBXImporter
             out Vector3 correctedDirection)
         {
             Type calculatorType = typeof(HumanoidThumbDeformationGuard).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.ThumbPoseDirectionCalculator",
+                "FbxMotion.FBXImporter.ThumbPoseDirectionCalculator",
                 throwOnError: false);
             Assert.That(calculatorType, Is.Not.Null);
 
@@ -168,7 +168,7 @@ namespace Tests.Editor.FBXImporter
             out Vector3 correctedDirection)
         {
             Type calculatorType = typeof(HumanoidThumbDeformationGuard).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.ThumbPoseDirectionCalculator",
+                "FbxMotion.FBXImporter.ThumbPoseDirectionCalculator",
                 throwOnError: false);
             Assert.That(calculatorType, Is.Not.Null);
 

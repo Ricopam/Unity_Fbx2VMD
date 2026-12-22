@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.IO;
@@ -149,7 +149,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_E2eEnvironmentEvidence_When_Serializing_Then_IncludesPlaybackRateFields()
         {
             Type type = typeof(FbxPlaybackSmokeRunner).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.FbxPlaybackSmokeRunner+E2eEnvironmentEvidence",
+                "FbxMotion.FBXImporter.FbxPlaybackSmokeRunner+E2eEnvironmentEvidence",
                 throwOnError: false);
             Assert.That(type, Is.Not.Null,
                 "E2E 환경 증거 타입이 필요합니다.");
@@ -167,7 +167,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_E2eEnvironmentEvidence_When_Serializing_Then_IncludesThumbGuardFields()
         {
             Type type = typeof(FbxPlaybackSmokeRunner).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.FbxPlaybackSmokeRunner+E2eEnvironmentEvidence",
+                "FbxMotion.FBXImporter.FbxPlaybackSmokeRunner+E2eEnvironmentEvidence",
                 throwOnError: false);
             Assert.That(type, Is.Not.Null,
                 "E2E 환경 증거 타입이 필요합니다.");
@@ -213,11 +213,11 @@ namespace Tests.Editor.FBXImporter
 
         private static Type FindRuntimeType(string typeName)
         {
-            Type type = typeof(Fbx2Vmd.FBXImporter.UnityManualRefreshGuard).Assembly.GetType(
-                    $"Fbx2Vmd.FBXImporter.{typeName}",
+            Type type = typeof(FbxMotion.FBXImporter.UnityManualRefreshGuard).Assembly.GetType(
+                    $"FbxMotion.FBXImporter.{typeName}",
                     throwOnError: false)
-                ?? typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                    $"Fbx2Vmd.FBXImporter.{typeName}",
+                ?? typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                    $"FbxMotion.FBXImporter.{typeName}",
                     throwOnError: false);
             Assert.That(type, Is.Not.Null, typeName);
             return type;

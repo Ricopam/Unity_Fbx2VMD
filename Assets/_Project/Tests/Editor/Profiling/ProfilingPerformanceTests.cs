@@ -4,12 +4,12 @@ using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.Profiling;
+using FbxMotion.Profiling;
 using NUnit.Framework;
 using Unity.PerformanceTesting;
 using UnityEngine;
 
-namespace Fbx2Vmd.Tests.Editor.Profiling
+namespace FbxMotion.Tests.Editor.Profiling
 {
     /// <summary>
     /// 프로파일링 계측 자체의 비용과, 대표 파이프라인 구간(FBX 파싱, 본 매핑 로드)의 성능 회귀를 감시합니다.
@@ -97,7 +97,7 @@ namespace Fbx2Vmd.Tests.Editor.Profiling
             }
 
             Type importerType = Type.GetType(
-                "Fbx2Vmd.FBXImporter.AssimpFBXImporter, Fbx2Vmd.FBXImporter");
+                "FbxMotion.FBXImporter.AssimpFBXImporter, FbxMotion.FBXImporter");
             Assert.IsNotNull(importerType, "AssimpFBXImporter 타입을 찾지 못했습니다.");
             MethodInfo inspectMethod = importerType.GetMethod(
                 "InspectAnimationFile",
@@ -128,7 +128,7 @@ namespace Fbx2Vmd.Tests.Editor.Profiling
         public void BoneMapping_Load_Regression()
         {
             Type controllerType = Type.GetType(
-                "Fbx2Vmd.FBXImporter.FBXImportController, Fbx2Vmd.FBXImporter");
+                "FbxMotion.FBXImporter.FBXImportController, FbxMotion.FBXImporter");
             Assert.IsNotNull(controllerType, "FBXImportController 타입을 찾지 못했습니다.");
             MethodInfo loadMethod = controllerType.GetMethod(
                 "LoadBoneMappingRuntime",
@@ -699,7 +699,7 @@ namespace Fbx2Vmd.Tests.Editor.Profiling
         {
             // Assembly-CSharp-Editor 내부 타입이라 리플렉션으로 접근한다(기존 테스트 패턴과 동일).
             Type windowType = Type.GetType(
-                "Fbx2Vmd.Profiling.EditorTools.ProfilingReportWindow, Assembly-CSharp-Editor");
+                "FbxMotion.Profiling.EditorTools.ProfilingReportWindow, Assembly-CSharp-Editor");
             Assert.IsNotNull(windowType, "ProfilingReportWindow 타입을 찾지 못했습니다.");
             MethodInfo loadMethod = windowType.GetMethod(
                 "LoadJevDiagnosis", BindingFlags.Instance | BindingFlags.NonPublic);

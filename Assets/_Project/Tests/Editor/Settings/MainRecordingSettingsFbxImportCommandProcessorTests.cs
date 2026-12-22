@@ -1,7 +1,7 @@
 using System;
 using System.IO;
 using System.Reflection;
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using NUnit.Framework;
 
 namespace Tests.Editor.Settings
@@ -9,7 +9,7 @@ namespace Tests.Editor.Settings
     public sealed class MainRecordingSettingsFbxImportCommandProcessorTests
     {
         private const string ProcessorTypeName =
-            "Fbx2Vmd.Settings.MainRecordingSettingsFbxImportCommandProcessor, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.MainRecordingSettingsFbxImportCommandProcessor, FbxMotion.Settings";
         private const string ProcessorSourcePath =
             "Assets/_Project/Scripts/Settings/MainRecordingSettingsFbxImportCommandProcessor.cs";
         private const string RecordingSettingSourcePath =
@@ -101,7 +101,7 @@ namespace Tests.Editor.Settings
             Assert.That(processorSource, Does.Not.Contain("UnityEngine"));
             Assert.That(processorSource, Does.Not.Contain("System.IO"));
             Assert.That(processorSource, Does.Not.Contain("MainRecordingSettingsStore"));
-            Assert.That(processorSource, Does.Not.Contain("using Fbx2Vmd.FBXImporter"));
+            Assert.That(processorSource, Does.Not.Contain("using FbxMotion.FBXImporter"));
 
             Assert.That(recordingSettingSource,
                 Does.Not.Contain("private bool TryApplyPendingSharedSettingsCommand("));

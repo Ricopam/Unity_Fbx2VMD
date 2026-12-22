@@ -113,7 +113,7 @@ namespace Tests.Editor.FBXImporter
             {
                 hideFlags = HideFlags.HideAndDontSave
             };
-            Fbx2Vmd.FBXImporter.FBXVmdPipeline pipeline = null;
+            FbxMotion.FBXImporter.FBXMotionPipeline pipeline = null;
 
             try
             {
@@ -122,7 +122,7 @@ namespace Tests.Editor.FBXImporter
                 bool[] enabledStates = renderers
                     .Select(renderer => renderer.enabled)
                     .ToArray();
-                pipeline = host.AddComponent<Fbx2Vmd.FBXImporter.FBXVmdPipeline>();
+                pipeline = host.AddComponent<FbxMotion.FBXImporter.FBXMotionPipeline>();
                 Invoke(
                     pipeline,
                     "PrepareEditorHumanoidPlayback",
@@ -174,11 +174,11 @@ namespace Tests.Editor.FBXImporter
             {
                 hideFlags = HideFlags.HideAndDontSave
             };
-            Fbx2Vmd.FBXImporter.FBXVmdPipeline pipeline = null;
+            FbxMotion.FBXImporter.FBXMotionPipeline pipeline = null;
 
             try
             {
-                pipeline = host.AddComponent<Fbx2Vmd.FBXImporter.FBXVmdPipeline>();
+                pipeline = host.AddComponent<FbxMotion.FBXImporter.FBXMotionPipeline>();
                 Invoke(
                     pipeline,
                     "PrepareEditorHumanoidPlayback",
@@ -245,11 +245,11 @@ namespace Tests.Editor.FBXImporter
 
         private static Type RequireProductType(string shortName)
         {
-            Type type = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                    "Fbx2Vmd.FBXImporter." + shortName,
+            Type type = typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                    "FbxMotion.FBXImporter." + shortName,
                     throwOnError: false) ??
-                typeof(Fbx2Vmd.FBXImporter.FbxEditorFeatureWiring).Assembly.GetType(
-                    "Fbx2Vmd.FBXImporter." + shortName,
+                typeof(FbxMotion.FBXImporter.FbxEditorFeatureWiring).Assembly.GetType(
+                    "FbxMotion.FBXImporter." + shortName,
                     throwOnError: false);
             Assert.That(type, Is.Not.Null, $"{shortName} 제품 타입이 필요합니다.");
             return type;

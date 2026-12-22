@@ -108,8 +108,8 @@ namespace Tests.Editor.FBXImporter
         private static bool InvokeTryCalculate(object[] arguments)
         {
             Type calculatorType =
-                typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline).Assembly.GetType(
-                    "Fbx2Vmd.FBXImporter.HumanoidArmSwingCorrectionCalculator",
+                typeof(FbxMotion.FBXImporter.FBXMotionPipeline).Assembly.GetType(
+                    "FbxMotion.FBXImporter.HumanoidArmSwingCorrectionCalculator",
                     throwOnError: false);
             Assert.That(calculatorType, Is.Not.Null,
                 "팔 방향을 Twist 없이 정렬하는 순수 Swing 계산기가 필요합니다.");

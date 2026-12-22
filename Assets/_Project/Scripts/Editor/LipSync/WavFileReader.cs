@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 
-namespace Fbx2Vmd.LipSync
+namespace FbxMotion.LipSync
 {
     /// <summary>
     /// Assets 밖의 WAV 파일을 AudioClip으로 읽는다(PCM16/float32, RIFF/WAVE만).

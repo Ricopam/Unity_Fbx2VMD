@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 타겟 아바타의 본/트랜스폼 조회·정규화를 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

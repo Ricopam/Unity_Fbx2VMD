@@ -7,7 +7,7 @@ using System.Text;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 외부에서 추출한 레퍼런스 영상 프레임(PNG 열)과 Unity 출력을 프레임 정렬해

@@ -1,7 +1,7 @@
 using System.Text;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     public partial class HumanoidThumbDeformationGuard
     {

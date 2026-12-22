@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     public sealed partial class MainRecordingSettingsCompanionController
     {

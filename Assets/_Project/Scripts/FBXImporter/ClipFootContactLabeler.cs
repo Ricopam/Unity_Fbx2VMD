@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 발끝 속도와 바닥 기준 높이만으로 프레임별 접지 여부를 판정함. 사람이 붙인 표식은 입력으로 쓰지 않음.

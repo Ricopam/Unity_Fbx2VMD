@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 에디터 레퍼런스 프레임 게이트·슬리브 오프셋을 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

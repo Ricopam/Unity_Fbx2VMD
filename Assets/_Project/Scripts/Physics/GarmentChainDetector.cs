@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 신체 측 부착점(허리/가슴/목/어깨)에 매달린 비신체 체인을 토폴로지+스키닝으로 탐지한다.

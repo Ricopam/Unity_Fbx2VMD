@@ -14,41 +14,41 @@ namespace Tests.Editor.Settings
 {
     public class GraphicSettingTests
     {
-        private const string GraphicSettingTypeName = "Fbx2Vmd.Settings.GraphicSetting, Fbx2Vmd.Settings";
-        private const string BackgroundColorSettingTypeName = "BackgroundColorSetting, Fbx2Vmd.Settings";
-        private const string RecodingSettingTypeName = "RecordingSetting, Fbx2Vmd.Settings";
-        private const string FBXVmdPipelineTypeName = "Fbx2Vmd.FBXImporter.FBXVmdPipeline, Fbx2Vmd.FBXImporter";
-        private const string TextureProfileTypeName = "Fbx2Vmd.Settings.GraphicTextureImportProfile, Fbx2Vmd.Settings";
+        private const string GraphicSettingTypeName = "FbxMotion.Settings.GraphicSetting, FbxMotion.Settings";
+        private const string BackgroundColorSettingTypeName = "BackgroundColorSetting, FbxMotion.Settings";
+        private const string RecodingSettingTypeName = "RecordingSetting, FbxMotion.Settings";
+        private const string FBXMotionPipelineTypeName = "FbxMotion.FBXImporter.FBXMotionPipeline, FbxMotion.FBXImporter";
+        private const string TextureProfileTypeName = "FbxMotion.Settings.GraphicTextureImportProfile, FbxMotion.Settings";
         private const string TexturePlanResolverTypeName =
-            "Fbx2Vmd.Settings.GraphicTextureImportPlanResolver, Fbx2Vmd.Settings";
-        private const string MaterialShaderProfileTypeName = "Fbx2Vmd.Settings.GraphicMaterialShaderProfile, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.GraphicTextureImportPlanResolver, FbxMotion.Settings";
+        private const string MaterialShaderProfileTypeName = "FbxMotion.Settings.GraphicMaterialShaderProfile, FbxMotion.Settings";
         private const string MaterialShaderPlanResolverTypeName =
-            "Fbx2Vmd.Settings.GraphicMaterialShaderPlanResolver, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.GraphicMaterialShaderPlanResolver, FbxMotion.Settings";
         private const string MaterialShaderTargetCollectorTypeName =
-            "Fbx2Vmd.Settings.GraphicMaterialShaderTargetCollector, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.GraphicMaterialShaderTargetCollector, FbxMotion.Settings";
         private const string InspectorAutoApplyControllerTypeName =
-            "Fbx2Vmd.Settings.EditorTools.GraphicSettingInspectorAutoApplyController, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.EditorTools.GraphicSettingInspectorAutoApplyController, Assembly-CSharp-Editor";
         private const string RecordingSettingSceneConfiguratorTypeName =
-            "Fbx2Vmd.Settings.EditorTools.RecordingSettingSceneConfigurator, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.EditorTools.RecordingSettingSceneConfigurator, Assembly-CSharp-Editor";
         private const string GraphicSettingSceneConfiguratorTypeName =
-            "Fbx2Vmd.Settings.EditorTools.GraphicSettingSceneConfigurator, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.EditorTools.GraphicSettingSceneConfigurator, Assembly-CSharp-Editor";
         private const string RenderScalePresetResolverTypeName =
-            "Fbx2Vmd.Settings.GraphicRenderScalePresetResolver, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.GraphicRenderScalePresetResolver, FbxMotion.Settings";
         private const string AntiAliasingPlanTypeName =
-            "Fbx2Vmd.Settings.GraphicAntiAliasingPlan, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.GraphicAntiAliasingPlan, FbxMotion.Settings";
         private const string AntiAliasingPresetResolverTypeName =
-            "Fbx2Vmd.Settings.GraphicAntiAliasingPresetResolver, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.GraphicAntiAliasingPresetResolver, FbxMotion.Settings";
         private const string CameraSettingsApplierTypeName =
-            "Fbx2Vmd.Settings.GraphicCameraSettingsApplier, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.GraphicCameraSettingsApplier, FbxMotion.Settings";
         private const string RenderPipelineSettingsApplierTypeName =
-            "Fbx2Vmd.Settings.GraphicRenderPipelineSettingsApplier, Fbx2Vmd.Settings";
-        private const string MaterialShaderUtilityTypeName = "Fbx2Vmd.Settings.GraphicMaterialShaderController, Fbx2Vmd.Settings";
-        private const string InspectorSchemaTypeName = "Fbx2Vmd.Settings.EditorTools.GraphicSettingInspectorSchema, Assembly-CSharp-Editor";
-        private const string SceneInstallerTypeName = "Fbx2Vmd.Settings.EditorTools.GraphicSettingSceneInstaller, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.GraphicRenderPipelineSettingsApplier, FbxMotion.Settings";
+        private const string MaterialShaderUtilityTypeName = "FbxMotion.Settings.GraphicMaterialShaderController, FbxMotion.Settings";
+        private const string InspectorSchemaTypeName = "FbxMotion.Settings.EditorTools.GraphicSettingInspectorSchema, Assembly-CSharp-Editor";
+        private const string SceneInstallerTypeName = "FbxMotion.Settings.EditorTools.GraphicSettingSceneInstaller, Assembly-CSharp-Editor";
         private const string CameraFramingApplierTypeName =
-            "Fbx2Vmd.Settings.EditorTools.GraphicSettingCameraFramingApplier, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.EditorTools.GraphicSettingCameraFramingApplier, Assembly-CSharp-Editor";
         private const string GameViewScaleAutoApplierTypeName =
-            "Fbx2Vmd.Settings.EditorTools.GraphicSettingGameViewScaleAutoApplier, Assembly-CSharp-Editor";
+            "FbxMotion.Settings.EditorTools.GraphicSettingGameViewScaleAutoApplier, Assembly-CSharp-Editor";
         private const string MainRecordingScenePath = "Assets/_Project/Scene/Main_Recoding.unity";
         private const float ReferenceMp4ViewportCenterY = 0.28f;
         private const float ReferenceMp4ViewportHeight = 0.56f;
@@ -203,7 +203,7 @@ namespace Tests.Editor.Settings
         {
             Type resolverType = RequireType(TexturePlanResolverTypeName);
             Type presetType = RequireType(
-                "Fbx2Vmd.Settings.GraphicSettingQualityPreset, Fbx2Vmd.Settings");
+                "FbxMotion.Settings.GraphicSettingQualityPreset, FbxMotion.Settings");
             object preset = Enum.Parse(presetType, presetName);
 
             object plan = InvokeStatic(resolverType, "Resolve", preset, null);
@@ -289,7 +289,7 @@ namespace Tests.Editor.Settings
         {
             Type resolverType = RequireType(RenderScalePresetResolverTypeName);
             Type presetType = RequireType(
-                "Fbx2Vmd.Settings.GraphicSettingQualityPreset, Fbx2Vmd.Settings");
+                "FbxMotion.Settings.GraphicSettingQualityPreset, FbxMotion.Settings");
             object preset = Enum.Parse(presetType, presetName);
 
             float renderScale = (float)InvokeStatic(
@@ -346,9 +346,9 @@ namespace Tests.Editor.Settings
             Type planType = RequireType(AntiAliasingPlanTypeName);
             Type resolverType = RequireType(AntiAliasingPresetResolverTypeName);
             Type presetType = RequireType(
-                "Fbx2Vmd.Settings.GraphicSettingQualityPreset, Fbx2Vmd.Settings");
+                "FbxMotion.Settings.GraphicSettingQualityPreset, FbxMotion.Settings");
             Type modeType = RequireType(
-                "Fbx2Vmd.Settings.GraphicAntiAliasingMode, Fbx2Vmd.Settings");
+                "FbxMotion.Settings.GraphicAntiAliasingMode, FbxMotion.Settings");
             object preset = Enum.Parse(presetType, presetName);
             object customMode = Enum.Parse(modeType, "TAA");
             object customPlan = Activator.CreateInstance(
@@ -402,7 +402,7 @@ namespace Tests.Editor.Settings
             Type applierType = RequireType(CameraSettingsApplierTypeName);
             Type planType = RequireType(AntiAliasingPlanTypeName);
             Type modeType = RequireType(
-                "Fbx2Vmd.Settings.GraphicAntiAliasingMode, Fbx2Vmd.Settings");
+                "FbxMotion.Settings.GraphicAntiAliasingMode, FbxMotion.Settings");
             var cameraObject = new GameObject("Graphic Camera Applier URP Test");
 
             try
@@ -438,7 +438,7 @@ namespace Tests.Editor.Settings
             Type applierType = RequireType(CameraSettingsApplierTypeName);
             Type planType = RequireType(AntiAliasingPlanTypeName);
             Type modeType = RequireType(
-                "Fbx2Vmd.Settings.GraphicAntiAliasingMode, Fbx2Vmd.Settings");
+                "FbxMotion.Settings.GraphicAntiAliasingMode, FbxMotion.Settings");
             Type postProcessLayerType = RequireType(
                 "UnityEngine.Rendering.PostProcessing.PostProcessLayer, Unity.Postprocessing.Runtime");
             PostProcessResources resources = AssetDatabase.LoadAssetAtPath<PostProcessResources>(
@@ -803,7 +803,7 @@ namespace Tests.Editor.Settings
         {
             Type resolverType = RequireType(MaterialShaderPlanResolverTypeName);
             Type presetType = RequireType(
-                "Fbx2Vmd.Settings.GraphicSettingQualityPreset, Fbx2Vmd.Settings");
+                "FbxMotion.Settings.GraphicSettingQualityPreset, FbxMotion.Settings");
             object preset = Enum.Parse(presetType, presetName);
 
             object plan = InvokeStatic(resolverType, "Resolve", preset, null);
@@ -955,7 +955,7 @@ namespace Tests.Editor.Settings
                 string sourcePath = Path.Combine(editorSettingsDirectory, $"{typeName}.cs");
                 Assert.That(File.Exists(sourcePath), Is.True, $"{typeName} must be stored in {sourcePath}.");
                 Assert.That(
-                    Type.GetType($"Fbx2Vmd.Settings.EditorTools.{typeName}, Assembly-CSharp-Editor"),
+                    Type.GetType($"FbxMotion.Settings.EditorTools.{typeName}, Assembly-CSharp-Editor"),
                     Is.Not.Null,
                     $"{typeName} must keep the EditorTools namespace contract.");
             }
@@ -1058,7 +1058,7 @@ namespace Tests.Editor.Settings
                 string sourcePath = Path.Combine(settingsDirectory, $"{typeName}.cs");
                 Assert.That(File.Exists(sourcePath), Is.True, $"{typeName} must be stored in {sourcePath}.");
                 Assert.That(
-                    Type.GetType($"Fbx2Vmd.Settings.{typeName}, Fbx2Vmd.Settings"),
+                    Type.GetType($"FbxMotion.Settings.{typeName}, FbxMotion.Settings"),
                     Is.Not.Null,
                     $"{typeName} must keep the runtime Settings namespace contract.");
             }
@@ -1288,10 +1288,10 @@ namespace Tests.Editor.Settings
             Assert.That(GetField<Color>(backgroundSetting, "backgroundColor"), Is.EqualTo(ReferenceMp4BackgroundColor),
                 "BackgroundColorSetting must own the reference mp4 background color.");
 
-            Component fileManager = UnityEngine.Object.FindFirstObjectByType(RequireType(FBXVmdPipelineTypeName)) as Component;
-            Assert.That(fileManager, Is.Not.Null, "Main_recoding scene must keep FBXVmdPipeline for recording control.");
-            Assert.That(GetField<Component>(recodingSetting, "recordingFBXVmdPipeline"), Is.EqualTo(fileManager),
-                "RecordingSetting must show which FBXVmdPipeline owns the recording flow.");
+            Component fileManager = UnityEngine.Object.FindFirstObjectByType(RequireType(FBXMotionPipelineTypeName)) as Component;
+            Assert.That(fileManager, Is.Not.Null, "Main_recoding scene must keep FBXMotionPipeline for recording control.");
+            Assert.That(GetField<Component>(recodingSetting, "recordingFBXMotionPipeline"), Is.EqualTo(fileManager),
+                "RecordingSetting must show which FBXMotionPipeline owns the recording flow.");
 
             object materialProfile = GetMemberValue<object>(component, "materialShaderProfile");
             Assert.That(materialProfile, Is.Not.Null,
@@ -1314,8 +1314,8 @@ namespace Tests.Editor.Settings
                 "GraphicSetting must not own background color controls.");
             Assert.That(serialized.FindProperty("backgroundColor"), Is.Null,
                 "GraphicSetting must not own the background color value.");
-            Assert.That(serialized.FindProperty("recordingFBXVmdPipeline"), Is.Null,
-                "GraphicSetting must not own recording FBXVmdPipeline assignment.");
+            Assert.That(serialized.FindProperty("recordingFBXMotionPipeline"), Is.Null,
+                "GraphicSetting must not own recording FBXMotionPipeline assignment.");
         }
 
         [Test]
@@ -1366,9 +1366,9 @@ namespace Tests.Editor.Settings
                     Is.EqualTo(ReferenceMp4BackgroundColor));
                 Component recodingSetting = component.GetComponent(recodingSettingType);
                 Assert.That(recodingSetting, Is.Not.Null, "Installer must keep RecordingSetting on Setting.");
-                Component fileManager = UnityEngine.Object.FindFirstObjectByType(RequireType(FBXVmdPipelineTypeName)) as Component;
+                Component fileManager = UnityEngine.Object.FindFirstObjectByType(RequireType(FBXMotionPipelineTypeName)) as Component;
                 Assert.That(fileManager, Is.Not.Null);
-                Assert.That(GetField<Component>(recodingSetting, "recordingFBXVmdPipeline"), Is.EqualTo(fileManager));
+                Assert.That(GetField<Component>(recodingSetting, "recordingFBXMotionPipeline"), Is.EqualTo(fileManager));
                 AssertRecordingTargetQualitySources(installed, fileManager);
                 Assert.That(graphicSettingType.GetField("captureQuality", InstanceFields), Is.Null);
                 Assert.That(graphicSettingType.GetField("captureSuperSize", InstanceFields), Is.Null);
@@ -1377,7 +1377,7 @@ namespace Tests.Editor.Settings
                 Assert.That(graphicSettingType.GetField("previewRenderTexture", InstanceFields), Is.Null);
                 Assert.That(graphicSettingType.GetField("applyBackgroundColor", InstanceFields), Is.Null);
                 Assert.That(graphicSettingType.GetField("backgroundColor", InstanceFields), Is.Null);
-                Assert.That(graphicSettingType.GetField("recordingFBXVmdPipeline", InstanceFields), Is.Null);
+                Assert.That(graphicSettingType.GetField("recordingFBXMotionPipeline", InstanceFields), Is.Null);
 
                 pipelineAsset = GetField<UniversalRenderPipelineAsset>(installed, "targetRenderPipelineAsset");
                 if (pipelineAsset != null)
@@ -1583,8 +1583,8 @@ namespace Tests.Editor.Settings
         private static GameObject RequireRecordingTargetRoot(Component fileManager = null)
         {
             Component resolvedFileManager = fileManager ??
-                UnityEngine.Object.FindFirstObjectByType(RequireType(FBXVmdPipelineTypeName)) as Component;
-            Assert.That(resolvedFileManager, Is.Not.Null, "Expected an active FBXVmdPipeline.");
+                UnityEngine.Object.FindFirstObjectByType(RequireType(FBXMotionPipelineTypeName)) as Component;
+            Assert.That(resolvedFileManager, Is.Not.Null, "Expected an active FBXMotionPipeline.");
 
             GameObject targetRoot = GetMemberValue<GameObject>(resolvedFileManager, "targetCharacter");
             Assert.That(targetRoot, Is.Not.Null, "Expected the recording pipeline target model.");

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // Animator 본 위치·회전 판독 유틸
     internal static class RetargetingAnimatorPoseReader

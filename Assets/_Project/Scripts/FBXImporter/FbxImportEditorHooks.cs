@@ -1,6 +1,6 @@
 using System;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 에디터 전용 FBX 임포트 설정 구현을 런타임 컨트롤러가 호출하기 위한 슬롯 모음.

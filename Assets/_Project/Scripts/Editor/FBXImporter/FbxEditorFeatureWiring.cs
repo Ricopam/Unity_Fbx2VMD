@@ -1,6 +1,6 @@
 using UnityEditor;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 에디터 도메인의 구현을 런타임 파이프라인 훅에 연결한다.
     [InitializeOnLoad]
@@ -8,7 +8,7 @@ namespace Fbx2Vmd.FBXImporter
     {
         static FbxEditorFeatureWiring()
         {
-            FBXVmdPipeline.EditorMotionVideoRecorderFactory = () => new EditorMotionVideoRecorder();
+            FBXMotionPipeline.EditorMotionVideoRecorderFactory = () => new EditorMotionVideoRecorder();
             RetargetingEditorReferenceHooks.PoseReference = new Editor.EditorPoseReferenceDriver();
             RetargetingEditorReferenceHooks.LowerBodyDirection = new Editor.EditorLowerBodyDirectionDriver();
             RetargetingEditorReferenceHooks.FootReference = new Editor.EditorFootReferenceDriver();

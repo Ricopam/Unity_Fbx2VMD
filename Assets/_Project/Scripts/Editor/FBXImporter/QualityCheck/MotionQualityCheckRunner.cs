@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Debug = UnityEngine.Debug;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// Main_Recoding Play 중 지정 클립을 제품 경로로 하나씩 불러와 전 프레임의 보정 전·후 자세를 기록하고,
@@ -33,7 +33,7 @@ namespace Fbx2Vmd.FBXImporter
         private enum Phase { Starting, Importing, Preparing, Scanning }
 
         private static MotionQualityCheckRunner _active;
-        private readonly FBXVmdPipeline _pipeline;
+        private readonly FBXMotionPipeline _pipeline;
         private readonly Queue<string> _clips;
         private readonly int _frameLimit;
         // 표면(Native 스키닝) 보정은 메시만 바꾸고 본 회전·위치는 그대로라, 끄면 이 검사 지표는 같고 표면 보정 실패 클립도 측정할 수 있음.
@@ -53,7 +53,7 @@ namespace Fbx2Vmd.FBXImporter
         private int _lastFrame;
         private double _preparationSeconds;
 
-        private MotionQualityCheckRunner(FBXVmdPipeline pipeline, IEnumerable<string> clips, int frameLimit,
+        private MotionQualityCheckRunner(FBXMotionPipeline pipeline, IEnumerable<string> clips, int frameLimit,
             bool useSurfaceCorrection, string directory)
         {
             _pipeline = pipeline;
@@ -85,7 +85,7 @@ namespace Fbx2Vmd.FBXImporter
         internal static bool TryStart(IReadOnlyList<string> clips, int frameLimit, out string message,
             bool useSurfaceCorrection = true)
         {
-            FBXVmdPipeline pipeline = UnityEngine.Object.FindFirstObjectByType<FBXVmdPipeline>();
+            FBXMotionPipeline pipeline = UnityEngine.Object.FindFirstObjectByType<FBXMotionPipeline>();
             message = StartBlocker(pipeline, clips);
             if (message != null) return false;
             string root = Directory.GetParent(Application.dataPath)?.FullName ?? Application.dataPath;
@@ -98,7 +98,7 @@ namespace Fbx2Vmd.FBXImporter
             return true;
         }
 
-        private static string StartBlocker(FBXVmdPipeline pipeline, IReadOnlyList<string> clips)
+        private static string StartBlocker(FBXMotionPipeline pipeline, IReadOnlyList<string> clips)
         {
             if (_active != null || ClipFootProductCaptureRunner.IsRunning) return "이미 검사가 진행 중입니다.";
             if (!EditorApplication.isPlaying || SceneManager.GetActiveScene().path != MainRecordingScenePath)
@@ -122,7 +122,7 @@ namespace Fbx2Vmd.FBXImporter
                 if (!EditorApplication.isPlaying) { Stop("Play 모드가 끝나 검사를 중단했습니다."); return; }
                 if (_phase != Phase.Starting && _clipWatch.Elapsed > ClipTimeout)
                     throw new TimeoutException($"{_clip} 검사 시간이 {ClipTimeout.TotalMinutes}분을 넘었습니다.");
-                if (_phase != Phase.Starting && _pipeline.SessionState == FBXVmdPipeline.FBXSessionState.Failed)
+                if (_phase != Phase.Starting && _pipeline.SessionState == FBXMotionPipeline.FBXSessionState.Failed)
                     throw new InvalidOperationException(_pipeline.LastSessionMessage);
                 Step();
             }
@@ -157,14 +157,14 @@ namespace Fbx2Vmd.FBXImporter
             _pre.Clear(); _final.Clear();
             _pipeline.TryStopImportedMotion();
             _isImportCompleted = false;
-            FBXVmdPipeline.PlaybackControlsEnsureRequested += OnImportCompleted;
+            FBXMotionPipeline.PlaybackControlsEnsureRequested += OnImportCompleted;
             if (!_pipeline.TryStartFbxImportFromSharedSettings(InputPath(_clip)))
                 throw new InvalidOperationException("제품 FBX 가져오기 요청이 거부되었습니다.");
             _phase = Phase.Importing;
         }
 
         // 가져오기는 한 갱신 안에 끝날 수도 있고 재생 컨트롤러도 재사용되므로, 에디터 가져오기 완료 알림으로 완료를 판단함.
-        private void OnImportCompleted(FBXVmdPipeline pipeline)
+        private void OnImportCompleted(FBXMotionPipeline pipeline)
         {
             if (ReferenceEquals(pipeline, _pipeline)) _isImportCompleted = true;
         }
@@ -174,7 +174,7 @@ namespace Fbx2Vmd.FBXImporter
             if (!_isImportCompleted || _pipeline.IsProcessing || !_pipeline.HasPreparedImportedMotion ||
                 !IsWaitingForPlay(_pipeline.SessionState)) return;
             // 앞 클립보다 짧으면 재생 막대가 범위를 줄이며 끝 프레임 일시정지로 바뀌므로 처음으로 되돌림.
-            if (_pipeline.SessionState == FBXVmdPipeline.FBXSessionState.PreviewPaused &&
+            if (_pipeline.SessionState == FBXMotionPipeline.FBXSessionState.PreviewPaused &&
                 !_pipeline.TrySeekImportedMotionFrame(0))
                 throw new InvalidOperationException("첫 프레임으로 되돌리지 못했습니다.");
             if (_pipeline.IsNativeSkinningCorrectionEnabled != _useSurfaceCorrection &&
@@ -184,8 +184,8 @@ namespace Fbx2Vmd.FBXImporter
             _phase = Phase.Preparing;
         }
 
-        private static bool IsWaitingForPlay(FBXVmdPipeline.FBXSessionState state) =>
-            state == FBXVmdPipeline.FBXSessionState.Ready || state == FBXVmdPipeline.FBXSessionState.PreviewPaused;
+        private static bool IsWaitingForPlay(FBXMotionPipeline.FBXSessionState state) =>
+            state == FBXMotionPipeline.FBXSessionState.Ready || state == FBXMotionPipeline.FBXSessionState.PreviewPaused;
 
         private void WaitPreparation()
         {
@@ -226,7 +226,7 @@ namespace Fbx2Vmd.FBXImporter
 
         private void EndClip()
         {
-            FBXVmdPipeline.PlaybackControlsEnsureRequested -= OnImportCompleted;
+            FBXMotionPipeline.PlaybackControlsEnsureRequested -= OnImportCompleted;
             UnlockEditorRefresh();
             _sampler?.Dispose();
             _sampler = null;

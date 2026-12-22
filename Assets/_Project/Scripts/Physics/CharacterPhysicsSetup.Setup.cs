@@ -3,7 +3,7 @@ using System.Linq;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     public partial class CharacterPhysicsSetup
     {

@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     [DefaultExecutionOrder(CorrectionPassOrder.PoseSpaceRetarget)]
     public partial class PoseSpaceRetargeter : MonoBehaviour

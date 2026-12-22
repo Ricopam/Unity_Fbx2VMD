@@ -1,5 +1,5 @@
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 
 namespace Tests.Editor.FBXImporter
@@ -9,8 +9,8 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_RightSleeveSilhouetteOffsetFrameGate_When_ExposedInInspector_Then_Frame90IsSelectable()
         {
-            AssertRangeMaxAtLeast<FBXVmdPipeline>("_yybRightSleeveSilhouetteLocalOffsetFrameGateStart", 90f);
-            AssertRangeMaxAtLeast<FBXVmdPipeline>("_yybRightSleeveSilhouetteLocalOffsetFrameGateEnd", 90f);
+            AssertRangeMaxAtLeast<FBXMotionPipeline>("_yybRightSleeveSilhouetteLocalOffsetFrameGateStart", 90f);
+            AssertRangeMaxAtLeast<FBXMotionPipeline>("_yybRightSleeveSilhouetteLocalOffsetFrameGateEnd", 90f);
             AssertRangeMaxAtLeast<PoseSpaceRetargeter>("_yybRightSleeveSilhouetteLocalOffsetFrameGateStart", 90f);
             AssertRangeMaxAtLeast<PoseSpaceRetargeter>("_yybRightSleeveSilhouetteLocalOffsetFrameGateEnd", 90f);
         }
@@ -27,7 +27,7 @@ namespace Tests.Editor.FBXImporter
 
             foreach (string fieldName in fieldNames)
             {
-                AssertRangeMaxAtLeast<FBXVmdPipeline>(fieldName, discoveredLegacyGateEnd);
+                AssertRangeMaxAtLeast<FBXMotionPipeline>(fieldName, discoveredLegacyGateEnd);
                 AssertRangeMaxAtLeast<PoseSpaceRetargeter>(fieldName, discoveredLegacyGateEnd);
             }
         }

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 본에 붙은 정점으로 이룬 접촉 표면(몸통·머리, 반대쪽 팔 등). 질의 범위 근처 정점만 월드로 옮겨

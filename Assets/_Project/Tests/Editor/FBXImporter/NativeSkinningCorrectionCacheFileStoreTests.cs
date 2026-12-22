@@ -9,13 +9,13 @@ namespace Tests.Editor.FBXImporter
     public class NativeSkinningCorrectionCacheFileStoreTests
     {
         private const string StoreTypeName =
-            "Fbx2Vmd.FBXImporter.NativeSkinningCorrectionCacheFileStore";
+            "FbxMotion.FBXImporter.NativeSkinningCorrectionCacheFileStore";
         private const string DocumentTypeName =
-            "Fbx2Vmd.FBXImporter.NativeSkinningCorrectionCacheDocument";
+            "FbxMotion.FBXImporter.NativeSkinningCorrectionCacheDocument";
         private const string EntryTypeName =
-            "Fbx2Vmd.FBXImporter.NativeSkinningCorrectionCacheRendererEntry";
+            "FbxMotion.FBXImporter.NativeSkinningCorrectionCacheRendererEntry";
         private const string FrameTypeName =
-            "Fbx2Vmd.FBXImporter.NativeSkinningCorrectionCacheFrameData";
+            "FbxMotion.FBXImporter.NativeSkinningCorrectionCacheFrameData";
 
         private string _directory;
 
@@ -283,7 +283,7 @@ namespace Tests.Editor.FBXImporter
             string typeName,
             string methodName)
         {
-            Type type = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline)
+            Type type = typeof(FbxMotion.FBXImporter.FBXMotionPipeline)
                 .Assembly.GetType(typeName, throwOnError: false);
             Assert.That(type, Is.Not.Null, $"{typeName} 타입이 필요합니다.");
             MethodInfo method = type.GetMethod(
@@ -295,7 +295,7 @@ namespace Tests.Editor.FBXImporter
 
         private static object CreateInstance(string typeName)
         {
-            Type type = typeof(Fbx2Vmd.FBXImporter.FBXVmdPipeline)
+            Type type = typeof(FbxMotion.FBXImporter.FBXMotionPipeline)
                 .Assembly.GetType(typeName, throwOnError: false);
             Assert.That(type, Is.Not.Null, $"{typeName} 타입이 필요합니다.");
             return Activator.CreateInstance(type, nonPublic: true);

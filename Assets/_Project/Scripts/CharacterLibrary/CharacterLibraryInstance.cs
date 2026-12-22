@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 라이브러리에서 로드된 캐릭터 루트에 붙는 표식.

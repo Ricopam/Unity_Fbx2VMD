@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using System.IO;
 using Assimp;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     public partial class AssimpFBXImporter
     {

@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 썸 세계회전 보존 결정의 근거를 공개 진단 프로퍼티에 남기기 위한 분류 값.

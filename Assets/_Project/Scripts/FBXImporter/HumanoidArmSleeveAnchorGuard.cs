@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(CorrectionPassOrder.ArmSleeveAnchor)]

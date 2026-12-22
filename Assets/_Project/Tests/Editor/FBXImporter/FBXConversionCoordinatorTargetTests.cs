@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using RootMotion.FinalIK;
 using System.IO;
@@ -52,7 +52,7 @@ namespace Tests.Editor.FBXImporter
             GameObject targetObject = new GameObject("TargetWithDirectionGuard");
             try
             {
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
                 pipeline.enableYybArmDirectionRetargetCorrection = false;
                 var coordinator = new FBXConversionCoordinator(pipeline);
                 HumanoidArmDirectionRetargetGuard existingGuard =
@@ -83,17 +83,17 @@ namespace Tests.Editor.FBXImporter
             GameObject pipelineObject = new GameObject("Pipeline");
             try
             {
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
-                MethodInfo ensureServicesMethod = typeof(FBXVmdPipeline).GetMethod(
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
+                MethodInfo ensureServicesMethod = typeof(FBXMotionPipeline).GetMethod(
                     "EnsureServicesInitialized",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                     "ConfigureArmSwingLimitGuard",
                     BindingFlags.Instance | BindingFlags.NonPublic);
-                MethodInfo pipelineMethod = typeof(FBXVmdPipeline).GetMethod(
+                MethodInfo pipelineMethod = typeof(FBXMotionPipeline).GetMethod(
                     "ConfigureTargetArmSwingLimitCorrection",
                     BindingFlags.Instance | BindingFlags.NonPublic);
-                FieldInfo coordinatorField = typeof(FBXVmdPipeline).GetField(
+                FieldInfo coordinatorField = typeof(FBXMotionPipeline).GetField(
                     "_conversionCoordinator",
                     BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -116,7 +116,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "ConfigureArmSleeveAnchorGuard",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            MethodInfo pipelineMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineMethod = typeof(FBXMotionPipeline).GetMethod(
                 "ConfigureTargetArmSleeveAnchorCorrection",
                 BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -130,7 +130,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "ConfigureArmVisualTwistGuard",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            MethodInfo pipelineMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineMethod = typeof(FBXMotionPipeline).GetMethod(
                 "ConfigureTargetArmVisualTwistCorrection",
                 BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -144,10 +144,10 @@ namespace Tests.Editor.FBXImporter
             MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "ConfigureArmDeformationGuard",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            MethodInfo pipelineConfigureMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineConfigureMethod = typeof(FBXMotionPipeline).GetMethod(
                 "ConfigureTargetArmDeformationGuard",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            MethodInfo pipelineExclusionMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineExclusionMethod = typeof(FBXMotionPipeline).GetMethod(
                 "BuildLimbChildRotationExclusions",
                 BindingFlags.Static | BindingFlags.NonPublic);
 
@@ -163,7 +163,7 @@ namespace Tests.Editor.FBXImporter
             GameObject targetObject = new GameObject("TargetWithDeformationGuard");
             try
             {
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
                 var coordinator = new FBXConversionCoordinator(pipeline);
 
                 ConfigureArmDeformationGuard(coordinator, targetObject);
@@ -206,10 +206,10 @@ namespace Tests.Editor.FBXImporter
             MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "ConfigureArmTwistRiggingGuard",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            MethodInfo pipelineConfigureMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineConfigureMethod = typeof(FBXMotionPipeline).GetMethod(
                 "ConfigureTargetAnimationRiggingArmTwistCorrection",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            MethodInfo pipelineDisableMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineDisableMethod = typeof(FBXMotionPipeline).GetMethod(
                 "DisableTargetRigBuilder",
                 BindingFlags.Static | BindingFlags.NonPublic);
 
@@ -225,7 +225,7 @@ namespace Tests.Editor.FBXImporter
             GameObject targetObject = new GameObject("TargetWithTwistRigging");
             try
             {
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
                 var coordinator = new FBXConversionCoordinator(pipeline);
                 HumanoidArmTwistRiggingGuard existingGuard =
                     targetObject.AddComponent<HumanoidArmTwistRiggingGuard>();
@@ -258,7 +258,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "ConfigureTargetRetargetGuards",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string pipelineSource = PartialClassSource.Read("FBXMotionPipeline");
 
             Assert.That(coordinatorMethod, Is.Not.Null);
             Assert.That(pipelineSource, Does.Not.Contain("_conversionCoordinator.ConfigureTargetRetargetGuards("));
@@ -279,7 +279,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo removeIkMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "RemoveLegacyIkControl",
                 BindingFlags.Static | BindingFlags.NonPublic);
-            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string pipelineSource = PartialClassSource.Read("FBXMotionPipeline");
 
             Assert.That(prepareMethod, Is.Not.Null);
             Assert.That(removeIkMethod, Is.Not.Null);
@@ -296,10 +296,10 @@ namespace Tests.Editor.FBXImporter
             MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "PrepareRetargetingTarget",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            MethodInfo pipelineMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineMethod = typeof(FBXMotionPipeline).GetMethod(
                 "PrepareTargetCharacter",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string pipelineSource = PartialClassSource.Read("FBXMotionPipeline");
             string coordinatorSource = PartialClassSource.Read("FBXConversionCoordinator");
             int methodStart = coordinatorSource.IndexOf(
                 "internal void PrepareRetargetingTarget(",
@@ -337,12 +337,12 @@ namespace Tests.Editor.FBXImporter
             GameObject targetObject = new GameObject("Target");
             try
             {
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
                 pipeline.enableYybArmDirectionRetargetCorrection = false;
                 pipeline.enableYybArmSwingLimitCorrection = false;
                 pipeline.enableYybArmSleeveAnchorCorrection = false;
                 pipeline.enableYybArmVisualTwistCorrection = false;
-                typeof(FBXVmdPipeline).GetField(
+                typeof(FBXMotionPipeline).GetField(
                     "_attachTargetArmDeformationGuard",
                     BindingFlags.Instance | BindingFlags.NonPublic)?.SetValue(pipeline, false);
                 var coordinator = new FBXConversionCoordinator(pipeline);
@@ -393,7 +393,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo restoreMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "RestoreMmdPostPoseCorrectionForRetarget",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string pipelineSource = PartialClassSource.Read("FBXMotionPipeline");
 
             Assert.That(disableMethod, Is.Not.Null);
             Assert.That(restoreMethod, Is.Not.Null);
@@ -411,7 +411,7 @@ namespace Tests.Editor.FBXImporter
             GameObject pipelineObject = new GameObject("Pipeline");
             try
             {
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
                 var coordinator = new FBXConversionCoordinator(pipeline);
                 var probe = new MmdBooleanFieldProbe();
                 MethodInfo setMethod = typeof(FBXConversionCoordinator).GetMethod(
@@ -444,10 +444,10 @@ namespace Tests.Editor.FBXImporter
             MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "ConfigureFinalIkFootGroundingExperiment",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            MethodInfo pipelineMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineMethod = typeof(FBXMotionPipeline).GetMethod(
                 "ConfigureFinalIkFootGroundingExperiment",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string pipelineSource = PartialClassSource.Read("FBXMotionPipeline");
 
             Assert.That(coordinatorMethod, Is.Not.Null);
             Assert.That(pipelineMethod, Is.Null);
@@ -463,7 +463,7 @@ namespace Tests.Editor.FBXImporter
             GameObject targetObject = new GameObject("TargetWithFinalIkGrounding");
             try
             {
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
                 pipeline.enableFinalIkFootGroundingExperiment = false;
                 var coordinator = new FBXConversionCoordinator(pipeline);
                 BipedIK bipedIk = targetObject.AddComponent<BipedIK>();
@@ -498,7 +498,7 @@ namespace Tests.Editor.FBXImporter
             var targetObject = new GameObject("final ik foot grounding target");
             try
             {
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
                 SetField(pipeline, "enableFinalIkFootGroundingExperiment", true);
                 SetField(pipeline, "finalIkFootGroundingWeight", 0.15f);
                 SetField(pipeline, "finalIkFootGroundingMaxStep", 0.05f);
@@ -538,7 +538,7 @@ namespace Tests.Editor.FBXImporter
             var targetObject = new GameObject("final ik foot grounding target");
             try
             {
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
                 SetField(pipeline, "enableFinalIkFootGroundingExperiment", true);
                 SetField(pipeline, "finalIkFootGroundingWeight", 0.15f);
 
@@ -573,7 +573,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "RecaptureTargetGuardBaselines",
                 BindingFlags.Static | BindingFlags.NonPublic);
-            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string pipelineSource = PartialClassSource.Read("FBXMotionPipeline");
             int resetMethodStart = pipelineSource.IndexOf(
                 "internal void ResetTargetStateAfterSession(",
                 System.StringComparison.Ordinal);
@@ -596,7 +596,7 @@ namespace Tests.Editor.FBXImporter
         }
 
         private static void InvokeFinalIkFootGroundingConfiguration(
-            FBXVmdPipeline pipeline,
+            FBXMotionPipeline pipeline,
             GameObject targetObject)
         {
             var coordinator = new FBXConversionCoordinator(pipeline);
@@ -636,7 +636,7 @@ namespace Tests.Editor.FBXImporter
             MethodInfo coordinatorMethod = typeof(FBXConversionCoordinator).GetMethod(
                 "CreateRetargeter",
                 BindingFlags.Instance | BindingFlags.NonPublic);
-            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string pipelineSource = PartialClassSource.Read("FBXMotionPipeline");
 
             Assert.That(coordinatorMethod, Is.Not.Null);
             Assert.That(pipelineSource, Does.Not.Contain("_conversionCoordinator.CreateRetargeter("));
@@ -649,7 +649,7 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_ConversionEntry_When_CheckingOwnership_Then_PipelineDispatchesThroughCoordinator()
         {
-            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string pipelineSource = PartialClassSource.Read("FBXMotionPipeline");
             string coordinatorSource = PartialClassSource.Read("FBXConversionCoordinator");
             int entryStart = pipelineSource.IndexOf(
                 "internal async void ProcessFBXAsync(string sourcePath)",
@@ -671,13 +671,13 @@ namespace Tests.Editor.FBXImporter
         public void Given_SessionUseCase_When_CheckingOwnership_Then_CoordinatorOwnsOrderedFlow()
         {
             const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
-            MethodInfo sessionMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo sessionMethod = typeof(FBXMotionPipeline).GetMethod(
                 "ProcessFBXSessionAsync",
                 privateInstance);
-            MethodInfo prepareGhostMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo prepareGhostMethod = typeof(FBXMotionPipeline).GetMethod(
                 "PrepareGhostModel",
                 privateInstance);
-            string pipelineSource = PartialClassSource.Read("FBXVmdPipeline");
+            string pipelineSource = PartialClassSource.Read("FBXMotionPipeline");
             string coordinatorSource = PartialClassSource.Read("FBXConversionCoordinator");
             Assert.That(sessionMethod, Is.Null);
             Assert.That(prepareGhostMethod, Is.Not.Null);
@@ -758,11 +758,11 @@ namespace Tests.Editor.FBXImporter
                 $"missing-{System.Guid.NewGuid():N}.fbx");
             try
             {
-                FBXVmdPipeline pipeline = pipelineObject.AddComponent<FBXVmdPipeline>();
-                MethodInfo ensureServicesMethod = typeof(FBXVmdPipeline).GetMethod(
+                FBXMotionPipeline pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
+                MethodInfo ensureServicesMethod = typeof(FBXMotionPipeline).GetMethod(
                     "EnsureServicesInitialized",
                     BindingFlags.Instance | BindingFlags.NonPublic);
-                FieldInfo coordinatorField = typeof(FBXVmdPipeline).GetField(
+                FieldInfo coordinatorField = typeof(FBXMotionPipeline).GetField(
                     "_conversionCoordinator",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 string coordinatorSource = PartialClassSource.Read("FBXConversionCoordinator");
@@ -800,9 +800,9 @@ namespace Tests.Editor.FBXImporter
         {
             const BindingFlags privateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
 
-            Assert.That(typeof(FBXVmdPipeline).GetMethod("ValidateBoneMapping", privateInstance), Is.Null);
-            Assert.That(typeof(FBXVmdPipeline).GetMethod("SetupGhostRetargeting", privateInstance), Is.Null);
-            Assert.That(typeof(FBXVmdPipeline).GetMethod("GetHipsHeight", privateInstance), Is.Null);
+            Assert.That(typeof(FBXMotionPipeline).GetMethod("ValidateBoneMapping", privateInstance), Is.Null);
+            Assert.That(typeof(FBXMotionPipeline).GetMethod("SetupGhostRetargeting", privateInstance), Is.Null);
+            Assert.That(typeof(FBXMotionPipeline).GetMethod("GetHipsHeight", privateInstance), Is.Null);
         }
 
         private bool TryResolveTargetAnimator(

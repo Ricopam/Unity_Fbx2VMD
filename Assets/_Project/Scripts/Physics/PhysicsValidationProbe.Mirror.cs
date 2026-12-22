@@ -1,7 +1,7 @@
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     // MC2 대칭(미러) 콜라이더의 포즈 재현·침투 측정 전담 분할.
     public partial class PhysicsValidationProbe

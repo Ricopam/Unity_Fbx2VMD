@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using NUnit.Framework;
 using TMPro;
 using UnityEngine;
@@ -13,7 +13,7 @@ namespace Tests.Editor.Settings
     internal static class MainRecordingSettingsPopupTestInspector
     {
         private const string KoreanUiTextFallbackTypeName =
-            "Fbx2Vmd.Settings.KoreanUiTextFallback, Fbx2Vmd.Settings";
+            "FbxMotion.Settings.KoreanUiTextFallback, FbxMotion.Settings";
 
         internal static int CountCardButtons(MainRecordingSettingsPopup popup)
         {

@@ -1,4 +1,4 @@
-using Fbx2Vmd.ClothPhysics;
+using FbxMotion.ClothPhysics;
 using NUnit.Framework;
 using UnityEngine;
 

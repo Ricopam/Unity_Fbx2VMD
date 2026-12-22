@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -12,7 +12,7 @@ namespace Tests.Editor.FBXImporter
         public void Given_LocalRotationLimitPolicy_When_CheckingOwnership_Then_CalculatorOwnsItWithoutRetargeterDuplicate()
         {
             Type calculatorType = typeof(HumanoidThumbDeformationGuard).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.ThumbLocalRotationCalculator",
+                "FbxMotion.FBXImporter.ThumbLocalRotationCalculator",
                 throwOnError: true);
             MethodInfo calculatorMethod = calculatorType.GetMethod(
                 "LimitLocalRotation",
@@ -117,7 +117,7 @@ namespace Tests.Editor.FBXImporter
             out Quaternion correctedRotation)
         {
             Type calculatorType = typeof(HumanoidThumbDeformationGuard).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.ThumbLocalRotationCalculator",
+                "FbxMotion.FBXImporter.ThumbLocalRotationCalculator",
                 throwOnError: false);
             Assert.That(calculatorType, Is.Not.Null);
 

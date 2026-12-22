@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 에디터 전용 변환 세션이 런타임으로부터 호출받는 경계 계약.
@@ -9,7 +9,7 @@ namespace Fbx2Vmd.FBXImporter
     internal interface IEditorHumanoidPlaybackSessionDriver
     {
         FBXConversionResult RunSession(
-            FBXVmdPipeline pipeline,
+            FBXMotionPipeline pipeline,
             FBXConversionRequest request,
             FBXImportController importController);
     }

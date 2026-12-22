@@ -1,4 +1,4 @@
-using Fbx2Vmd.CharacterLibrary;
+using FbxMotion.CharacterLibrary;
 using NUnit.Framework;
 using System;
 using System.IO;
@@ -461,7 +461,7 @@ namespace Tests.Editor.CharacterLibrary
         {
             string folder = Path.Combine(
                 Path.GetTempPath(),
-                "UnityFbx2Vmd-CharacterLibraryRegistryTests",
+                "UnityFbxMotion-CharacterLibraryRegistryTests",
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             return folder;

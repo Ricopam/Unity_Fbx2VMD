@@ -2,14 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Fbx2Vmd.LipSync;
+using FbxMotion.LipSync;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using VRM;
 using Object = UnityEngine.Object;
 
-namespace Fbx2Vmd.Tests.LipSync
+namespace FbxMotion.Tests.LipSync
 {
     /// <summary>
     /// 분리 래퍼의 인자 생성/출력 해석, WAV 파서, 립싱크 커브 생성을 단위 테스트한다.

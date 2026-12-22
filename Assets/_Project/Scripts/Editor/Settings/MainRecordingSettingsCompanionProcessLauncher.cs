@@ -1,9 +1,9 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     internal static class MainRecordingSettingsCompanionProcessLauncher
     {

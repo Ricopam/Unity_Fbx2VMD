@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // SetHumanPose 근육 슬롯 — 소스 정의 순서 유지
     internal enum HumanMuscleSlot

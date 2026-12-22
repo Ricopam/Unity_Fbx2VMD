@@ -1,5 +1,5 @@
 using Assimp;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -12,7 +12,7 @@ namespace Tests.Editor.FBXImporter
     public class RuntimeMeshGeometryCalculatorTests
     {
         private const string CalculatorTypeName =
-            "Fbx2Vmd.FBXImporter.RuntimeMeshGeometryCalculator";
+            "FbxMotion.FBXImporter.RuntimeMeshGeometryCalculator";
 
         [Test]
         public void Given_RuntimeMeshImport_When_CheckingOwnership_Then_DelegatesGeometryCalculation()

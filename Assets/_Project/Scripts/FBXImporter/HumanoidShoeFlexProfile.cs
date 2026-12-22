@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 신발의 발·발가락 가중치 혼합 띠를 재고, 사람 신발처럼 발볼에서 접히도록 새 발가락 비율을 계산함(순수 계산).

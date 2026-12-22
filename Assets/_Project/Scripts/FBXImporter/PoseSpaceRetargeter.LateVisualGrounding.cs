@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 레이트 비주얼 그라운딩 보정 위임을 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

@@ -23,12 +23,12 @@ namespace Tests.Editor.FBXImporter
             {
                 Animator animator = target.GetComponentInChildren<Animator>(true);
                 Assert.That(animator, Is.Not.Null);
-                Fbx2Vmd.FBXImporter.NativeSkinningSurfaceContract[] contracts =
-                    Fbx2Vmd.FBXImporter.NativeSkinningArmSurfaceSelector.FindAll(animator)
+                FbxMotion.FBXImporter.NativeSkinningSurfaceContract[] contracts =
+                    FbxMotion.FBXImporter.NativeSkinningArmSurfaceSelector.FindAll(animator)
                         .Select(selection =>
                         {
-                            Assert.That(Fbx2Vmd.FBXImporter.NativeSkinningSurfaceContractBuilder.TryBuild(
-                                selection, out Fbx2Vmd.FBXImporter.NativeSkinningSurfaceContract contract), Is.True);
+                            Assert.That(FbxMotion.FBXImporter.NativeSkinningSurfaceContractBuilder.TryBuild(
+                                selection, out FbxMotion.FBXImporter.NativeSkinningSurfaceContract contract), Is.True);
                             return contract;
                         })
                         .ToArray();
@@ -37,7 +37,7 @@ namespace Tests.Editor.FBXImporter
 
                 byte[] Key()
                 {
-                    Assert.That(Fbx2Vmd.FBXImporter.NativeSkinningCorrectionCacheKey.TryComputeRuntime(
+                    Assert.That(FbxMotion.FBXImporter.NativeSkinningCorrectionCacheKey.TryComputeRuntime(
                         sourcePath, "motion", 10, 30f, animator, contracts, "pose",
                         out byte[] hash, out string error), Is.True, error);
                     return hash;
@@ -92,7 +92,7 @@ namespace Tests.Editor.FBXImporter
         private static string GetIdentity(UnityEngine.Object asset)
         {
             Type type = AppDomain.CurrentDomain.GetAssemblies()
-                .Select(assembly => assembly.GetType("Fbx2Vmd.FBXImporter.NativeSkinningCorrectionCacheKey"))
+                .Select(assembly => assembly.GetType("FbxMotion.FBXImporter.NativeSkinningCorrectionCacheKey"))
                 .First(candidate => candidate != null);
             MethodInfo method = type.GetMethod("GetAssetIdentity", BindingFlags.Static | BindingFlags.NonPublic);
             Assert.That(method, Is.Not.Null);

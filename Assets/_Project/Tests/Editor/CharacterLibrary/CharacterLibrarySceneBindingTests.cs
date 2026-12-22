@@ -1,5 +1,5 @@
-using Fbx2Vmd.CharacterLibrary;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.CharacterLibrary;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.IO;
@@ -31,7 +31,7 @@ namespace Tests.Editor.CharacterLibrary
             var libRoot = new GameObject("Loaded Root");
             try
             {
-                var pipeline = pipelineHost.AddComponent<FBXVmdPipeline>();
+                var pipeline = pipelineHost.AddComponent<FBXMotionPipeline>();
                 CharacterLibrarySceneBinding.Commit(pipeline, "entry-1", libRoot, displayName: displayName);
                 Assert.That(libRoot.name, Is.EqualTo(expected));
                 // 이전 루트 정리는 이름이 아니라 표식 컴포넌트로 찾으므로 이름이 바뀌어도 그대로 찾음.
@@ -55,7 +55,7 @@ namespace Tests.Editor.CharacterLibrary
             var libRoot = new GameObject("Loaded Root");
             try
             {
-                var pipeline = pipelineHost.AddComponent<FBXVmdPipeline>();
+                var pipeline = pipelineHost.AddComponent<FBXMotionPipeline>();
                 pipeline.targetCharacter = sceneChar;
 
                 // 커밋: 타겟 교체 + 이전 캐릭터 비활성 보존
@@ -99,7 +99,7 @@ namespace Tests.Editor.CharacterLibrary
             CharacterLibrarySceneBinding.CharacterCommitted += handler;
             try
             {
-                var pipeline = pipelineHost.AddComponent<FBXVmdPipeline>();
+                var pipeline = pipelineHost.AddComponent<FBXMotionPipeline>();
                 pipeline.targetCharacter = sceneChar;
 
                 UnityEngine.TestTools.LogAssert.Expect(LogType.Exception, new System.Text.RegularExpressions.Regex("구독자 실패"));
@@ -134,7 +134,7 @@ namespace Tests.Editor.CharacterLibrary
 
             string folder = Path.Combine(
                 Path.GetTempPath(),
-                "UnityFbx2Vmd-SceneBindingTests",
+                "UnityFbxMotion-SceneBindingTests",
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             string libraryFile = Path.Combine(folder, "characters.json");
@@ -151,7 +151,7 @@ namespace Tests.Editor.CharacterLibrary
                     registry.Register(workingVrm);
                 Assert.That(registered.success, Is.True, registered.error);
 
-                var pipeline = pipelineHost.AddComponent<FBXVmdPipeline>();
+                var pipeline = pipelineHost.AddComponent<FBXMotionPipeline>();
                 pipeline.targetCharacter = sceneChar;
 
                 // EnsureExists는 열린 씬의 배치 매니저를 채택할 수 있으므로

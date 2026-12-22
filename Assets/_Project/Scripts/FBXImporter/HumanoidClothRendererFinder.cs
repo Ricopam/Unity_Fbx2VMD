@@ -4,7 +4,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 씬의 천 시뮬레이션(MagicaCloth2.MagicaCloth) 컴포넌트가 원본으로 쓰는 렌더러를 찾음.

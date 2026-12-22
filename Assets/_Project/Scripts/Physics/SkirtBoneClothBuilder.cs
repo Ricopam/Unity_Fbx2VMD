@@ -3,7 +3,7 @@ using System.Linq;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 스커트 본 체인 루트를 루프로 연결하는 BoneCloth를 자동 생성한다.

@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>현재 제품과 시제품의 지표 비교표(index.md)와 프레임별 값(frames.csv)을 증거 폴더에 씀.</summary>
     internal static class ClipFootTrialReport

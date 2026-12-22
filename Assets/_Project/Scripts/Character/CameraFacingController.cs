@@ -1,10 +1,10 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.Character
+namespace FbxMotion.Character
 {
     /// <summary>
     /// 대상 오브젝트를 카메라 정면으로 회전시킨다.
-    /// FBXVmdPipeline.FaceTargetToCamera()에서 추출 (청사진 단계 1-2).
+    /// FBXMotionPipeline.FaceTargetToCamera()에서 추출 (청사진 단계 1-2).
     /// ponytail: Camera.main은 전역 캐싱 안 함 — 단일 프레임 호출이므로 비용 무시.
     /// </summary>
     public static class CameraFacingController

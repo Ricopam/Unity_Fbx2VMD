@@ -7,7 +7,7 @@ using UnityEditor;
 namespace Tests.Editor.Upgrade
 {
     /// <summary>
-    /// 에디터 윈도우 스모크 계약: Fbx2Vmd 네임스페이스의 모든 EditorWindow를
+    /// 에디터 윈도우 스모크 계약: FbxMotion 네임스페이스의 모든 EditorWindow를
     /// 열고 닫는다. IMGUI 에디터 도구가 100곳 넘으므로 열기만으로 상당수
     /// 초기화 경로를 커버한다.
     /// </summary>
@@ -22,11 +22,11 @@ namespace Tests.Editor.Upgrade
                 .Where(t => !t.IsAbstract
                     && typeof(EditorWindow).IsAssignableFrom(t)
                     && t.Namespace != null
-                    && t.Namespace.StartsWith("Fbx2Vmd"))
+                    && t.Namespace.StartsWith("FbxMotion"))
                 .ToList();
 
             Assert.That(windowTypes.Count, Is.GreaterThan(0),
-                "Fbx2Vmd 에디터 윈도우가 하나도 발견되지 않음 — 스캔 자체가 의심스러움");
+                "FbxMotion 에디터 윈도우가 하나도 발견되지 않음 — 스캔 자체가 의심스러움");
 
             var failures = new StringBuilder();
 

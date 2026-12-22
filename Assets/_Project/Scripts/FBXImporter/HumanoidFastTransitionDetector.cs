@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 원본 클립의 손·팔뚝 근육 곡선에서 사람이 낼 수 없는 급전환(모션캡처 팔뚝 비틀림 뒤집힘 등)을 찾아

@@ -1,7 +1,7 @@
 using System;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Settings;
+using FbxMotion.FBXImporter;
+using FbxMotion.Settings;
 using NUnit.Framework;
 
 namespace Tests.Editor.Settings
@@ -11,16 +11,16 @@ namespace Tests.Editor.Settings
         private const BindingFlags InstanceMembers =
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
 
-        internal static Func<FBXVmdPipeline, string, bool> GetFbxImportStarter(
+        internal static Func<FBXMotionPipeline, string, bool> GetFbxImportStarter(
             RecordingSetting recordingSetting)
         {
-            return (Func<FBXVmdPipeline, string, bool>)RequireField(
+            return (Func<FBXMotionPipeline, string, bool>)RequireField(
                 "sharedSettingsFbxImportStarter").GetValue(recordingSetting);
         }
 
         internal static void SetFbxImportStarter(
             RecordingSetting recordingSetting,
-            Func<FBXVmdPipeline, string, bool> starter)
+            Func<FBXMotionPipeline, string, bool> starter)
         {
             RequireField("sharedSettingsFbxImportStarter").SetValue(recordingSetting, starter);
         }

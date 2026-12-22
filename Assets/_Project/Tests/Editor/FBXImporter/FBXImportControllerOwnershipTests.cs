@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System.IO;
 using System.Reflection;
@@ -12,7 +12,7 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_ImportController_When_CheckingPipelineComposition_Then_KeepsSingleControllerField()
         {
-            FieldInfo field = typeof(FBXVmdPipeline).GetField(
+            FieldInfo field = typeof(FBXMotionPipeline).GetField(
                 "_importController",
                 BindingFlags.Instance | BindingFlags.NonPublic);
 
@@ -29,7 +29,7 @@ namespace Tests.Editor.FBXImporter
                 "_Project",
                 "Scripts",
                 "FBXImporter",
-                "FBXVmdPipeline.cs");
+                "FBXMotionPipeline.cs");
             string source = File.ReadAllText(sourcePath);
 
             Assert.That(Regex.Matches(source, @"new FBXImportController\(").Count, Is.EqualTo(1));
@@ -50,13 +50,13 @@ namespace Tests.Editor.FBXImporter
             MethodInfo controllerSanitizeMethod = typeof(FBXImportController).GetMethod(
                 "SanitizeFileName",
                 BindingFlags.Static | BindingFlags.NonPublic);
-            MethodInfo pipelineCopyMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineCopyMethod = typeof(FBXMotionPipeline).GetMethod(
                 "CopyToControlledImportFolder",
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            MethodInfo pipelineDirectoryMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineDirectoryMethod = typeof(FBXMotionPipeline).GetMethod(
                 "GetControlledImportDirectory",
                 BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-            MethodInfo pipelineSanitizeMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineSanitizeMethod = typeof(FBXMotionPipeline).GetMethod(
                 "SanitizeFileName",
                 BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
 
@@ -80,10 +80,10 @@ namespace Tests.Editor.FBXImporter
             MethodInfo controllerConfigureMethod = typeof(EditorFbxImportSettingsDriver).GetMethod(
                 "ConfigureImportSettings",
                 BindingFlags.Static | BindingFlags.NonPublic);
-            MethodInfo pipelineDecisionMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineDecisionMethod = typeof(FBXMotionPipeline).GetMethod(
                 "ShouldConfigureEditorImportSettings",
                 BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
-            MethodInfo pipelineConfigureMethod = typeof(FBXVmdPipeline).GetMethod(
+            MethodInfo pipelineConfigureMethod = typeof(FBXMotionPipeline).GetMethod(
                 "ConfigureImportSettings",
                 BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
 
@@ -109,12 +109,12 @@ namespace Tests.Editor.FBXImporter
                 MethodInfo controllerMethod = typeof(FBXImportController).GetMethod(
                     methodName,
                     BindingFlags.Instance | BindingFlags.Static | BindingFlags.NonPublic);
-                MethodInfo pipelineMethod = typeof(FBXVmdPipeline).GetMethod(
+                MethodInfo pipelineMethod = typeof(FBXMotionPipeline).GetMethod(
                     methodName,
                     BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic);
 
                 Assert.That(controllerMethod, Is.Not.Null, $"{methodName}은 FBXImportController가 소유해야 합니다.");
-                Assert.That(pipelineMethod, Is.Null, $"{methodName}은 FBXVmdPipeline에 남으면 안 됩니다.");
+                Assert.That(pipelineMethod, Is.Null, $"{methodName}은 FBXMotionPipeline에 남으면 안 됩니다.");
             }
         }
 
@@ -130,7 +130,7 @@ namespace Tests.Editor.FBXImporter
                 "_Project",
                 "Scripts",
                 "FBXImporter",
-                "FBXVmdPipeline.cs"));
+                "FBXMotionPipeline.cs"));
             string controllerSource = File.ReadAllText(Path.Combine(
                 Directory.GetCurrentDirectory(),
                 "Assets",
@@ -168,14 +168,14 @@ namespace Tests.Editor.FBXImporter
                 "ImportRuntimeModelAsync",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             System.Type resultType = typeof(FBXImportController).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.FBXModelImportResult");
+                "FbxMotion.FBXImporter.FBXModelImportResult");
             string pipelineSource = File.ReadAllText(Path.Combine(
                 Directory.GetCurrentDirectory(),
                 "Assets",
                 "_Project",
                 "Scripts",
                 "FBXImporter",
-                "FBXVmdPipeline.cs"));
+                "FBXMotionPipeline.cs"));
             string coordinatorSource = File.ReadAllText(Path.Combine(
                 Directory.GetCurrentDirectory(),
                 "Assets",
@@ -229,7 +229,7 @@ namespace Tests.Editor.FBXImporter
                 "_Project",
                 "Scripts",
                 "FBXImporter",
-                "FBXVmdPipeline.cs"));
+                "FBXMotionPipeline.cs"));
             string coordinatorSource = File.ReadAllText(Path.Combine(
                 Directory.GetCurrentDirectory(),
                 "Assets",
@@ -260,7 +260,7 @@ namespace Tests.Editor.FBXImporter
                 "_Project",
                 "Scripts",
                 "FBXImporter",
-                "FBXVmdPipeline.cs"));
+                "FBXMotionPipeline.cs"));
             string coordinatorSource = File.ReadAllText(Path.Combine(
                 Directory.GetCurrentDirectory(),
                 "Assets",

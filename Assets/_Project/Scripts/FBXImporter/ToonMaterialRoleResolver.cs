@@ -1,6 +1,6 @@
 using System;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// FBX 머티리얼 이름으로 캐릭터 부위 역할을 추정한다.

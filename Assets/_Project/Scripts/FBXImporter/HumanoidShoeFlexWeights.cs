@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using Unity.Collections;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 신발의 발·발가락 혼합 띠가 넓은 모델에서 렌더러 메시 사본의 발↔발가락 가중치 비율만 다시 나눠

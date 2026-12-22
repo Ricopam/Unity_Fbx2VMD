@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 에디터 발 참조(hips local·손/발 로컬회전·FootHips yaw·PreSet 엔드포인트) 경로가 기록하는

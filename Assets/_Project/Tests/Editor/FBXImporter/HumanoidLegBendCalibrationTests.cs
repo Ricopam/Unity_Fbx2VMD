@@ -1,7 +1,7 @@
 using System;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -98,7 +98,7 @@ namespace Tests.Editor.FBXImporter
 
         private static bool Capture(object[] args)
         {
-            Type type = typeof(FBXVmdPipeline).Assembly.GetType("Fbx2Vmd.FBXImporter.HumanoidLegBendCalibration");
+            Type type = typeof(FBXMotionPipeline).Assembly.GetType("FbxMotion.FBXImporter.HumanoidLegBendCalibration");
             Assert.That(type, Is.Not.Null, "원본 상태를 보존하는 Avatar 굽힘 교정 필요");
             return (bool)type.GetMethod("TryCapture", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, args);
         }

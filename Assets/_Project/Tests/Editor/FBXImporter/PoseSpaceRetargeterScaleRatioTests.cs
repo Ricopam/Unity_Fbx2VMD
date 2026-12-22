@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -129,7 +129,7 @@ namespace Tests.Editor.FBXImporter
             out bool usedInvalidFallback)
         {
             Type calculatorType = typeof(PoseSpaceRetargeter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.RetargetingScaleRatioCalculator",
+                "FbxMotion.FBXImporter.RetargetingScaleRatioCalculator",
                 throwOnError: false);
             Assert.That(calculatorType, Is.Not.Null, "RetargetingScaleRatioCalculator should own scale ratio selection.");
 

@@ -2,7 +2,7 @@ using System;
 using System.IO;
 using UnityEngine;
 
-namespace Fbx2Vmd.Profiling
+namespace FbxMotion.Profiling
 {
     /// <summary>
     /// 자동 분석 임계값입니다. PerfBaselines/analysis-thresholds.json이 있으면 그 값을,

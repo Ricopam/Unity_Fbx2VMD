@@ -2,7 +2,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering.PostProcessing;
 
-namespace Fbx2Vmd.EditorTools
+namespace FbxMotion.EditorTools
 {
     /// <summary>
     /// 무대 공연용 PostProcessProfile(Bloom + 색보정)을 에셋으로 만든다.

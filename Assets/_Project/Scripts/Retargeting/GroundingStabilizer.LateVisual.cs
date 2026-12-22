@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.Retargeting
+namespace FbxMotion.Retargeting
 {
     // 최종 시각(late visual) 접지 보정 계산 전담 분할.
     public static partial class GroundingStabilizer

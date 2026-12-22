@@ -4,7 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.FileSystem;
+using FbxMotion.FileSystem;
 using Newtonsoft.Json;
 using TMPro;
 using UnityEditor;
@@ -13,7 +13,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     internal sealed class FbxProductUiFlowCapture : IDisposable
     {
@@ -33,7 +33,7 @@ namespace Fbx2Vmd.FBXImporter
                 bool multiselect) => new[] { Path };
         }
 
-        private readonly FBXVmdPipeline _pipeline;
+        private readonly FBXMotionPipeline _pipeline;
         private readonly string _directory;
         private readonly string _requestId;
         private readonly SelectedFileBrowser _browser = new SelectedFileBrowser();
@@ -50,7 +50,7 @@ namespace Fbx2Vmd.FBXImporter
         private string _videoPath = string.Empty;
         private DateTime _nextActionUtc;
 
-        private FbxProductUiFlowCapture(FBXVmdPipeline pipeline, string directory,
+        private FbxProductUiFlowCapture(FBXMotionPipeline pipeline, string directory,
             string requestId, int screenWidth, int screenHeight)
         {
             _pipeline = pipeline;
@@ -78,7 +78,7 @@ namespace Fbx2Vmd.FBXImporter
         internal string FailureStage { get; private set; } = string.Empty;
         internal string FailureMessage { get; private set; } = string.Empty;
 
-        internal static bool TryStart(FBXVmdPipeline pipeline, string requestId, string runId,
+        internal static bool TryStart(FBXMotionPipeline pipeline, string requestId, string runId,
             int screenWidth, int screenHeight,
             out FbxProductUiFlowCapture capture, out string message)
         {
@@ -143,7 +143,7 @@ namespace Fbx2Vmd.FBXImporter
                     throw new InvalidOperationException("Play·씬·프레임률 상태가 변경되었습니다.");
                 if (DateTime.UtcNow - _startedUtc > TimeSpan.FromMinutes(5))
                     throw new TimeoutException("F15 UI 흐름 대기 시간이 초과되었습니다.");
-                if (_pipeline.SessionState == FBXVmdPipeline.FBXSessionState.Failed &&
+                if (_pipeline.SessionState == FBXMotionPipeline.FBXSessionState.Failed &&
                     _phase != Phase.Error && _phase != Phase.ErrorCaptured)
                 {
                     Record("product_error", true);
@@ -167,7 +167,7 @@ namespace Fbx2Vmd.FBXImporter
                         break;
                     case Phase.Importing:
                         if (!_pipeline.HasPreparedImportedMotion ||
-                            _pipeline.SessionState != FBXVmdPipeline.FBXSessionState.Ready) return;
+                            _pipeline.SessionState != FBXMotionPipeline.FBXSessionState.Ready) return;
                         Record("import_ready", true);
                         _nextActionUtc = DateTime.UtcNow.AddMilliseconds(150);
                         _phase = Phase.ImportReady;
@@ -195,7 +195,7 @@ namespace Fbx2Vmd.FBXImporter
                         _phase = Phase.Paused;
                         break;
                     case Phase.Paused:
-                        if (_pipeline.SessionState != FBXVmdPipeline.FBXSessionState.PreviewPaused)
+                        if (_pipeline.SessionState != FBXMotionPipeline.FBXSessionState.PreviewPaused)
                             return;
                         Record("paused", true);
                         _nextActionUtc = DateTime.UtcNow.AddMilliseconds(150);
@@ -254,7 +254,7 @@ namespace Fbx2Vmd.FBXImporter
                         break;
                     case Phase.Error:
                         if (_pipeline.IsProcessing) return;
-                        if (_pipeline.SessionState != FBXVmdPipeline.FBXSessionState.Failed)
+                        if (_pipeline.SessionState != FBXMotionPipeline.FBXSessionState.Failed)
                             throw new InvalidOperationException("잘못된 입력의 오류 상태가 표시되지 않았습니다.");
                         Record("invalid_input_error", true);
                         _nextActionUtc = DateTime.UtcNow.AddMilliseconds(150);
@@ -284,7 +284,7 @@ namespace Fbx2Vmd.FBXImporter
             }
 
             FBXImportController original = _pipeline.ImportController;
-            FieldInfo field = typeof(FBXVmdPipeline).GetField("_importController",
+            FieldInfo field = typeof(FBXMotionPipeline).GetField("_importController",
                 BindingFlags.Instance | BindingFlags.NonPublic);
             if (original == null || field == null)
                 throw new InvalidOperationException("FBX 파일 선택 컨트롤러를 찾지 못했습니다.");

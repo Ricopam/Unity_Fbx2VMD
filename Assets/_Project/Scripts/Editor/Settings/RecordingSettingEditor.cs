@@ -1,9 +1,9 @@
-using Fbx2Vmd.EditorTools;
-using Fbx2Vmd.Settings;
+using FbxMotion.EditorTools;
+using FbxMotion.Settings;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     [CustomEditor(typeof(RecordingSetting))]
     [CanEditMultipleObjects]
@@ -14,7 +14,7 @@ namespace Fbx2Vmd.Settings.EditorTools
             serializedObject.Update();
 
             EditorDrawUtility.DrawSection("녹화");
-            EditorDrawUtility.DrawProperty(serializedObject, "recordingFBXVmdPipeline", "녹화 FBXVmdPipeline");
+            EditorDrawUtility.DrawProperty(serializedObject, "recordingFBXMotionPipeline", "녹화 FBXMotionPipeline");
 
             EditorGUILayout.Space(6f);
             EditorDrawUtility.DrawSection("설정 팝업");

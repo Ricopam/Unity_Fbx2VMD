@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.Recording
+namespace FbxMotion.Recording
 {
     /// <summary>
     /// 모델 종류와 무관한 에디터 영상 녹화 입력값을 전달함.

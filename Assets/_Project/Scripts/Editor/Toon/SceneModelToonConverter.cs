@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using UnityEditor;
 using UnityEngine;
 
-namespace Fbx2Vmd.EditorTools
+namespace FbxMotion.EditorTools
 {
     /// <summary>
     /// 씬에 배치된 기존 모델(MMD4Mecanim 등)의 머티리얼을 툰 프리셋 복제본으로 교체한다.

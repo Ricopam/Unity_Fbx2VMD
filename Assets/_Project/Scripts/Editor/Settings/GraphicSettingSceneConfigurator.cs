@@ -1,12 +1,12 @@
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Settings;
+using FbxMotion.FBXImporter;
+using FbxMotion.Settings;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.PostProcessing;
 using UnityEngine.Rendering.Universal;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     internal static class GraphicSettingSceneConfigurator
     {
@@ -129,8 +129,8 @@ namespace Fbx2Vmd.Settings.EditorTools
 
         private static GameObject ResolveTargetModelRoot(RecordingSetting recordingSetting)
         {
-            FBXVmdPipeline pipeline = recordingSetting != null
-                ? recordingSetting.RecordingFBXVmdPipeline
+            FBXMotionPipeline pipeline = recordingSetting != null
+                ? recordingSetting.RecordingFBXMotionPipeline
                 : null;
             return pipeline != null ? pipeline.targetCharacter : null;
         }

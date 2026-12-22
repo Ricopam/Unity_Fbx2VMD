@@ -1,6 +1,6 @@
 using System;
 
-namespace Fbx2Vmd.Recording
+namespace FbxMotion.Recording
 {
     /// <summary>
     /// 에디터 영상 인코더와 재생 흐름 사이의 좁은 외부 의존성 경계임.

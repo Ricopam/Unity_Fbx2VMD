@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 한 부위(다리·팔·몸통) 근육 곡선이 움직이던 중 한 프레임만 앞 프레임과 같았다가 다음 프레임에 따라잡는 중복 프레임을 찾음.

@@ -1,7 +1,7 @@
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 인스펙터에서 노출하는 머리카락 흔들림 조정값.

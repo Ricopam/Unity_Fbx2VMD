@@ -1,6 +1,6 @@
 using System;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     internal sealed class MainRecordingSettingsCompanionDocumentSession
     {

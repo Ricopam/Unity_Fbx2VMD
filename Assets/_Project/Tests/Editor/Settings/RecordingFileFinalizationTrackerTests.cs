@@ -1,5 +1,5 @@
 using System.Collections.Generic;
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using NUnit.Framework;
 
 namespace Tests.Editor.Settings

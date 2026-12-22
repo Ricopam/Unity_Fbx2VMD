@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 발바닥 표면 베이크 결과를 보관하는 중첩 표면 타입 partial.
     internal sealed partial class HumanoidFootSoleSampler

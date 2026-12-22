@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter.Editor
+namespace FbxMotion.FBXImporter.Editor
 {
     /// <summary>
     /// PoseSpaceRetargeter의 에디터 전용 썸/팜 참조 구현 — 썸 로컬회전·베이스위치·세그먼트/핸드 방향·

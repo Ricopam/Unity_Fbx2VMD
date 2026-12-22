@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 루트 델타·스케일 레퍼런스 계산을 담당하는 partial 분할.
     public partial class PoseSpaceRetargeter

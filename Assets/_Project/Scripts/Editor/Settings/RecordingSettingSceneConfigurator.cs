@@ -1,7 +1,7 @@
-using Fbx2Vmd.Settings;
+using FbxMotion.Settings;
 using UnityEditor;
 
-namespace Fbx2Vmd.Settings.EditorTools
+namespace FbxMotion.Settings.EditorTools
 {
     internal static class RecordingSettingSceneConfigurator
     {

@@ -4,7 +4,7 @@ using System.Linq;
 using MagicaCloth2;
 using UnityEngine;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 캐릭터에 MC2 물리를 자동 세팅하는 오케스트레이터.

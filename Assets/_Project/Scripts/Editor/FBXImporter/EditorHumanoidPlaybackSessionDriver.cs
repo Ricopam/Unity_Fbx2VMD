@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter.Editor
+namespace FbxMotion.FBXImporter.Editor
 {
     /// <summary>
     /// 에디터 Humanoid 재생 세션 본체. [InitializeOnLoad] 시점에 FbxEditorFeatureWiring이
@@ -9,7 +9,7 @@ namespace Fbx2Vmd.FBXImporter.Editor
     internal sealed class EditorHumanoidPlaybackSessionDriver : IEditorHumanoidPlaybackSessionDriver
     {
         public FBXConversionResult RunSession(
-            FBXVmdPipeline pipeline,
+            FBXMotionPipeline pipeline,
             FBXConversionRequest request,
             FBXImportController importController)
         {

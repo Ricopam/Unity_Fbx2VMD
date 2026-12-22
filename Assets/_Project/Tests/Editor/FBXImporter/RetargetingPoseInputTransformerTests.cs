@@ -1,4 +1,4 @@
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.Collections.Generic;
@@ -180,7 +180,7 @@ namespace Tests.Editor.FBXImporter
         private static Type ResolveTransformerType()
         {
             Type transformerType = typeof(PoseSpaceRetargeter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.RetargetingPoseInputTransformer");
+                "FbxMotion.FBXImporter.RetargetingPoseInputTransformer");
             Assert.That(transformerType, Is.Not.Null,
                 "RetargetingPoseInputTransformer must own pose input array transformation.");
             return transformerType;

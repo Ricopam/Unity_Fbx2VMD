@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 엄지 webbing helper의 유효 보정 설정과 제한 위치를 값 입력만으로 계산함.

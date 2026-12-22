@@ -215,7 +215,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 751e885a632b7e34fa4ae38a9d0af153, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  recordingFBXVmdPipeline: {fileID: 721950035}
+  recordingFBXMotionPipeline: {fileID: 721950035}
   settingsPopup: {fileID: 0}
   openSettingsPopupOnStart: 1
   showGameViewMotionControls: 0
@@ -298,7 +298,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c5bc5c5118096d4ab7c78504d1593ff, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Fbx2Vmd.ClothPhysics::Fbx2Vmd.ClothPhysics.CharacterPhysicsSetup
+  m_EditorClassIdentifier: FbxMotion.ClothPhysics::FbxMotion.ClothPhysics.CharacterPhysicsSetup
   cameraCullingMode: 30
   distanceCullingMeters: 0
   distanceCullingFadeRatio: 0.2
@@ -585,7 +585,7 @@ GameObject:
   - component: {fileID: 721950034}
   - component: {fileID: 721950035}
   m_Layer: 0
-  m_Name: FBXVmdPipeline
+  m_Name: FBXMotionPipeline
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1122,7 +1122,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0bef602bd86517e488ea950c15f46b15, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Fbx2Vmd.CharacterLibrary.CharacterLibraryCoordinator
+  m_EditorClassIdentifier: Assembly-CSharp::FbxMotion.CharacterLibrary.CharacterLibraryCoordinator
   _pipeline: {fileID: 0}
   _autoLoadLastCharacter: 0
 --- !u!4 &1223383498

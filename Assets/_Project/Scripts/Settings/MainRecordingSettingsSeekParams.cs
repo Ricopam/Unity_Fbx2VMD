@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     /// <summary>설정창 프레임 이동 명령(SeekMotionFrame)의 paramsJson을 검증해 읽음.</summary>
     public static class MainRecordingSettingsSeekParams

@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 using RootMotion.FinalIK;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     internal sealed partial class HumanoidMotionPlaybackController
     {

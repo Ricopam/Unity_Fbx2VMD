@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Fbx2Vmd.ClothPhysics
+namespace FbxMotion.ClothPhysics
 {
     /// <summary>
     /// 머리카락 본의 부위 분류.

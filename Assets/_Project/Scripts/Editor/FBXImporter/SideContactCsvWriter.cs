@@ -4,7 +4,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 측면 캡처와 같은 이름의 CSV에 양발 밑창 최저 높이와 바닥 간격을 기록함.

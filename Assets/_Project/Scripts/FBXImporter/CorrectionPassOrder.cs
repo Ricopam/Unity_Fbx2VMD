@@ -1,4 +1,4 @@
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 보정 패스 실행 순서 — 위에서 아래가 실행 순서.
     // 새 패스는 실행되어야 할 위치에 한 줄 추가하고, 번호 간격이 부족하면 해당 구간을 재배정한다.

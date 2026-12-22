@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     // 비주얼 포즈 스파이크 스무딩 상태와 계산을 담당함. PoseSpaceRetargeter에서 분리됨.
     internal sealed class RetargetingVisualPoseSmoother

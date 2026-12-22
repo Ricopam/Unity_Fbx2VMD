@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -182,8 +182,8 @@ namespace Tests.Editor.FBXImporter
 
         private static bool InvokeShouldApplyForearmCorrection(float errorDegrees)
         {
-            Type policyType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidArmDirectionCorrectionPolicy",
+            Type policyType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidArmDirectionCorrectionPolicy",
                 throwOnError: false);
             Assert.That(policyType, Is.Not.Null,
                 "작은 하완 방향 오차를 보존하는 모델 중립 정책이 필요합니다.");
@@ -226,7 +226,7 @@ namespace Tests.Editor.FBXImporter
         private static void EnsureHumanoidClipImport()
         {
             Type configuratorType = typeof(FbxEditorFeatureWiring).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.EditorHumanoidClipImportConfigurator",
+                "FbxMotion.FBXImporter.EditorHumanoidClipImportConfigurator",
                 throwOnError: false);
             MethodInfo method = configuratorType?.GetMethod(
                 "EnsureHumanoid",
@@ -267,8 +267,8 @@ namespace Tests.Editor.FBXImporter
 
         private static object CreateController()
         {
-            Type controllerType = typeof(FBXVmdPipeline).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.HumanoidMotionPlaybackController",
+            Type controllerType = typeof(FBXMotionPipeline).Assembly.GetType(
+                "FbxMotion.FBXImporter.HumanoidMotionPlaybackController",
                 throwOnError: false);
             Assert.That(controllerType, Is.Not.Null);
             return Activator.CreateInstance(controllerType, nonPublic: true);

@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 캐릭터 1개의 프리셋 문서(presets/&lt;characterId&gt;.json)의 원자적 저장/복원.

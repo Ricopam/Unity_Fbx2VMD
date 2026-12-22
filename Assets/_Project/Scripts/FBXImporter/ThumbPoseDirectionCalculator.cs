@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 엄지 방향의 벌어짐과 손바닥 투영 보정을 값 입력만으로 계산함.

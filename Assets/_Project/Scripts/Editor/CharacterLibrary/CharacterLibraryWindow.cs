@@ -1,13 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Fbx2Vmd.CharacterLibrary;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.CharacterLibrary;
+using FbxMotion.FBXImporter;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace Fbx2Vmd.CharacterLibrary
+namespace FbxMotion.CharacterLibrary
 {
     /// <summary>
     /// 캐릭터 라이브러리 창. 캐릭터(VRM/FBX/PMX) 등록·선택 로드·제거를 제공한다.
@@ -294,10 +294,10 @@ namespace Fbx2Vmd.CharacterLibrary
         /// </summary>
         private void SaveCurrentAsPreset(CharacterLibraryEntry entry)
         {
-            FBXVmdPipeline pipeline = Manager.BoundPipeline;
+            FBXMotionPipeline pipeline = Manager.BoundPipeline;
             if (pipeline == null)
             {
-                _message = "씬에 FBXVmdPipeline이 없습니다.";
+                _message = "씬에 FBXMotionPipeline이 없습니다.";
                 Repaint();
                 return;
             }
@@ -363,7 +363,7 @@ namespace Fbx2Vmd.CharacterLibrary
         /// </summary>
         private void ApplyPresetNow(CharacterLibraryEntry entry, CharacterPreset preset)
         {
-            FBXVmdPipeline pipeline = Manager.BoundPipeline;
+            FBXMotionPipeline pipeline = Manager.BoundPipeline;
             GameObject root = CharacterLibrarySceneBinding.FindActiveLibraryRoot(pipeline);
             string activeId = root != null
                 ? root.GetComponent<CharacterLibraryInstance>()?.entryId
@@ -572,10 +572,10 @@ namespace Fbx2Vmd.CharacterLibrary
 
         private async void LoadEntry(CharacterLibraryEntry entry)
         {
-            FBXVmdPipeline pipeline = FindFirstObjectByType<FBXVmdPipeline>(FindObjectsInactive.Include);
+            FBXMotionPipeline pipeline = FindFirstObjectByType<FBXMotionPipeline>(FindObjectsInactive.Include);
             if (pipeline == null)
             {
-                _message = "씬에 FBXVmdPipeline이 없어 캐릭터를 배치할 수 없습니다.";
+                _message = "씬에 FBXMotionPipeline이 없어 캐릭터를 배치할 수 없습니다.";
                 Repaint();
                 return;
             }
@@ -626,7 +626,7 @@ namespace Fbx2Vmd.CharacterLibrary
                 : Manager.LastError;
             if (_manager != null && !Application.isPlaying)
             {
-                FBXVmdPipeline pipeline = FindFirstObjectByType<FBXVmdPipeline>(FindObjectsInactive.Include);
+                FBXMotionPipeline pipeline = FindFirstObjectByType<FBXMotionPipeline>(FindObjectsInactive.Include);
                 if (pipeline != null)
                 {
                     EditorSceneManager.MarkSceneDirty(pipeline.gameObject.scene);

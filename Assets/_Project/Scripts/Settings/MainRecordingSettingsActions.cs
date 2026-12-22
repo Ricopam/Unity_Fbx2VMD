@@ -1,20 +1,20 @@
 using System;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.FBXImporter;
 using UnityEngine;
 
-namespace Fbx2Vmd.Settings
+namespace FbxMotion.Settings
 {
     public static class MainRecordingSettingsActions
     {
         public static bool CanExecute(
             MainRecordingSettingsActionType action,
             RecordingSetting recordingSetting = null,
-            FBXVmdPipeline fileManager = null)
+            FBXMotionPipeline fileManager = null)
         {
             switch (action)
             {
                 case MainRecordingSettingsActionType.ImportFbx:
-                    return ResolveFBXVmdPipeline(recordingSetting, fileManager) != null;
+                    return ResolveFBXMotionPipeline(recordingSetting, fileManager) != null;
                 case MainRecordingSettingsActionType.Close:
                 case MainRecordingSettingsActionType.ComingSoon:
                     return true;
@@ -26,14 +26,14 @@ namespace Fbx2Vmd.Settings
         public static bool Execute(
             MainRecordingSettingsActionType action,
             RecordingSetting recordingSetting = null,
-            FBXVmdPipeline fileManager = null,
+            FBXMotionPipeline fileManager = null,
             Action<string> notify = null)
         {
             switch (action)
             {
                 case MainRecordingSettingsActionType.ImportFbx:
-                    FBXVmdPipeline resolvedFBXVmdPipeline = ResolveFBXVmdPipeline(recordingSetting, fileManager);
-                    if (resolvedFBXVmdPipeline == null)
+                    FBXMotionPipeline resolvedFBXMotionPipeline = ResolveFBXMotionPipeline(recordingSetting, fileManager);
+                    if (resolvedFBXMotionPipeline == null)
                     {
                         const string message = "FBX 가져오기 컨트롤러를 찾지 못했습니다.";
                         notify?.Invoke(message);
@@ -41,7 +41,7 @@ namespace Fbx2Vmd.Settings
                         return false;
                     }
 
-                    resolvedFBXVmdPipeline.OnClickImportButton();
+                    resolvedFBXMotionPipeline.OnClickImportButton();
                     return true;
 
                 case MainRecordingSettingsActionType.ComingSoon:
@@ -59,7 +59,7 @@ namespace Fbx2Vmd.Settings
         public static MainRecordingSettingsActionResult ApplySharedSettings(
             MainRecordingSettingsDocument document,
             RecordingSetting recordingSetting,
-            FBXVmdPipeline fileManager = null,
+            FBXMotionPipeline fileManager = null,
             bool startFbxImport = true)
         {
             if (document == null)
@@ -77,17 +77,17 @@ namespace Fbx2Vmd.Settings
 
             if (!string.IsNullOrWhiteSpace(document.fbxPath) && fileManager == null)
             {
-                return MainRecordingSettingsActionResult.Failure("FBX 설정을 적용할 FBXVmdPipeline를 찾지 못했습니다.");
+                return MainRecordingSettingsActionResult.Failure("FBX 설정을 적용할 FBXMotionPipeline를 찾지 못했습니다.");
             }
 
             return MainRecordingSettingsActionResult.Success("공유 설정을 적용했습니다.");
         }
 
-        public static FBXVmdPipeline ResolveFBXVmdPipeline(
+        public static FBXMotionPipeline ResolveFBXMotionPipeline(
             RecordingSetting recordingSetting = null,
-            FBXVmdPipeline fileManager = null)
+            FBXMotionPipeline fileManager = null)
         {
-            return fileManager ?? recordingSetting?.RecordingFBXVmdPipeline;
+            return fileManager ?? recordingSetting?.RecordingFBXMotionPipeline;
         }
     }
 }

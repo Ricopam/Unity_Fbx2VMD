@@ -1,5 +1,5 @@
-using Fbx2Vmd.CharacterLibrary;
-using Fbx2Vmd.FBXImporter;
+using FbxMotion.CharacterLibrary;
+using FbxMotion.FBXImporter;
 using NUnit.Framework;
 using System;
 using System.IO;
@@ -121,8 +121,8 @@ namespace Tests.Editor.CharacterLibrary
             var host = new GameObject("pipeline");
             try
             {
-                var pipeline = host.AddComponent<FBXVmdPipeline>();
-                FieldInfo weightField = typeof(FBXVmdPipeline).GetField(
+                var pipeline = host.AddComponent<FBXMotionPipeline>();
+                FieldInfo weightField = typeof(FBXMotionPipeline).GetField(
                     "_GroundedFootLockWeight",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(weightField, Is.Not.Null, "프리셋 대상 필드가 없습니다");
@@ -151,7 +151,7 @@ namespace Tests.Editor.CharacterLibrary
             var host = new GameObject("pipeline");
             try
             {
-                var pipeline = host.AddComponent<FBXVmdPipeline>();
+                var pipeline = host.AddComponent<FBXMotionPipeline>();
                 var preset = CharacterPresetSnapshot.CreateEmpty("테스트");
                 preset.sections.retarget.Add(new PresetFieldValue
                 {
@@ -259,11 +259,11 @@ namespace Tests.Editor.CharacterLibrary
             var host = new GameObject("pipeline");
             try
             {
-                var pipeline = host.AddComponent<FBXVmdPipeline>();
+                var pipeline = host.AddComponent<FBXMotionPipeline>();
                 // 전역 설정 계열 필드가 실제로 존재하는지 먼저 확인한다.
-                Assert.That(typeof(FBXVmdPipeline).GetField("_motionVideoOutputFolder",
+                Assert.That(typeof(FBXMotionPipeline).GetField("_motionVideoOutputFolder",
                     BindingFlags.Instance | BindingFlags.NonPublic), Is.Not.Null);
-                Assert.That(typeof(FBXVmdPipeline).GetField("_showBoneMappingLog",
+                Assert.That(typeof(FBXMotionPipeline).GetField("_showBoneMappingLog",
                     BindingFlags.Instance | BindingFlags.NonPublic), Is.Not.Null);
 
                 var preset = CharacterPresetSnapshot.CreateEmpty("테스트");
@@ -436,11 +436,11 @@ namespace Tests.Editor.CharacterLibrary
             var host = new GameObject("pipeline");
             try
             {
-                var pipeline = host.AddComponent<FBXVmdPipeline>();
-                FieldInfo weightField = typeof(FBXVmdPipeline).GetField(
+                var pipeline = host.AddComponent<FBXMotionPipeline>();
+                FieldInfo weightField = typeof(FBXMotionPipeline).GetField(
                     "_GroundedFootLockWeight",
                     BindingFlags.Instance | BindingFlags.NonPublic);
-                FieldInfo stepField = typeof(FBXVmdPipeline).GetField(
+                FieldInfo stepField = typeof(FBXMotionPipeline).GetField(
                     "_MaxGroundedFootLockStep",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(weightField, Is.Not.Null, "프리셋 대상 필드가 없습니다");
@@ -540,7 +540,7 @@ namespace Tests.Editor.CharacterLibrary
         {
             string folder = Path.Combine(
                 Path.GetTempPath(),
-                "UnityFbx2Vmd-CharacterPresetTests",
+                "UnityFbxMotion-CharacterPresetTests",
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             return folder;

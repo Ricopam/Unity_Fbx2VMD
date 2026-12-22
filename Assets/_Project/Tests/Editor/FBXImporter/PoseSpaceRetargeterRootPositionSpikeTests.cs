@@ -1,5 +1,5 @@
-using Fbx2Vmd.FBXImporter;
-using Fbx2Vmd.Retargeting;
+using FbxMotion.FBXImporter;
+using FbxMotion.Retargeting;
 using NUnit.Framework;
 using System;
 using System.Reflection;
@@ -11,7 +11,7 @@ namespace Tests.Editor.FBXImporter
     {
         private static Type RetargetingPoseSmoothingType =>
             typeof(PoseSpaceRetargeter).Assembly.GetType(
-                "Fbx2Vmd.FBXImporter.RetargetingPoseSmoothing",
+                "FbxMotion.FBXImporter.RetargetingPoseSmoothing",
                 throwOnError: true);
 
         private static readonly Type[] RootPositionSpikeClampParameterTypes =

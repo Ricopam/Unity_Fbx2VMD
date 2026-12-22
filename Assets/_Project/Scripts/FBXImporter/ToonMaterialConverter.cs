@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 씬·런타임에 존재하는 머티리얼을 툰 프리셋 복제본으로 교체하는 공용 코어.

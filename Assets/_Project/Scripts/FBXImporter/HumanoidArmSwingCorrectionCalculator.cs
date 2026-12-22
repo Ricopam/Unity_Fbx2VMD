@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Fbx2Vmd.FBXImporter
+namespace FbxMotion.FBXImporter
 {
     /// <summary>
     /// 팔 길이축 Twist를 추가하지 않는 최단 Swing 회전을 계산함.
