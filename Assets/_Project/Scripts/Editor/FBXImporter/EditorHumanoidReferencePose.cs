@@ -6,7 +6,7 @@ using UnityEngine;
 namespace FbxMotion.FBXImporter
 {
     /// <summary>
-    /// 모션 FBX의 Humanoid 기준 자세(T자세)를 파일에 저장된 원래 자세에서 만듦.
+    /// 모션·캐릭터 FBX의 Humanoid 기준 자세(T자세)를 파일에 저장된 원래 자세에서 만듦.
     /// 애니메이션을 함께 가져온 모델은 첫 프레임 자세로 놓이므로, 그 값을 기준으로 쓰면 팔이 그만큼 어긋남.
     /// </summary>
     internal static class EditorHumanoidReferencePose
@@ -15,8 +15,8 @@ namespace FbxMotion.FBXImporter
         private const float SamePoseToleranceDegrees = 0.2f;
 
         /// <summary>
-        /// 저장된 기준 자세를 다시 만들어야 하는지 확인함. T자세가 아닌 첫 프레임이 그대로 저장된 경우에 해당함.
-        /// 사람이 따로 맞춘 기준 자세는 첫 프레임과 다르므로 T자세가 아니어도 해당하지 않음.
+        /// 저장된 기준 자세를 다시 만들어야 하는지 확인함. 모델이 놓인 자세가 T자세가 아닌데 그대로 저장된 경우에 해당함.
+        /// 사람이 따로 맞춘 기준 자세는 모델이 놓인 자세와 다르므로 T자세가 아니어도 해당하지 않음.
         /// </summary>
         internal static bool NeedsRebuild(GameObject model, HumanDescription description)
         {
@@ -40,13 +40,21 @@ namespace FbxMotion.FBXImporter
             importer.importAnimation = false;
             importer.SaveAndReimport();
 
+            StoreOriginalPose(importer, description);
+            importer.importAnimation = true;
+        }
+
+        /// <summary>
+        /// 애니메이션 없이 가져온 모델의 자세를 T자세로 세워 기준 자세로 넣음. 저장하고 다시 가져오는 일은 호출자가 해야 함.
+        /// </summary>
+        internal static void StoreOriginalPose(ModelImporter importer, HumanDescription description)
+        {
             GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(importer.assetPath);
             List<string> straightened = StraightenCopy(model, description.human, out description.skeleton);
             Debug.Log(
-                $"[FBXImport] 첫 프레임 대신 파일의 원래 자세로 기준 자세를 만듦. " +
+                $"[FBXImport] 파일의 원래 자세로 기준 자세를 만듦. " +
                 $"T자세로 세운 마디 {straightened.Count}개({string.Join(", ", straightened)}): {importer.assetPath}");
 
-            importer.importAnimation = true;
             importer.humanDescription = description;
         }
 
