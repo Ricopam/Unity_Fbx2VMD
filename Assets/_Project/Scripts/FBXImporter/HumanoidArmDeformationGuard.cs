@@ -13,7 +13,6 @@ namespace FbxMotion.FBXImporter
         private readonly Dictionary<Transform, Vector3> _initialHumanoidLocalPositions = new Dictionary<Transform, Vector3>();
         private readonly Dictionary<Transform, Vector3> _initialLimbChildLocalPositions = new Dictionary<Transform, Vector3>();
         private readonly Dictionary<Transform, Quaternion> _initialLimbChildLocalRotations = new Dictionary<Transform, Quaternion>();
-        private readonly HashSet<Transform> _limbChildRotationExclusions = new HashSet<Transform>();
         private static readonly HumanBodyBones[] LimbPositionRoots =
         {
             HumanBodyBones.LeftShoulder,
@@ -34,7 +33,6 @@ namespace FbxMotion.FBXImporter
             HumanBodyBones.RightToes
         };
         private Animator _animator;
-        private PoseSpaceRetargeter _linkedRetargeter;
         private Avatar _cachedAvatar;
         private Transform _cachedRoot;
         private HumanPoseHandler _poseHandler;
@@ -62,13 +60,6 @@ namespace FbxMotion.FBXImporter
         {
             if (!InitializeIfNeeded() || _poseHandler == null)
             {
-                return;
-            }
-
-            if (ShouldPreserveCompleteEditorHumanoidPoseReference())
-            {
-                RestoreLimbBaseline();
-                RestoreLocalScales();
                 return;
             }
 
@@ -124,30 +115,6 @@ namespace FbxMotion.FBXImporter
             }
         }
 
-        public void Configure(ArmDeformationSettings settings)
-        {
-            if (settings == null)
-            {
-                throw new ArgumentNullException(nameof(settings));
-            }
-
-            clampMusclesToHumanRange = settings.ClampMusclesToHumanRange;
-            enableAnatomicalArmGuard = settings.EnableAnatomicalArmGuard;
-            clampArmStretchMuscles = settings.ClampArmStretchMuscles;
-            armStretchMuscleLimit = Mathf.Clamp(settings.StretchMuscleLimit, 0f, 0.5f);
-            upperArmTwistMuscleLimit = Mathf.Clamp(settings.UpperArmTwistMuscleLimit, 0.1f, 1f);
-            lowerArmTwistMuscleLimit = Mathf.Clamp(settings.LowerArmTwistMuscleLimit, 0.1f, 1f);
-            lockHumanoidBonePositions = settings.LockHumanoidBonePositions;
-            lockLimbChildLocalPositions = settings.LockLimbChildLocalPositions;
-            lockLimbChildLocalRotations = settings.LockLimbChildLocalRotations;
-            logCorrections = settings.LogCorrections;
-        }
-
-        internal void BindRetargeter(PoseSpaceRetargeter retargeter)
-        {
-            _linkedRetargeter = retargeter;
-        }
-
         public void RecaptureBaseline()
         {
             if (!InitializeIfNeeded())
@@ -156,26 +123,6 @@ namespace FbxMotion.FBXImporter
             }
 
             CaptureBaseline();
-        }
-
-        public void SetLimbChildRotationExclusions(IEnumerable<Transform> excludedTransforms)
-        {
-            _limbChildRotationExclusions.Clear();
-
-            if (excludedTransforms == null)
-            {
-                return;
-            }
-
-            foreach (Transform excludedTransform in excludedTransforms)
-            {
-                if (excludedTransform == null)
-                {
-                    continue;
-                }
-
-                _limbChildRotationExclusions.Add(excludedTransform);
-            }
         }
 
         public static int ClampAnatomicalArmMuscles(
@@ -289,13 +236,6 @@ namespace FbxMotion.FBXImporter
             _initialized = true;
             CaptureBaseline();
             return true;
-        }
-
-        private bool ShouldPreserveCompleteEditorHumanoidPoseReference()
-        {
-            return _linkedRetargeter != null &&
-                _linkedRetargeter.targetAnimator == _animator &&
-                _linkedRetargeter.IsCompleteEditorHumanoidPoseReferenceActive;
         }
 
         private void CaptureBaseline()

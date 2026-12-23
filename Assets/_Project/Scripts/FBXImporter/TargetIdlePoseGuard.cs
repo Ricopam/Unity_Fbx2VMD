@@ -64,11 +64,11 @@ namespace FbxMotion.FBXImporter
         }
 
         /// <summary>
-        /// 매 프레임 호출. FBX 처리 중이 아니고 활성 Retargeter가 없으면 Idle 자세를 복구한다.
+        /// 매 프레임 호출. FBX 처리 중이 아니고 재생 중인 모션이 없으면 Idle 자세를 복구한다.
         /// </summary>
-        public bool TryApply(bool isProcessing, bool hasActiveRetargeter)
+        public bool TryApply(bool isProcessing, bool hasActiveMotion)
         {
-            if (isProcessing || hasActiveRetargeter)
+            if (isProcessing || hasActiveMotion)
             {
                 return false;
             }

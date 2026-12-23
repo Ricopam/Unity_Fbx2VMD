@@ -12,7 +12,6 @@ namespace FbxMotion.FBXImporter
 
         internal void ResetTargetStateAfterSession(bool recaptureGuardBaselines)
         {
-            _conversionCoordinator?.RestoreMmdPostPoseCorrectionForRetarget();
             _idlePoseGuard?.Apply();
             FBXConversionCoordinator.RecaptureTargetGuardBaselines(
                 targetCharacter,
@@ -28,9 +27,9 @@ namespace FbxMotion.FBXImporter
         /// <summary>
         /// Legacy reflection entry point for FBXMotionPipelinePathTests.
         /// </summary>
-        internal static bool ShouldApplyTargetIdlePoseGuardThisFrame(bool isProcessing, bool hasActiveRetargeter)
+        internal static bool ShouldApplyTargetIdlePoseGuardThisFrame(bool isProcessing, bool hasActiveMotion)
         {
-            return !isProcessing && !hasActiveRetargeter;
+            return !isProcessing && !hasActiveMotion;
         }
 
         private bool EffectiveDetachedThumbBaseHelperPositionSync

@@ -179,8 +179,6 @@ namespace Tests.Editor.FBXImporter
                 "Guard 존재 필드가 E2E 증거에 포함되어야 합니다.");
             Assert.That(json, Does.Contain("\"thumb_guard_enabled\""),
                 "Guard 활성화 필드가 E2E 증거에 포함되어야 합니다.");
-            Assert.That(json, Does.Contain("\"thumb_guard_retargeter_linked\""),
-                "Guard-retargeter 연결 필드가 E2E 증거에 포함되어야 합니다.");
             Assert.That(json, Does.Contain("\"thumb_guard_baseline_bones\""),
                 "엄지 본 베이스라인 수가 E2E 증거에 포함되어야 합니다.");
             Assert.That(json, Does.Contain("\"thumb_corrections_total\""),

@@ -1,10 +1,5 @@
 using System;
-using System.Collections.Generic;
-using System.Reflection;
 using System.Threading.Tasks;
-using FbxMotion.Character;
-using RootMotion;
-using RootMotion.FinalIK;
 using UnityEngine;
 
 namespace FbxMotion.FBXImporter
@@ -18,22 +13,6 @@ namespace FbxMotion.FBXImporter
     {
         private readonly FBXMotionPipeline _pipeline;
         private readonly FBXImportController _importController;
-        private readonly List<BooleanFieldSnapshot> _retargetBooleanSnapshots =
-            new List<BooleanFieldSnapshot>();
-
-        private struct BooleanFieldSnapshot
-        {
-            public object Target;
-            public FieldInfo Field;
-            public bool Value;
-
-            public BooleanFieldSnapshot(object target, FieldInfo field, bool value)
-            {
-                Target = target;
-                Field = field;
-                Value = value;
-            }
-        }
 
         public FBXConversionCoordinator(FBXMotionPipeline pipeline)
             : this(pipeline, null)

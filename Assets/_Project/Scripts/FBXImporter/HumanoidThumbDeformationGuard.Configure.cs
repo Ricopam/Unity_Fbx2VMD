@@ -6,7 +6,6 @@ namespace FbxMotion.FBXImporter
     {
         public void Configure(
             Animator animator,
-            PoseSpaceRetargeter poseSpaceRetargeter,
             float proximalLimit,
             float intermediateLimit,
             float distalLimit,
@@ -36,16 +35,15 @@ namespace FbxMotion.FBXImporter
             float indexSpreadGuardWeight = 0.9f,
             float maxSegmentBendAngle = 10f,
             float segmentStraightenWeight = 0.9f,
-            bool suppressPoseShapingWithManualReference = false,
             bool stabilizeWebbingCrease = true,
             float webbingCreaseStabilizeWeight = 0.35f,
             float webbingCreaseMaxLocalAngle = 18f,
             float webbingCreaseMaxPositionOffset = 0.005f)
         {
             ConfigureBase(
-                animator, poseSpaceRetargeter, proximalLimit, intermediateLimit, distalLimit,
+                animator, proximalLimit, intermediateLimit, distalLimit,
                 proximalOffset, mirrorRightOffset, leftProximalOffset, rightProximalOffset,
-                logCorrectionMessages, clampHumanoidRotations, suppressPoseShapingWithManualReference);
+                logCorrectionMessages, clampHumanoidRotations);
             ConfigureDetachedHelpers(
                 syncDetachedBaseHelpers, syncDetachedBaseHelperPositions, detachedBaseHelperSyncWeight,
                 detachedBaseHelperMaxLocalAngle, detachedBaseHelperMaxPositionOffset,
@@ -57,13 +55,12 @@ namespace FbxMotion.FBXImporter
             ConfigureThumbGuards(
                 enableVisualLengthGuard, projectionMinPalmNormal, projectionMaxPalmNormal,
                 projectionGuardWeight, indexMaxSpreadAngle, indexSpreadGuardWeight,
-                maxSegmentBendAngle, segmentStraightenWeight, suppressPoseShapingWithManualReference);
+                maxSegmentBendAngle, segmentStraightenWeight);
             RecaptureBaseline();
         }
 
         private void ConfigureBase(
             Animator animator,
-            PoseSpaceRetargeter poseSpaceRetargeter,
             float proximalLimit,
             float intermediateLimit,
             float distalLimit,
@@ -72,18 +69,10 @@ namespace FbxMotion.FBXImporter
             Vector3 leftProximalOffset,
             Vector3 rightProximalOffset,
             bool logCorrectionMessages,
-            bool clampHumanoidRotations,
-            bool suppressPoseShapingWithManualReference)
+            bool clampHumanoidRotations)
         {
             targetAnimator = animator;
-            linkedPoseSpaceRetargeter = poseSpaceRetargeter;
-            _hasSearchedMissingRetargeter = false;
-            proximalMaxLocalAngle = Mathf.Clamp(
-                suppressPoseShapingWithManualReference
-                    ? Mathf.Max(proximalLimit, ManualThumbReferenceMinProximalMaxLocalAngle)
-                    : proximalLimit,
-                0f,
-                90f);
+            proximalMaxLocalAngle = Mathf.Clamp(proximalLimit, 0f, 90f);
             intermediateMaxLocalAngle = Mathf.Clamp(intermediateLimit, 0f, 120f);
             distalMaxLocalAngle = Mathf.Clamp(distalLimit, 0f, 120f);
             proximalLocalRotationOffset = proximalOffset;
@@ -138,8 +127,7 @@ namespace FbxMotion.FBXImporter
             float indexMaxSpreadAngle,
             float indexSpreadGuardWeight,
             float maxSegmentBendAngle,
-            float segmentStraightenWeight,
-            bool suppressPoseShapingWithManualReference)
+            float segmentStraightenWeight)
         {
             enableThumbVisualLengthGuard = enableVisualLengthGuard;
             thumbProjectionMinPalmNormal = Mathf.Clamp01(projectionMinPalmNormal);
@@ -149,7 +137,6 @@ namespace FbxMotion.FBXImporter
             thumbIndexSpreadGuardWeight = Mathf.Clamp01(indexSpreadGuardWeight);
             thumbMaxSegmentBendAngle = Mathf.Clamp(maxSegmentBendAngle, 0f, 60f);
             thumbSegmentStraightenWeight = Mathf.Clamp01(segmentStraightenWeight);
-            suppressPoseShapingWithManualThumbReference = suppressPoseShapingWithManualReference;
         }
 
     }

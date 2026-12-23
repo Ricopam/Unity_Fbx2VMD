@@ -234,25 +234,6 @@ namespace FbxMotion.FBXImporter
             }
         }
 
-        private Transform FindThumbBaseHelperTransformForSide(bool isRightThumb)
-        {
-            foreach (Transform helperTransform in _thumbBaseHelperTransforms)
-            {
-                if (helperTransform == null)
-                {
-                    continue;
-                }
-
-                if (TryResolveThumbSide(helperTransform, out bool helperIsRightThumb) &&
-                    helperIsRightThumb == isRightThumb)
-                {
-                    return helperTransform;
-                }
-            }
-
-            return null;
-        }
-
         private void CaptureDetachedThumbBaseHelperSources()
         {
             if (targetAnimator == null)

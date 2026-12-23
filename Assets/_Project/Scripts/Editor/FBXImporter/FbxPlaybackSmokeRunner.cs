@@ -339,7 +339,6 @@ namespace FbxMotion.FBXImporter
             public bool thumb_guard_present;
             public bool thumb_guard_enabled;
             public bool thumb_guard_animator_bound;
-            public bool thumb_guard_retargeter_linked;
             public int thumb_guard_baseline_bones;
             public int thumb_corrections_total;
             public int thumb_correction_frames;
@@ -434,7 +433,6 @@ namespace FbxMotion.FBXImporter
                         state.thumb_guard_present = true;
                         state.thumb_guard_enabled = thumbGuard.enabled;
                         state.thumb_guard_animator_bound = thumbGuard.HasBoundAnimator;
-                        state.thumb_guard_retargeter_linked = thumbGuard.IsRetargeterLinked;
                         state.thumb_guard_baseline_bones = thumbGuard.CapturedThumbBaselineBoneCount;
                         state.thumb_corrections_total = thumbGuard.CorrectionsAppliedTotal;
                         state.thumb_correction_frames = thumbGuard.FramesWithCorrections;

@@ -85,44 +85,6 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
-        public void Given_SourceModel_When_ConfigureRuntimePoseReference_Then_PlayerIsReady()
-        {
-            GameObject clipModelAsset =
-                AssetDatabase.LoadAssetAtPath<GameObject>(ClipPath);
-            if (clipModelAsset == null)
-            {
-                Assert.Ignore("로컬 FBX 입력이 없는 환경에서는 런타임 참조 검증을 생략함");
-            }
-            AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(ClipPath)
-                .OfType<AnimationClip>()
-                .First(c => !c.name.StartsWith("__preview__",
-                    StringComparison.Ordinal));
-
-            var host = new GameObject("런타임 포즈 참조 검증")
-            {
-                hideFlags = HideFlags.HideAndDontSave
-            };
-            var retargeter = host.AddComponent<PoseSpaceRetargeter>();
-            try
-            {
-                // 빌드에서 호출되는 것과 동일한 진입점 — 에셋 인스턴스로 계약을 검증한다.
-                Invoke(retargeter, "ConfigureRuntimeHumanoidPoseReference",
-                    clipModelAsset, clip);
-
-                object player = Field(retargeter,
-                    "_editorHumanoidPoseReferencePlayer");
-                Assert.That(player, Is.Not.Null);
-                Assert.That((bool)Property(player, "IsInitialized"), Is.True);
-                Assert.That((bool)Field(retargeter,
-                        "_useCompleteEditorHumanoidMuscleReference"), Is.True);
-            }
-            finally
-            {
-                Object.DestroyImmediate(host);
-            }
-        }
-
-        [Test]
         public void Given_ClipFootPlan_When_SeekingAcrossBendMarginSpan_Then_RightKneeKeepsForwardSide()
         {
             // 보정 전 자세의 오른 무릎이 뒤로 꺾인 구간(f870~894) — 그 굽힘 방향 그대로 다리를 풀면

@@ -28,7 +28,7 @@ namespace Tests.Editor.CharacterLibrary
                     {
                         new PresetFieldValue
                         {
-                            key = "_GroundedFootLockWeight",
+                            key = "_ThumbProjectionGuardWeight",
                             type = PresetFieldType.Float,
                             value = "0.7",
                         },
@@ -123,7 +123,7 @@ namespace Tests.Editor.CharacterLibrary
             {
                 var pipeline = host.AddComponent<FBXMotionPipeline>();
                 FieldInfo weightField = typeof(FBXMotionPipeline).GetField(
-                    "_GroundedFootLockWeight",
+                    "_ThumbProjectionGuardWeight",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(weightField, Is.Not.Null, "프리셋 대상 필드가 없습니다");
                 weightField.SetValue(pipeline, 0.9f);
@@ -263,7 +263,7 @@ namespace Tests.Editor.CharacterLibrary
                 // 전역 설정 계열 필드가 실제로 존재하는지 먼저 확인한다.
                 Assert.That(typeof(FBXMotionPipeline).GetField("_motionVideoOutputFolder",
                     BindingFlags.Instance | BindingFlags.NonPublic), Is.Not.Null);
-                Assert.That(typeof(FBXMotionPipeline).GetField("_showBoneMappingLog",
+                Assert.That(typeof(FBXMotionPipeline).GetField("_showRuntimeAnimationLog",
                     BindingFlags.Instance | BindingFlags.NonPublic), Is.Not.Null);
 
                 var preset = CharacterPresetSnapshot.CreateEmpty("테스트");
@@ -384,7 +384,7 @@ namespace Tests.Editor.CharacterLibrary
                     {
                         new PresetFieldValue
                         {
-                            key = "_GroundedFootLockWeight",
+                            key = "_ThumbProjectionGuardWeight",
                             type = PresetFieldType.Float,
                             value = "0.9",
                         },
@@ -438,10 +438,10 @@ namespace Tests.Editor.CharacterLibrary
             {
                 var pipeline = host.AddComponent<FBXMotionPipeline>();
                 FieldInfo weightField = typeof(FBXMotionPipeline).GetField(
-                    "_GroundedFootLockWeight",
+                    "_ThumbProjectionGuardWeight",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 FieldInfo stepField = typeof(FBXMotionPipeline).GetField(
-                    "_MaxGroundedFootLockStep",
+                    "_ThumbIndexSpreadGuardWeight",
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 Assert.That(weightField, Is.Not.Null, "프리셋 대상 필드가 없습니다");
                 Assert.That(stepField, Is.Not.Null, "프리셋 대상 필드가 없습니다");
@@ -453,13 +453,13 @@ namespace Tests.Editor.CharacterLibrary
                 var basePreset = CharacterPresetSnapshot.CreateEmpty("기본");
                 basePreset.sections.retarget.Add(new PresetFieldValue
                 {
-                    key = "_GroundedFootLockWeight",
+                    key = "_ThumbProjectionGuardWeight",
                     type = PresetFieldType.Float,
                     value = "0.1",
                 });
                 basePreset.sections.retarget.Add(new PresetFieldValue
                 {
-                    key = "_MaxGroundedFootLockStep",
+                    key = "_ThumbIndexSpreadGuardWeight",
                     type = PresetFieldType.Float,
                     value = "0.05",
                 });
@@ -467,7 +467,7 @@ namespace Tests.Editor.CharacterLibrary
                 var overrideSections = new CharacterPresetSections();
                 overrideSections.retarget.Add(new PresetFieldValue
                 {
-                    key = "_GroundedFootLockWeight",
+                    key = "_ThumbProjectionGuardWeight",
                     type = PresetFieldType.Float,
                     value = "0.9",
                 });

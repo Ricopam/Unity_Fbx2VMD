@@ -25,8 +25,6 @@ namespace Tests.Editor.FBXImporter
                 tests.FbxImportCaptureScene_IsRegisteredAndConfiguredForCaptureOnly);
             RunTest(results, nameof(tests.MainRecordingScene_HasNoMissingScripts),
                 tests.MainRecordingScene_HasNoMissingScripts);
-            RunTest(results, nameof(tests.MainRecordingScene_DoesNotReplaceImportedFbxPoseWithManualFullBodyReference),
-                tests.MainRecordingScene_DoesNotReplaceImportedFbxPoseWithManualFullBodyReference);
 
             double duration = Math.Max(0.001, (DateTimeOffset.UtcNow - start).TotalSeconds);
             string resultDirectory = Path.GetDirectoryName(resultPath);

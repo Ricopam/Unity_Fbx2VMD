@@ -123,7 +123,6 @@ namespace Tests.Editor.FBXImporter
 
         [TestCase("unknown")]
         [TestCase("authored")]
-        [TestCase("guard")]
         [TestCase("ambiguous")]
         public void Given_UnsupportedOrOwnedRig_When_Initializing_Then_DoesNotOverrideSupport(string reason)
         {
@@ -149,9 +148,6 @@ namespace Tests.Editor.FBXImporter
                     if (reason == "ambiguous")
                         new GameObject(support.name).transform.SetParent(support.parent, false);
                 }
-                if (reason == "guard")
-                    target.AddComponent<FbxMotion.FBXImporter.HumanoidArmSleeveAnchorGuard>()
-                        .Configure(animator, 1f, 0f, 120f, false);
                 Quaternion[] original = supports.Select(bone => bone.localRotation).ToArray();
                 Invoke("Initialize", animator, clip);
                 animator.GetBoneTransform(HumanBodyBones.LeftUpperArm).localRotation = Quaternion.Euler(0f, 0f, 60f);

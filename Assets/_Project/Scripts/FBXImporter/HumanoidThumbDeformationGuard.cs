@@ -150,56 +150,10 @@ namespace FbxMotion.FBXImporter
                 targetAnimator = GetComponent<Animator>();
             }
 
-            ResolveLinkedPoseSpaceRetargeter();
-
             return targetAnimator != null &&
                 targetAnimator.avatar != null &&
                 targetAnimator.avatar.isValid &&
                 targetAnimator.avatar.isHuman;
-        }
-
-        private bool ShouldSuppressPoseShapingWithManualThumbReference(bool isRightThumb)
-        {
-            ResolveLinkedPoseSpaceRetargeter();
-            return suppressPoseShapingWithManualThumbReference &&
-                linkedPoseSpaceRetargeter != null &&
-                linkedPoseSpaceRetargeter.ShouldSuppressThumbPoseShapingGuardForHand(!isRightThumb);
-        }
-
-        private PoseSpaceRetargeter ResolveLinkedPoseSpaceRetargeter()
-        {
-            if (linkedPoseSpaceRetargeter != null &&
-                (targetAnimator == null || linkedPoseSpaceRetargeter.targetAnimator == targetAnimator))
-            {
-                return linkedPoseSpaceRetargeter;
-            }
-
-            // FBX 재생 경로에는 리타게터가 없어 매번 씬 전체를 찾게 되므로, 한 번 찾고 없으면 다음 설정까지 기억함.
-            if (linkedPoseSpaceRetargeter == null && _hasSearchedMissingRetargeter)
-            {
-                return null;
-            }
-
-            if (targetAnimator != null)
-            {
-                PoseSpaceRetargeter[] retargeters = FindObjectsByType<PoseSpaceRetargeter>(FindObjectsSortMode.InstanceID);
-                foreach (PoseSpaceRetargeter candidate in retargeters)
-                {
-                    if (candidate != null && candidate.targetAnimator == targetAnimator)
-                    {
-                        linkedPoseSpaceRetargeter = candidate;
-                        return linkedPoseSpaceRetargeter;
-                    }
-                }
-            }
-
-            if (linkedPoseSpaceRetargeter == null)
-            {
-                linkedPoseSpaceRetargeter = GetComponent<PoseSpaceRetargeter>();
-            }
-
-            _hasSearchedMissingRetargeter = linkedPoseSpaceRetargeter == null;
-            return linkedPoseSpaceRetargeter;
         }
 
         private float GetLimit(HumanBodyBones thumbBone)
@@ -242,18 +196,11 @@ namespace FbxMotion.FBXImporter
 
         private int PreserveThumbVisualLength()
         {
-            ResetThumbPoseShapingDiagnostics();
-
-            bool leftInactive =
-                (GetEffectiveThumbProjectionGuardWeight(false) <= 0f || (thumbProjectionMinPalmNormal <= 0.001f && thumbProjectionMaxPalmNormal >= 0.999f)) &&
-                (GetEffectiveThumbIndexSpreadGuardWeight(false) <= 0f || thumbIndexMaxSpreadAngle >= 89.999f) &&
-                (GetEffectiveThumbSegmentStraightenWeight(false) <= 0f || thumbMaxSegmentBendAngle >= 59.999f);
-            bool rightInactive =
-                (GetEffectiveThumbProjectionGuardWeight(true) <= 0f || (thumbProjectionMinPalmNormal <= 0.001f && thumbProjectionMaxPalmNormal >= 0.999f)) &&
-                (GetEffectiveThumbIndexSpreadGuardWeight(true) <= 0f || thumbIndexMaxSpreadAngle >= 89.999f) &&
-                (GetEffectiveThumbSegmentStraightenWeight(true) <= 0f || thumbMaxSegmentBendAngle >= 59.999f);
-
-            if (leftInactive && rightInactive)
+            bool isProjectionInactive = thumbProjectionGuardWeight <= 0f ||
+                (thumbProjectionMinPalmNormal <= 0.001f && thumbProjectionMaxPalmNormal >= 0.999f);
+            bool isSpreadInactive = thumbIndexSpreadGuardWeight <= 0f || thumbIndexMaxSpreadAngle >= 89.999f;
+            bool isBendInactive = thumbSegmentStraightenWeight <= 0f || thumbMaxSegmentBendAngle >= 59.999f;
+            if (isProjectionInactive && isSpreadInactive && isBendInactive)
             {
                 return 0;
             }
@@ -278,7 +225,7 @@ namespace FbxMotion.FBXImporter
             int changed = ProjectThumbProximalIntoPalmFrame(proximal, intermediate, isRightThumb);
             if (distal != null)
             {
-                changed += StraightenThumbSegmentBend(proximal, intermediate, distal, isRightThumb);
+                changed += StraightenThumbSegmentBend(proximal, intermediate, distal);
             }
 
             return changed;

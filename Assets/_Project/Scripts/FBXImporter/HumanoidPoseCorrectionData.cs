@@ -71,7 +71,7 @@ namespace FbxMotion.FBXImporter
                 return false;
             }
 
-            int muscleIndex = RetargetingMuscleReferencePolicy.FindHumanMuscleIndex(
+            int muscleIndex = HumanMuscleIndexLookup.Find(
                 muscleName);
             if (muscleIndex < 0 || muscleIndex >= HumanTrait.MuscleCount)
             {
@@ -97,7 +97,7 @@ namespace FbxMotion.FBXImporter
             out float delta)
         {
             delta = 0f;
-            int muscleIndex = RetargetingMuscleReferencePolicy.FindHumanMuscleIndex(
+            int muscleIndex = HumanMuscleIndexLookup.Find(
                 muscleName);
             if (frameIndex < 0 || muscleIndex < 0)
             {
@@ -250,7 +250,7 @@ namespace FbxMotion.FBXImporter
             for (int index = 0; index < MuscleCorrections.Count; index++)
             {
                 HumanoidMuscleCorrection correction = MuscleCorrections[index];
-                int muscleIndex = RetargetingMuscleReferencePolicy.FindHumanMuscleIndex( correction.MuscleName);
+                int muscleIndex = HumanMuscleIndexLookup.Find( correction.MuscleName);
                 if (muscleIndex < 0 || muscleIndex >= HumanTrait.MuscleCount || !IsFinite(correction.Delta) || !IsFinite(muscles[muscleIndex]))
                 {
                     return false;
@@ -324,7 +324,7 @@ namespace FbxMotion.FBXImporter
 
         internal bool TryValidate(out string errorMessage)
         {
-            int muscleIndex = RetargetingMuscleReferencePolicy.FindHumanMuscleIndex(
+            int muscleIndex = HumanMuscleIndexLookup.Find(
                 MuscleName);
             if (muscleIndex < 0 ||
                 muscleIndex >= HumanTrait.MuscleCount ||

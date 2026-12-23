@@ -34,20 +34,45 @@ namespace FbxMotion.FBXImporter
             if (animator == null || animator.avatar == null || !animator.isHuman)
                 return;
 
-            HumanoidArmSleeveAnchorGuard guard = animator.GetComponent<HumanoidArmSleeveAnchorGuard>();
-            if (guard != null && guard.isActiveAndEnabled && guard.enableSleeveAnchor)
-                return;
-
             SkinnedMeshRenderer[] skins = animator.GetComponentsInChildren<SkinnedMeshRenderer>(true);
             foreach (HumanBodyBones bone in new[] { HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm })
             {
-                Transform support = HumanoidArmSleeveAnchorGuard.FindLegacyArmAnchor(animator, bone);
+                Transform support = FindLegacyArmAnchor(animator, bone);
                 if (support == null || HasHumanDescendant(animator, support) ||
                     HasAuthoredTransformCurve(animator, clip, support))
                     continue;
 
                 TryAddBinding(animator.GetBoneTransform(bone), support, skins);
             }
+        }
+
+        private static Transform FindLegacyArmAnchor(Animator animator, HumanBodyBones upperArm)
+        {
+            string anchorName;
+            switch (upperArm)
+            {
+                case HumanBodyBones.LeftUpperArm:
+                    anchorName = "joint_LeftArmM";
+                    break;
+                case HumanBodyBones.RightUpperArm:
+                    anchorName = "joint_RightArmM";
+                    break;
+                default:
+                    return null;
+            }
+
+            // 기존 리그의 명시적 이름만 해석하며 미지 모델의 weighted sibling을 추측하지 않음.
+            Transform match = null;
+            foreach (Transform candidate in animator.GetComponentsInChildren<Transform>(true))
+            {
+                if (candidate.name != anchorName &&
+                    !candidate.name.EndsWith("." + anchorName, System.StringComparison.Ordinal))
+                    continue;
+                if (match != null)
+                    return null;
+                match = candidate;
+            }
+            return match;
         }
 
         internal bool TryAddBinding(Transform driver, Transform support, SkinnedMeshRenderer[] skins)

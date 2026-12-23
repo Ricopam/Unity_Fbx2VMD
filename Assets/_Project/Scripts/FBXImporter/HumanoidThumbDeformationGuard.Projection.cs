@@ -14,7 +14,6 @@ namespace FbxMotion.FBXImporter
             if (!TryResolveProjectedDirection(
                     proximal, intermediate, isRightThumb,
                     sideAxis, palmNormal, forwardAxis,
-                    out ThumbProjectionLimits limits,
                     out Vector3 direction,
                     out Vector3 targetDirection))
             {
@@ -22,30 +21,14 @@ namespace FbxMotion.FBXImporter
             }
 
             // 방향 차이만 proximal 월드 회전에 얹고, 본 길이나 위치는 직접 바꾸지 않습니다.
-            return ApplyProjectionCorrection(
-                proximal, direction, targetDirection, limits, palmNormal, isRightThumb);
+            return ApplyProjectionCorrection(proximal, direction, targetDirection);
         }
 
         private int ApplyProjectionCorrection(
-            Transform proximal, Vector3 direction, Vector3 targetDirection,
-            ThumbProjectionLimits limits, Vector3 palmNormal, bool isRightThumb)
+            Transform proximal, Vector3 direction, Vector3 targetDirection)
         {
-            bool bypassManualProjectionPreserve =
-                limits.UseHighRiskManualOverride &&
-                ShouldBypassManualThumbProjectionPreserveForSmokeRisk(
-                    Vector3.Dot(direction, palmNormal),
-                    limits.MinNormal,
-                    limits.MaxNormal);
             Quaternion correctedWorldRotation = Quaternion.FromToRotation(direction, targetDirection) * proximal.rotation;
-            HumanBodyBones proximalBone = isRightThumb ? HumanBodyBones.RightThumbProximal : HumanBodyBones.LeftThumbProximal;
-            if (!bypassManualProjectionPreserve &&
-                ShouldPreserveManualThumbWorldRotationCorrection(proximalBone, proximal, correctedWorldRotation))
-            {
-                RecordThumbProjectionCorrection(isRightThumb, true);
-                return 0;
-            }
             ApplyWorldRotationCorrection(proximal, correctedWorldRotation);
-            RecordThumbProjectionCorrection(isRightThumb, false);
             return 1;
         }
 
@@ -80,70 +63,29 @@ namespace FbxMotion.FBXImporter
             internal float MinNormal;
             internal float MaxNormal;
             internal float MaxSpreadAngle;
-            internal bool UseHighRiskManualOverride;
             internal float IndexSpreadGuardWeight;
             internal float ProjectionGuardWeight;
         }
 
-        private ThumbProjectionLimits ResolveProjectionLimits(bool isRightThumb)
+        private ThumbProjectionLimits ResolveProjectionLimits()
         {
             var limits = new ThumbProjectionLimits
             {
                 MinNormal = Mathf.Clamp01(thumbProjectionMinPalmNormal),
-                IndexSpreadGuardWeight = GetEffectiveThumbIndexSpreadGuardWeight(isRightThumb),
-                ProjectionGuardWeight = GetEffectiveThumbProjectionGuardWeight(isRightThumb)
+                IndexSpreadGuardWeight = thumbIndexSpreadGuardWeight,
+                ProjectionGuardWeight = thumbProjectionGuardWeight
             };
             limits.MaxNormal = Mathf.Clamp(Mathf.Max(thumbProjectionMaxPalmNormal, limits.MinNormal), 0f, 1f);
-            float configuredMaxSpreadAngle = Mathf.Clamp(thumbIndexMaxSpreadAngle, 0f, 90f);
-            limits.MaxSpreadAngle = configuredMaxSpreadAngle;
-            ResolveLinkedPoseSpaceRetargeter();
-            // 수동 기준 포즈에서 위험한 엄지 자세로 판정되면 이 메서드의 제한값을 더 강하게 적용합니다.
-            if (linkedPoseSpaceRetargeter != null &&
-                linkedPoseSpaceRetargeter.TryGetHighRiskManualThumbPoseConstraintOverrides(
-                    !isRightThumb,
-                    out float overrideMinNormal,
-                    out float overrideMaxNormal,
-                    out float overrideMaxSpreadAngle))
-            {
-                limits.UseHighRiskManualOverride = true;
-                limits.MinNormal = Mathf.Clamp01(overrideMinNormal);
-                limits.MaxNormal = Mathf.Clamp(Mathf.Max(overrideMaxNormal, limits.MinNormal), 0f, 1f);
-                limits.MaxSpreadAngle = ResolveManualOverrideMaxSpreadAngle(configuredMaxSpreadAngle, overrideMaxSpreadAngle);
-                limits.IndexSpreadGuardWeight = Mathf.Max(limits.IndexSpreadGuardWeight, 1f);
-                limits.ProjectionGuardWeight = Mathf.Max(limits.ProjectionGuardWeight, 1f);
-            }
+            limits.MaxSpreadAngle = Mathf.Clamp(thumbIndexMaxSpreadAngle, 0f, 90f);
             return limits; }
-
-        private static float ResolveManualOverrideMaxSpreadAngle(float configuredMaxSpreadAngle, float overrideMaxSpreadAngle)
-        {
-            float configured = Mathf.Clamp(configuredMaxSpreadAngle, 0f, 90f);
-            float overrideValue = Mathf.Clamp(overrideMaxSpreadAngle, 0f, 90f);
-            return Mathf.Min(configured, overrideValue);
-        }
-
-        private static bool ShouldBypassManualThumbProjectionPreserveForSmokeRisk(
-            float currentProjection,
-            float minNormal,
-            float maxNormal)
-        {
-            float minValue = Mathf.Clamp01(minNormal);
-            float maxValue = Mathf.Clamp(Mathf.Max(maxNormal, minValue), 0f, 1f);
-            float risk = ThumbPoseRiskCalculator.CalculateOutsideRange(
-                currentProjection,
-                minValue,
-                maxValue,
-                1f);
-            return IsFinite(risk) && risk > ManualThumbProjectionPreserveSmokeRiskLimit;
-        }
 
         private bool TryResolveProjectedDirection(
             Transform proximal, Transform intermediate, bool isRightThumb,
             Vector3 sideAxis, Vector3 palmNormal, Vector3 forwardAxis,
-            out ThumbProjectionLimits limits,
             out Vector3 direction,
             out Vector3 targetDirection)
         {
-            limits = ResolveProjectionLimits(isRightThumb);
+            ThumbProjectionLimits limits = ResolveProjectionLimits();
             targetDirection = Vector3.zero;
             if (!TryResolveThumbDirections(
                     proximal, intermediate, isRightThumb,
@@ -165,10 +107,10 @@ namespace FbxMotion.FBXImporter
                 limits.ProjectionGuardWeight,
                 out targetDirection); }
 
-        private int StraightenThumbSegmentBend(Transform proximal, Transform intermediate, Transform distal, bool isRightThumb)
+        private int StraightenThumbSegmentBend(Transform proximal, Transform intermediate, Transform distal)
         {
             if (!TryResolveStraightenedDirection(
-                    proximal, intermediate, distal, isRightThumb,
+                    proximal, intermediate, distal,
                     out Vector3 intermediateDirection,
                     out Vector3 targetDirection))
             {
@@ -176,41 +118,18 @@ namespace FbxMotion.FBXImporter
             }
 
             Quaternion correctedWorldRotation = Quaternion.FromToRotation(intermediateDirection, targetDirection) * intermediate.rotation;
-            HumanBodyBones intermediateBone = isRightThumb ? HumanBodyBones.RightThumbIntermediate : HumanBodyBones.LeftThumbIntermediate;
-            if (ShouldPreserveManualThumbWorldRotationCorrection(intermediateBone, intermediate, correctedWorldRotation))
-            {
-                RecordThumbSegmentStraightenCorrection(isRightThumb, true);
-                return 0;
-            }
-
             ApplyWorldRotationCorrection(intermediate, correctedWorldRotation);
-            RecordThumbSegmentStraightenCorrection(isRightThumb, false);
             return 1;
-        }
-
-        private bool ShouldPreserveManualThumbWorldRotationCorrection(
-            HumanBodyBones thumbBone,
-            Transform targetTransform,
-            Quaternion correctedWorldRotation)
-        {
-            ResolveLinkedPoseSpaceRetargeter();
-            return linkedPoseSpaceRetargeter != null &&
-                linkedPoseSpaceRetargeter.ShouldPreserveManualThumbWorldRotationCorrection(
-                    thumbBone,
-                    targetTransform,
-                    correctedWorldRotation);
         }
 
         private bool TryResolveStraightenedDirection(
             Transform proximal, Transform intermediate, Transform distal,
-            bool isRightThumb,
             out Vector3 intermediateDirection,
             out Vector3 targetDirection)
         {
             intermediateDirection = Vector3.zero;
             targetDirection = Vector3.zero;
-            float segmentStraightenWeight = GetEffectiveThumbSegmentStraightenWeight(isRightThumb);
-            if (segmentStraightenWeight <= 0f || thumbMaxSegmentBendAngle >= 59.999f)
+            if (thumbSegmentStraightenWeight <= 0f || thumbMaxSegmentBendAngle >= 59.999f)
             {
                 return false;
             }
@@ -225,7 +144,7 @@ namespace FbxMotion.FBXImporter
                 proximalDirection,
                 intermediateDirection,
                 thumbMaxSegmentBendAngle,
-                segmentStraightenWeight,
+                thumbSegmentStraightenWeight,
                 out targetDirection);
         }
 

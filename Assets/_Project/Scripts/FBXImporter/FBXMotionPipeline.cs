@@ -87,7 +87,6 @@ namespace FbxMotion.FBXImporter
         private void OnDestroy()
         {
             CleanupHumanoidMotionPlayback();
-            _conversionCoordinator?.RestoreMmdPostPoseCorrectionForRetarget();
             _idlePoseGuard?.RestoreAnimatorController();
         }
         #endregion

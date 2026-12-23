@@ -6,48 +6,12 @@ using System.Linq;
 using FbxMotion.FileSystem;
 using FbxMotion.Recording;
 
-
 namespace FbxMotion.FBXImporter
 {
     public partial class FBXMotionPipeline
 {
 
-        [Tooltip("팔 스윙 제한 보정 로그를 출력합니다.")]
-        [FormerlySerializedAs("logYybArmSwingLimitCorrection")]
-        [SerializeField] private bool _logYybArmSwingLimitCorrection= false;
-        public bool logYybArmSwingLimitCorrection { get => _logYybArmSwingLimitCorrection; private set => _logYybArmSwingLimitCorrection = value; }
-
-        [Header("YYB Arm Sleeve Anchor Correction")]
-        [Tooltip("YYB 소매/어깨 보조본이 상완 본을 따라가지 않아 소매가 어깨에서 무너져 보이는 현상을 줄입니다.")]
-        [FormerlySerializedAs("enableYybArmSleeveAnchorCorrection")]
-        [SerializeField] private bool _enableYybArmSleeveAnchorCorrection= true;
-        public bool enableYybArmSleeveAnchorCorrection { get => _enableYybArmSleeveAnchorCorrection; set => _enableYybArmSleeveAnchorCorrection = value; }
-
-        [Tooltip("소매 상단 보조본이 상완 회전을 따라가는 강도입니다.")]
-        [Range(0f, 1f)] [FormerlySerializedAs("YybArmSleeveAnchorInfluence")]
-        [SerializeField] private float _YybArmSleeveAnchorInfluence= 0.85f;
-        public float YybArmSleeveAnchorInfluence { get => _YybArmSleeveAnchorInfluence; set => _YybArmSleeveAnchorInfluence = value; }
-
-        [Tooltip("어깨 캡 보조본이 상완 회전을 따라가는 강도입니다. MMD4Mecanim PPH와 겹치면 어깨가 둥글게 무너질 수 있어 기본값은 0입니다.")]
-        [Range(0f, 1f)] [FormerlySerializedAs("YybArmShoulderCapAnchorInfluence")]
-        [SerializeField] private float _YybArmShoulderCapAnchorInfluence= 0f;
-        public float YybArmShoulderCapAnchorInfluence { get => _YybArmShoulderCapAnchorInfluence; set => _YybArmShoulderCapAnchorInfluence = value; }
-
-        [Tooltip("소매/어깨 보조본이 한 프레임에 따라갈 수 있는 최대 회전각입니다.")]
-        [Range(0f, 120f)] [FormerlySerializedAs("YybArmSleeveAnchorMaxDegrees")]
-        [SerializeField] private float _YybArmSleeveAnchorMaxDegrees= 85f;
-        public float YybArmSleeveAnchorMaxDegrees { get => _YybArmSleeveAnchorMaxDegrees; set => _YybArmSleeveAnchorMaxDegrees = value; }
-
-        [Tooltip("YYB 소매/어깨 보조본 anchor 보정 로그를 출력합니다.")]
-        [FormerlySerializedAs("logYybArmSleeveAnchorCorrection")]
-        [SerializeField] private bool _logYybArmSleeveAnchorCorrection= false;
-        public bool logYybArmSleeveAnchorCorrection { get => _logYybArmSleeveAnchorCorrection; private set => _logYybArmSleeveAnchorCorrection = value; }
-
         [Header("디버그 설정")]
-        [Tooltip("본 매핑 관련 디버그 로그 출력")]
-        [FormerlySerializedAs("showBoneMappingLog")]
-        [SerializeField] private bool _showBoneMappingLog= false;
-        public bool showBoneMappingLog { get => _showBoneMappingLog; private set => _showBoneMappingLog = value; }
         [Tooltip("런타임 애니메이션 디버그 로그 출력")]
         [FormerlySerializedAs("showRuntimeAnimationLog")]
         [SerializeField] private bool _showRuntimeAnimationLog= false;
@@ -63,71 +27,11 @@ namespace FbxMotion.FBXImporter
         [SerializeField] private bool _showGhostSkeletonWhenNoRenderers= false;
         public bool showGhostSkeletonWhenNoRenderers { get => _showGhostSkeletonWhenNoRenderers; private set => _showGhostSkeletonWhenNoRenderers = value; }
 
-        [Header("Golden Hand Settings")]
-        [Tooltip("Finger Stretch Scale (Default 1.0)")]
-        [Range(0.0f, 1.0f)] [FormerlySerializedAs("FingerStretchScale")]
-        [SerializeField] private float _FingerStretchScale= 1.0f;
-        public float FingerStretchScale { get => _FingerStretchScale; private set => _FingerStretchScale = value; }
-        [Tooltip("Finger Spread Scale (Default 1.0)")]
-        [Range(0.0f, 1.0f)] [FormerlySerializedAs("FingerSpreadScale")]
-        [SerializeField] private float _FingerSpreadScale= 1.0f;
-        public float FingerSpreadScale { get => _FingerSpreadScale; private set => _FingerSpreadScale = value; }
-
-        [Space(5)]
-        [Tooltip("Thumb Stretch Scale (Default 1.0)")]
-        [Range(0.0f, 1.0f)] [FormerlySerializedAs("ThumbStretchScale")]
-        [SerializeField] private float _ThumbStretchScale= 1.0f;
-        public float ThumbStretchScale { get => _ThumbStretchScale; private set => _ThumbStretchScale = value; }
-        [Tooltip("Thumb Spread Scale (Default 1.0)")]
-        [Range(0.0f, 1.0f)] [FormerlySerializedAs("ThumbSpreadScale")]
-        [SerializeField] private float _ThumbSpreadScale= 1.0f;
-        public float ThumbSpreadScale { get => _ThumbSpreadScale; private set => _ThumbSpreadScale = value; }
-
-        [Header("Thumb Anatomical Guard")]
-        [Tooltip("YYB 모델에서 엄지 관절이 손바닥 뒤로 꺾이거나 과하게 벌어지는 현상을 막기 위해 엄지 Humanoid muscle만 제한합니다.")]
-        [FormerlySerializedAs("enableThumbAnatomicalGuard")]
-        [SerializeField] private bool _enableThumbAnatomicalGuard= true;
-        public bool enableThumbAnatomicalGuard { get => _enableThumbAnatomicalGuard; private set => _enableThumbAnatomicalGuard = value; }
-
-        [Tooltip("Manual Animator finger reference를 사용할 때는 엄지 stretch offset을 추가하지 않고 수동 기준 엄지 muscle을 보존합니다.")]
-        [FormerlySerializedAs("preserveManualFingerReferenceThumbMuscles")]
-        [SerializeField] private bool _preserveManualFingerReferenceThumbMuscles= false;
-        public bool preserveManualFingerReferenceThumbMuscles { get => _preserveManualFingerReferenceThumbMuscles; private set => _preserveManualFingerReferenceThumbMuscles = value; }
-
-        [Tooltip("엄지 굽힘 muscle 최소값입니다. 값이 너무 낮으면 엄지가 손바닥 안쪽으로 과하게 접힐 수 있습니다.")]
-        [Range(-2.5f, 0f)] [FormerlySerializedAs("ThumbStretchMin")]
-        [SerializeField] private float _ThumbStretchMin= -2.1f;
-        public float ThumbStretchMin { get => _ThumbStretchMin; private set => _ThumbStretchMin = value; }
-
-        [Tooltip("엄지 굽힘 muscle 최대값입니다. 값이 너무 높으면 엄지가 뒤로 젖혀질 수 있습니다.")]
-        [Range(0f, 2.5f)] [FormerlySerializedAs("ThumbStretchMax")]
-        [SerializeField] private float _ThumbStretchMax= 1.0f;
-        public float ThumbStretchMax { get => _ThumbStretchMax; private set => _ThumbStretchMax = value; }
-
-        [Tooltip("엄지 벌림 muscle 최소값입니다. 값이 너무 낮으면 엄지가 손 구조상 불가능한 방향으로 벌어질 수 있습니다.")]
-        [Range(-1.5f, 0f)] [FormerlySerializedAs("ThumbSpreadMin")]
-        [SerializeField] private float _ThumbSpreadMin= -0.9f;
-        public float ThumbSpreadMin { get => _ThumbSpreadMin; private set => _ThumbSpreadMin = value; }
-
-        [Tooltip("엄지 벌림 muscle 최대값입니다. 값이 너무 높으면 엄지가 손바닥 바깥 방향으로 과하게 벌어질 수 있습니다.")]
-        [Range(0f, 1.5f)] [FormerlySerializedAs("ThumbSpreadMax")]
-        [SerializeField] private float _ThumbSpreadMax= 0.9f;
-        public float ThumbSpreadMax { get => _ThumbSpreadMax; private set => _ThumbSpreadMax = value; }
-
-        [Tooltip("엄지 해부학적 제한이 실제로 값을 바꿨을 때 최초 1회 진단 로그를 출력합니다.")]
-        [FormerlySerializedAs("logThumbAnatomicalGuardCorrections")]
-        [SerializeField] private bool _logThumbAnatomicalGuardCorrections= false;
-        public bool logThumbAnatomicalGuardCorrections { get => _logThumbAnatomicalGuardCorrections; private set => _logThumbAnatomicalGuardCorrections = value; }
-
+        [Header("엄지 보호")]
         [Tooltip("엄지 muscle 제한 이후에도 YYB 엄지 본이 손 구조상 이상하게 꺾이면, 실제 엄지 본 localRotation을 기준 자세 근처로 제한합니다.")]
         [FormerlySerializedAs("enableThumbLocalRotationGuard")]
         [SerializeField] private bool _enableThumbLocalRotationGuard= true;
         public bool enableThumbLocalRotationGuard { get => _enableThumbLocalRotationGuard; private set => _enableThumbLocalRotationGuard = value; }
-
-        [Tooltip("Manual Animator finger reference를 사용할 때는 최종 엄지 localRotation 가드를 끄고 수동 기준 손 모양을 우선합니다.")]
-        [FormerlySerializedAs("disableThumbLocalRotationGuardWithManualFingerReference")]
-        [SerializeField] private bool _disableThumbLocalRotationGuardWithManualFingerReference= true;
-        public bool disableThumbLocalRotationGuardWithManualFingerReference { get => _disableThumbLocalRotationGuardWithManualFingerReference; private set => _disableThumbLocalRotationGuardWithManualFingerReference = value; }
 
         [Tooltip("엄지 첫 번째 관절이 기준 자세에서 벗어날 수 있는 최대 각도입니다. 너무 낮으면 정상적인 엄지 벌림까지 잘려 reference보다 엄지가 덜 펼쳐질 수 있습니다.")]
         [Range(0f, 90f)] [FormerlySerializedAs("ThumbProximalMaxLocalAngle")]
@@ -309,37 +213,6 @@ namespace FbxMotion.FBXImporter
         [Min(0)]
         [SerializeField] private int _motionVideoRangeEndFrame= 0;
         public int motionVideoRangeEndFrame { get => _motionVideoRangeEndFrame; private set => _motionVideoRangeEndFrame = value; }
-
-        [Header("Visual Jitter Guard")]
-        [Tooltip("Editor/GameView 프레임이 밀려도 Ghost clip time이 한 프레임에 크게 건너뛰지 않게 제한합니다.")]
-        [FormerlySerializedAs("clampRetargetVisualClipStep")]
-        [SerializeField] private bool _clampRetargetVisualClipStep= false;
-        public bool clampRetargetVisualClipStep { get => _clampRetargetVisualClipStep; private set => _clampRetargetVisualClipStep = value; }
-
-        [Tooltip("Ghost clip time이 한 렌더 프레임에 전진할 수 있는 기준 FPS입니다. 30이면 한 번에 1/30초 이상 건너뛰지 않습니다.")]
-        [Range(15f, 120f)] [FormerlySerializedAs("RetargetVisualClipFrameRate")]
-        [SerializeField] private float _RetargetVisualClipFrameRate= 30f;
-        public float RetargetVisualClipFrameRate { get => _RetargetVisualClipFrameRate; private set => _RetargetVisualClipFrameRate = value; }
-
-        [Tooltip("프레임 지연으로 retarget pose가 한 번에 크게 바뀔 때 애니메이션 시간은 보존하고 target pose만 부드럽게 따라가게 합니다.")]
-        [FormerlySerializedAs("smoothRetargetPoseOnVisualStepSpike")]
-        [SerializeField] private bool _smoothRetargetPoseOnVisualStepSpike= true;
-        public bool smoothRetargetPoseOnVisualStepSpike { get => _smoothRetargetPoseOnVisualStepSpike; set => _smoothRetargetPoseOnVisualStepSpike = value; }
-
-        [Tooltip("pose spike smoothing 때 현재 FBX pose를 반영하는 비율입니다. 1에 가까울수록 원본 모션을 더 보존하고, 낮을수록 pop을 더 줄입니다.")]
-        [Range(0.1f, 1f)] [FormerlySerializedAs("RetargetPoseVisualSpikeCurrentWeight")]
-        [SerializeField] private float _RetargetPoseVisualSpikeCurrentWeight= 0.65f;
-        public float RetargetPoseVisualSpikeCurrentWeight { get => _RetargetPoseVisualSpikeCurrentWeight; set => _RetargetPoseVisualSpikeCurrentWeight = value; }
-
-        [Tooltip("Optional forearm stretch clamp around the current pose during visual spike smoothing. 0 disables the clamp.")]
-        [Range(0f, 1f)] [FormerlySerializedAs("RetargetPoseVisualSpikeForearmStretchClampMaxOffset")]
-        [SerializeField] private float _RetargetPoseVisualSpikeForearmStretchClampMaxOffset= 0f;
-        public float RetargetPoseVisualSpikeForearmStretchClampMaxOffset { get => _RetargetPoseVisualSpikeForearmStretchClampMaxOffset; set => _RetargetPoseVisualSpikeForearmStretchClampMaxOffset = value; }
-
-        [Tooltip("이 값보다 큰 muscle delta가 발생하면 frame-time spike가 아니어도 pose smoothing을 적용합니다.")]
-        [Range(0.05f, 1f)] [FormerlySerializedAs("RetargetPoseVisualMuscleDeltaThreshold")]
-        [SerializeField] private float _RetargetPoseVisualMuscleDeltaThreshold= 0.35f;
-        public float RetargetPoseVisualMuscleDeltaThreshold { get => _RetargetPoseVisualMuscleDeltaThreshold; private set => _RetargetPoseVisualMuscleDeltaThreshold = value; }
 
     }
 }

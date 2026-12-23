@@ -86,7 +86,6 @@ namespace FbxMotion.FBXImporter
             {
                 Transform child = snapshot.Key;
                 if (child == null ||
-                    _limbChildRotationExclusions.Contains(child) ||
                     Mathf.Abs(Quaternion.Dot(child.localRotation, snapshot.Value)) >= 0.999999f)
                 {
                     continue;
@@ -168,43 +167,4 @@ namespace FbxMotion.FBXImporter
         }
 
     }
-
-    public sealed class ArmDeformationSettings
-    {
-        public bool ClampMusclesToHumanRange { get; }
-        public bool EnableAnatomicalArmGuard { get; }
-        public float StretchMuscleLimit { get; }
-        public float UpperArmTwistMuscleLimit { get; }
-        public float LowerArmTwistMuscleLimit { get; }
-        public bool LockHumanoidBonePositions { get; }
-        public bool LogCorrections { get; }
-        public bool ClampArmStretchMuscles { get; }
-        public bool LockLimbChildLocalPositions { get; }
-        public bool LockLimbChildLocalRotations { get; }
-
-        public ArmDeformationSettings(
-            bool clampMusclesToHumanRange,
-            bool enableAnatomicalArmGuard,
-            float stretchMuscleLimit,
-            float upperArmTwistMuscleLimit,
-            float lowerArmTwistMuscleLimit,
-            bool lockHumanoidBonePositions,
-            bool logCorrections,
-            bool clampArmStretchMuscles,
-            bool lockLimbChildLocalPositions,
-            bool lockLimbChildLocalRotations)
-        {
-            ClampMusclesToHumanRange = clampMusclesToHumanRange;
-            EnableAnatomicalArmGuard = enableAnatomicalArmGuard;
-            StretchMuscleLimit = stretchMuscleLimit;
-            UpperArmTwistMuscleLimit = upperArmTwistMuscleLimit;
-            LowerArmTwistMuscleLimit = lowerArmTwistMuscleLimit;
-            LockHumanoidBonePositions = lockHumanoidBonePositions;
-            LogCorrections = logCorrections;
-            ClampArmStretchMuscles = clampArmStretchMuscles;
-            LockLimbChildLocalPositions = lockLimbChildLocalPositions;
-            LockLimbChildLocalRotations = lockLimbChildLocalRotations;
-        }
-    }
-
 }

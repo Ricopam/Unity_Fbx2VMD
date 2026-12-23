@@ -16,6 +16,5 @@ namespace FbxMotion.FBXImporter
         [SerializeField, Range(0f, 1f)] private float thumbIndexSpreadGuardWeight = 1f;
         [SerializeField, Range(0f, 60f)] private float thumbMaxSegmentBendAngle = 10f;
         [SerializeField, Range(0f, 1f)] private float thumbSegmentStraightenWeight = 0.9f;
-        [SerializeField] private bool suppressPoseShapingWithManualThumbReference = false;
     }
 }

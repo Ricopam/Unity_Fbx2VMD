@@ -184,37 +184,6 @@ namespace FbxMotion.FBXImporter
             return true;
         }
 
-
-
-        internal bool TryApplyHumanoidBoneLocalRotationsTo(Animator targetAnimator)
-        {
-            if (!IsInitialized ||
-                targetAnimator == null ||
-                targetAnimator.avatar == null ||
-                !targetAnimator.avatar.isValid ||
-                !targetAnimator.avatar.isHuman)
-            {
-                return false;
-            }
-            bool applied = false;
-            for (HumanBodyBones bone = HumanBodyBones.Hips;
-                 bone < HumanBodyBones.LastBone;
-                 bone++)
-            {
-                Transform referenceBone = _referenceAnimator.GetBoneTransform(bone);
-                Transform targetBone = targetAnimator.GetBoneTransform(bone);
-                if (referenceBone == null ||
-                    targetBone == null ||
-                    !IsFinite(referenceBone.localRotation))
-                {
-                    continue;
-                }
-                targetBone.localRotation = referenceBone.localRotation;
-                applied = true;
-            }
-            return applied;
-        }
-
         public void Dispose()
         {
             _animationPlayer.Dispose();

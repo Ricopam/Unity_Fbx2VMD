@@ -23,7 +23,7 @@ namespace Tests.Editor.FBXImporter
 
                 bool applied = (bool)applyMethod.Invoke(
                     null,
-                    new[] { targetObject, animator, null, options });
+                    new[] { targetObject, animator, options });
 
                 Assert.That(applied, Is.False);
                 Assert.That(guard.enabled, Is.False);
@@ -54,7 +54,7 @@ namespace Tests.Editor.FBXImporter
 
                 bool applied = (bool)applyMethod.Invoke(
                     null,
-                    new[] { targetObject, animator, null, options });
+                    new[] { targetObject, animator, options });
                 HumanoidThumbDeformationGuard guard =
                     targetObject.GetComponent<HumanoidThumbDeformationGuard>();
 
@@ -88,16 +88,13 @@ namespace Tests.Editor.FBXImporter
 
                 Assert.That(
                     ReadOption(optionsType, options, "ClampHumanoidThumbRotations"),
-                    Is.EqualTo(pipeline.EffectiveThumbLocalRotationGuard));
+                    Is.EqualTo(pipeline.enableThumbLocalRotationGuard));
                 Assert.That(
                     ReadOption(optionsType, options, "ProximalMaxLocalAngle"),
                     Is.EqualTo(pipeline.EffectiveThumbProximalMaxLocalAngle));
                 Assert.That(
                     ReadOption(optionsType, options, "ProjectionMinPalmNormal"),
                     Is.EqualTo(pipeline.EffectiveThumbProjectionMinPalmNormal));
-                Assert.That(
-                    ReadOption(optionsType, options, "SuppressPoseShapingWithManualReference"),
-                    Is.EqualTo(pipeline.PreserveManualThumbPoseWithReference));
                 Assert.That(ReadOption(optionsType, options, "ShouldApply"), Is.True);
             }
             finally

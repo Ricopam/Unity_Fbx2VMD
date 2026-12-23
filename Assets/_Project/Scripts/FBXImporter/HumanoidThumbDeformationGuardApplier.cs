@@ -33,7 +33,6 @@ namespace FbxMotion.FBXImporter
         internal float IndexSpreadGuardWeight { get; set; }
         internal float MaxSegmentBendAngle { get; set; }
         internal float SegmentStraightenWeight { get; set; }
-        internal bool SuppressPoseShapingWithManualReference { get; set; }
         internal bool StabilizeWebbingCrease { get; set; }
         internal float WebbingCreaseStabilizeWeight { get; set; }
         internal float WebbingCreaseMaxLocalAngle { get; set; }
@@ -54,7 +53,6 @@ namespace FbxMotion.FBXImporter
         internal static bool Apply(
             GameObject targetObject,
             Animator targetAnimator,
-            PoseSpaceRetargeter linkedRetargeter,
             HumanoidThumbDeformationGuardOptions options)
         {
             if (targetObject == null || targetAnimator == null || options == null)
@@ -62,8 +60,6 @@ namespace FbxMotion.FBXImporter
                 return false;
             }
 
-            // 현재 세션 retargeter 생성 이후 Guard를 연결함.
-            // 배치 smoke에서 이전 Ghost가 남을 수 있어 자동 재탐색을 피함.
             HumanoidThumbDeformationGuard thumbGuard =
                 targetObject.GetComponent<HumanoidThumbDeformationGuard>();
             if (!options.ShouldApply)
@@ -81,7 +77,7 @@ namespace FbxMotion.FBXImporter
                 thumbGuard = targetObject.AddComponent<HumanoidThumbDeformationGuard>();
             }
 
-            ConfigureGuard(thumbGuard, targetAnimator, linkedRetargeter, options);
+            ConfigureGuard(thumbGuard, targetAnimator, options);
             thumbGuard.enabled = true;
             thumbGuard.RecaptureBaseline();
             return true;
@@ -90,16 +86,15 @@ namespace FbxMotion.FBXImporter
         static void ConfigureGuard(
             HumanoidThumbDeformationGuard thumbGuard,
             Animator targetAnimator,
-            PoseSpaceRetargeter linkedRetargeter,
             HumanoidThumbDeformationGuardOptions options)
         {
-            thumbGuard.Configure( targetAnimator, linkedRetargeter, options.ProximalMaxLocalAngle, options.IntermediateMaxLocalAngle, options.DistalMaxLocalAngle, options.ProximalRotationOffset,
+            thumbGuard.Configure( targetAnimator, options.ProximalMaxLocalAngle, options.IntermediateMaxLocalAngle, options.DistalMaxLocalAngle, options.ProximalRotationOffset,
                 options.MirrorRightProximalRotationOffset, options.LeftProximalRotationOffset, options.RightProximalRotationOffset, options.LogCorrections, options.ClampHumanoidThumbRotations,
                 options.SyncDetachedBaseHelpers, options.SyncDetachedBaseHelperPositions, options.DetachedBaseHelperSyncWeight, options.DetachedBaseHelperMaxLocalAngle,
                 options.DetachedBaseHelperMaxPositionOffset, options.LeftDetachedBaseHelperDeltaAxisOffset, options.RightDetachedBaseHelperDeltaAxisOffset,
                 options.LeftDetachedBaseHelperTargetRotationOffset, options.RightDetachedBaseHelperTargetRotationOffset, options.StabilizeDetachedBasePalm, options.DetachedBasePalmStabilizeWeight,
                 options.DetachedBasePalmMaxLocalAngle, options.EnableVisualLengthGuard, options.ProjectionMinPalmNormal, options.ProjectionMaxPalmNormal, options.ProjectionGuardWeight,
-                options.IndexMaxSpreadAngle, options.IndexSpreadGuardWeight, options.MaxSegmentBendAngle, options.SegmentStraightenWeight, options.SuppressPoseShapingWithManualReference,
+                options.IndexMaxSpreadAngle, options.IndexSpreadGuardWeight, options.MaxSegmentBendAngle, options.SegmentStraightenWeight,
                 options.StabilizeWebbingCrease, options.WebbingCreaseStabilizeWeight, options.WebbingCreaseMaxLocalAngle, options.WebbingCreaseMaxPositionOffset);
         }
     }

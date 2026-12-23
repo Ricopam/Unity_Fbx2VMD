@@ -5,28 +5,6 @@ namespace FbxMotion.FBXImporter
 {
     public partial class HumanoidThumbDeformationGuard
     {
-        private static string FormatDebugFloat(float value)
-        {
-            return IsFinite(value) ? value.ToString("F4") : "NaN";
-        }
-
-        private static string GetTransformPath(Transform transform)
-        {
-            if (transform == null)
-            {
-                return "<none>";
-            }
-
-            System.Text.StringBuilder builder = new System.Text.StringBuilder(transform.name);
-            Transform current = transform.parent;
-            while (current != null)
-            {
-                builder.Insert(0, current.name + "/");
-                current = current.parent;
-            }
-
-            return builder.ToString();
-        }
 
         private Quaternion GetThumbRotationOffset(HumanBodyBones thumbBone)
         {

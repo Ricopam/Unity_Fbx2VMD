@@ -14,8 +14,6 @@ namespace FbxMotion.FBXImporter
         private int _lastFrameCorrectionCount;
         private int _correctionsAppliedTotal;
         private int _framesWithCorrections;
-        private const float ManualThumbReferenceMinProximalMaxLocalAngle = 28f;
-        private const float ManualThumbProjectionPreserveSmokeRiskLimit = 0.35f;
 
         private static readonly HumanBodyBones[] ThumbBones =
         {

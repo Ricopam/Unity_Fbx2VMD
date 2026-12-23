@@ -23,16 +23,6 @@ namespace Tests.Editor.FBXImporter
 
             RunTest(results, nameof(tests.Given_FBXMotionPipelineEditor_When_InspectingSourceOwnership_Then_LivesWithFbxImporterEditorCode),
                 tests.Given_FBXMotionPipelineEditor_When_InspectingSourceOwnership_Then_LivesWithFbxImporterEditorCode);
-            RunTest(results, nameof(tests.Given_ProjectSourceHasHumanoidClip_When_ResolvingEditorHumanoidReferencePath_Then_UsesSourcePath),
-                tests.Given_ProjectSourceHasHumanoidClip_When_ResolvingEditorHumanoidReferencePath_Then_UsesSourcePath);
-            RunTest(results, nameof(tests.Given_ControlledSourceAndProjectClipExists_When_ResolvingEditorHumanoidReferencePath_Then_UsesProjectFallbackPath),
-                tests.Given_ControlledSourceAndProjectClipExists_When_ResolvingEditorHumanoidReferencePath_Then_UsesProjectFallbackPath);
-            RunTest(results, nameof(tests.Given_ControlledSourceOnlyHasClip_When_ResolvingEditorHumanoidReferencePath_Then_FallsBackToControlledSourcePath),
-                tests.Given_ControlledSourceOnlyHasClip_When_ResolvingEditorHumanoidReferencePath_Then_FallsBackToControlledSourcePath);
-            RunTest(results, nameof(tests.Given_ImportedPathHasOnlyHumanoidClip_When_ResolvingEditorHumanoidReferencePath_Then_UsesImportedPath),
-                tests.Given_ImportedPathHasOnlyHumanoidClip_When_ResolvingEditorHumanoidReferencePath_Then_UsesImportedPath);
-            RunTest(results, nameof(tests.Given_NoHumanoidClipCandidate_When_ResolvingEditorHumanoidReferencePath_Then_ReturnsEmptyPath),
-                tests.Given_NoHumanoidClipCandidate_When_ResolvingEditorHumanoidReferencePath_Then_ReturnsEmptyPath);
             RunTest(results, nameof(tests.Given_ControlledSourceAlreadyInImportFolder_When_DecidingImportSettings_Then_PreservesExistingImporter),
                 tests.Given_ControlledSourceAlreadyInImportFolder_When_DecidingImportSettings_Then_PreservesExistingImporter);
             RunTest(results, nameof(tests.Given_ExternalSourceCopiedToControlledImportFolder_When_DecidingImportSettings_Then_ConfiguresCopiedImporter),

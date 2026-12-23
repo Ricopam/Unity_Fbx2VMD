@@ -187,7 +187,7 @@ namespace Tests.Editor.FBXImporter
 
         private static Type GetLimiterType()
         {
-            Type limiterType = typeof(PoseSpaceRetargeter).Assembly.GetType(
+            Type limiterType = typeof(HumanoidArmDeformationGuard).Assembly.GetType(
                 "FbxMotion.FBXImporter.HumanoidMuscleRangeLimiter");
             Assert.That(limiterType, Is.Not.Null,
                 "Humanoid muscle 범위 제한은 모델 중립 owner가 소유해야 한다.");

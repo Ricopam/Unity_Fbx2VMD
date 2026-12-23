@@ -17,12 +17,11 @@ namespace FbxMotion.FBXImporter
                 LeftProximalRotationOffset = LeftThumbRotationOffset,
                 RightProximalRotationOffset = RightThumbRotationOffset,
                 LogCorrections = logThumbLocalRotationGuardCorrections,
-                ClampHumanoidThumbRotations = EffectiveThumbLocalRotationGuard,
+                ClampHumanoidThumbRotations = enableThumbLocalRotationGuard,
                 SyncDetachedBaseHelpers =
                     syncDetachedThumbBaseHelpers && detachedThumbBaseHelperSyncWeight > 0f,
                 SyncDetachedBaseHelperPositions = EffectiveDetachedThumbBaseHelperPositionSync,
-                DetachedBaseHelperSyncWeight = detachedThumbBaseHelperSyncWeight,
-                SuppressPoseShapingWithManualReference = PreserveManualThumbPoseWithReference
+                DetachedBaseHelperSyncWeight = detachedThumbBaseHelperSyncWeight
             };
             PopulateDetachedThumbGuardOptions(options);
             PopulateThumbWebbingOptions(options);
@@ -60,48 +59,6 @@ namespace FbxMotion.FBXImporter
             options.WebbingCreaseStabilizeWeight = thumbWebbingCreaseStabilizeWeight;
             options.WebbingCreaseMaxLocalAngle = thumbWebbingCreaseMaxLocalAngle;
             options.WebbingCreaseMaxPositionOffset = thumbWebbingCreaseMaxPositionOffset;
-        }
-
-        private EditorManualPoseReferenceOptions CreateEditorManualPoseReferenceOptions()
-        {
-            var options = new EditorManualPoseReferenceOptions
-            {
-                ReferencePrefab = manualFingerReferencePrefab,
-                ReferenceController = manualFingerReferenceController,
-                ShouldUseFingerPoseReference = _shouldUseManualAnimatorFingerPoseReference,
-                ShouldUseFullBodyPoseReference = _shouldUseManualAnimatorFullBodyPoseReference,
-                FullBodyPoseReferenceWeight = manualAnimatorFullBodyPoseReferenceWeight,
-                ShouldExcludeFullBodyLowerMuscles = _shouldExcludeManualAnimatorFullBodyLowerMuscles,
-                ShouldApplyFullBodyLowerMusclesOnly = _shouldApplyManualAnimatorFullBodyLowerMusclesOnly,
-                ShouldApplyFullBodyLegTwistMusclesOnly = _shouldApplyManualAnimatorFullBodyLegTwistMusclesOnly,
-                ShouldApplyFullBodyRightArmMusclesOnly = manualAnimatorFullBodyPoseRightArmMusclesOnly,
-                ShouldApplyFullBodyLeftArmMusclesOnly = manualAnimatorFullBodyPoseLeftArmMusclesOnly,
-                ShouldApplyFullBodyRightSleeveChainMusclesOnly = manualAnimatorFullBodyPoseRightSleeveChainMusclesOnly,
-                FullBodyPoseFrameGateStart = manualAnimatorFullBodyPoseFrameGateStart,
-                FullBodyPoseFrameGateEnd = manualAnimatorFullBodyPoseFrameGateEnd,
-                ShouldUseHipsLocalPositionReference = _shouldUseManualAnimatorHipsLocalPositionReference,
-                ShouldUseBodyRotationReference = _shouldUseManualAnimatorBodyRotationReference,
-                ShouldUseHandLocalRotationReference = useManualAnimatorHandLocalRotationReference,
-                ShouldUseFootLocalRotationReference = _shouldUseManualAnimatorFootLocalRotationReference,
-                ShouldUseLowerBodySegmentDirectionReference = _shouldUseManualAnimatorLowerBodySegmentDirectionReference,
-                ShouldUseFootHipsAlignedResidualYawReference = _shouldUseManualAnimatorFootHipsAlignedResidualYawReference,
-            };
-            PopulateEndpointReferenceOptions(options);
-            return options;
-        }
-
-        private void PopulateEndpointReferenceOptions(
-            EditorManualPoseReferenceOptions options)
-        {
-            options.ShouldUsePostSetHumanPoseRightEndpointPositionReference = usePostSetHumanPoseRightEndpointPositionReference;
-            options.ShouldUsePostSetHumanPoseRightFootEvaluatorXzReference = usePostSetHumanPoseRightFootEvaluatorXzReference;
-            options.ShouldUsePreSetHumanPoseRightEndpointPositionReference = usePreSetHumanPoseRightEndpointPositionReference;
-            options.ShouldUseBodyPositionXzReference = _shouldUseManualAnimatorBodyPositionXzReference;
-            options.ShouldUseRightSleeveSilhouetteOffsetReference = useYybRightSleeveSilhouetteLocalOffsetReference;
-            options.RightSleeveSilhouetteOffsetX = yybRightSleeveSilhouetteLocalOffsetX;
-            options.RightSleeveSilhouetteFrameGateStart = yybRightSleeveSilhouetteLocalOffsetFrameGateStart;
-            options.RightSleeveSilhouetteFrameGateEnd = yybRightSleeveSilhouetteLocalOffsetFrameGateEnd;
-            options.ShouldUseBipedIkFootPositionReference = useManualAnimatorBipedIkFootPositionReference;
         }
 
     }

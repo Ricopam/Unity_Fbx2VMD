@@ -16,14 +16,6 @@ namespace Tests.Editor.FBXImporter
         private const string LegacyEditorSourcePath =
             "Assets/_Project/Scripts/Editor/Settings/FBXMotionPipelineEditor.cs";
 
-        private static readonly Type[] HumanoidReferenceResolverParameterTypes =
-        {
-            typeof(string),
-            typeof(string),
-            typeof(string),
-            typeof(Func<string, bool>)
-        };
-
         private static readonly Type[] GhostSkeletonFallbackParameterTypes =
         {
             typeof(bool),
@@ -54,161 +46,6 @@ namespace Tests.Editor.FBXImporter
             Assert.That(IsSupportedMainScene("Main_recoding"), Is.True);
             Assert.That(IsSupportedMainScene("Main_Recoding"), Is.True);
             Assert.That(IsSupportedMainScene("Sub_Manual"), Is.False);
-        }
-
-        [Test]
-        public void Given_ProjectSourceHasHumanoidClip_When_ResolvingEditorHumanoidReferencePath_Then_UsesSourcePath()
-        {
-            string sourcePath = "Assets/_Project/FBX/source.fbx";
-            string manualPath = "Assets/_Project/FBX/source.fbx";
-
-            string resolved = ResolveHumanoidReference(
-                "Assets/Resources/Import_FBX/source.fbx",
-                sourcePath,
-                sourcePath,
-                sourcePath,
-                manualPath);
-
-            Assert.That(resolved, Is.EqualTo(sourcePath));
-        }
-
-        [Test]
-        public void Given_ControlledSourceAndProjectClipExists_When_ResolvingEditorHumanoidReferencePath_Then_UsesProjectFallbackPath()
-        {
-            string controlledPath = "Assets/Resources/Import_FBX/dance.fbx";
-            string projectPath = "Assets/_Project/FBX/dance.fbx";
-
-            string resolved = ResolveHumanoidReference(
-                controlledPath,
-                controlledPath,
-                @"C:\Project\Assets\Resources\Import_FBX\dance.fbx",
-                controlledPath,
-                projectPath);
-
-            Assert.That(resolved, Is.EqualTo(projectPath));
-        }
-
-        [Test]
-        public void Given_ControlledSourceOnlyHasClip_When_ResolvingEditorHumanoidReferencePath_Then_FallsBackToControlledSourcePath()
-        {
-            string controlledPath = "Assets/Resources/Import_FBX/dance.fbx";
-
-            string resolved = ResolveHumanoidReference(
-                "Assets/Resources/Import_FBX/dance.fbx",
-                controlledPath,
-                @"C:\Project\Assets\Resources\Import_FBX\dance.fbx",
-                controlledPath);
-
-            Assert.That(resolved, Is.EqualTo(controlledPath));
-        }
-
-        [Test]
-        public void Given_ImportedPathHasOnlyHumanoidClip_When_ResolvingEditorHumanoidReferencePath_Then_UsesImportedPath()
-        {
-            string importedPath = "Assets/Resources/Import_FBX/imported.fbx";
-
-            string resolved = ResolveHumanoidReference(
-                importedPath,
-                "",
-                "",
-                importedPath);
-
-            Assert.That(resolved, Is.EqualTo(importedPath));
-        }
-
-        [Test]
-        public void Given_NoHumanoidClipCandidate_When_ResolvingEditorHumanoidReferencePath_Then_ReturnsEmptyPath()
-        {
-            string resolved = ResolveHumanoidReference(
-                "Assets/Resources/Import_FBX/missing.fbx",
-                "Assets/Resources/Import_FBX/missing.fbx",
-                @"C:\Project\Assets\Resources\Import_FBX\missing.fbx");
-
-            Assert.That(resolved, Is.EqualTo(""));
-        }
-
-        [Test]
-        public void Given_EditorHumanoidReference_When_CheckingOwnership_Then_UsesDedicatedApplier()
-        {
-            Type applierType = typeof(FbxEditorFeatureWiring).Assembly.GetType(
-                "FbxMotion.FBXImporter.EditorHumanoidReferenceApplier",
-                throwOnError: false);
-            Type optionsType = typeof(FBXMotionPipeline).Assembly.GetType(
-                "FbxMotion.FBXImporter.EditorManualPoseReferenceOptions",
-                throwOnError: false);
-
-            Assert.That(applierType, Is.Not.Null);
-            Assert.That(optionsType, Is.Not.Null);
-            Assert.That(
-                applierType?.GetMethod(
-                    "Apply",
-                    BindingFlags.Static | BindingFlags.NonPublic),
-                Is.Not.Null);
-            Assert.That(
-                applierType?.GetMethod(
-                    "ApplyManualPoseReference",
-                    BindingFlags.Static | BindingFlags.NonPublic),
-                Is.Not.Null);
-            Assert.That(
-                typeof(FBXMotionPipeline).GetMethod(
-                    "ConfigureEditorHumanoidMuscleReference",
-                    BindingFlags.Instance | BindingFlags.NonPublic),
-                Is.Null);
-            Assert.That(
-                typeof(FBXMotionPipeline).GetMethod(
-                    "ResolveEditorHumanoidReferencePath",
-                    BindingFlags.Static | BindingFlags.NonPublic,
-                    binder: null,
-                    types: HumanoidReferenceResolverParameterTypes,
-                    modifiers: null),
-                Is.Null);
-            Assert.That(
-                typeof(FBXMotionPipeline).GetMethod(
-                    "LoadEditorHumanoidAnimationClip",
-                    BindingFlags.Static | BindingFlags.NonPublic),
-                Is.Null);
-            Assert.That(
-                typeof(FBXMotionPipeline).GetMethod(
-                    "ConfigureEditorManualFingerPoseReference",
-                    BindingFlags.Instance | BindingFlags.NonPublic),
-                Is.Null);
-            Assert.That(
-                typeof(FBXMotionPipeline).GetMethod(
-                    "CreateEditorManualPoseReferenceOptions",
-                    BindingFlags.Instance | BindingFlags.NonPublic),
-                Is.Not.Null);
-        }
-
-        [Test]
-        public void Given_ManualLowerBodyReference_When_SnapshottingEditorOptions_Then_EnablesManualPoseApplication()
-        {
-            var pipelineObject = new GameObject("EditorManualPoseOptionsPipeline");
-            try
-            {
-                var pipeline = pipelineObject.AddComponent<FBXMotionPipeline>();
-                pipeline.ShouldUseManualAnimatorLowerBodySegmentDirectionReference = true;
-                MethodInfo createOptionsMethod = typeof(FBXMotionPipeline).GetMethod(
-                    "CreateEditorManualPoseReferenceOptions",
-                    BindingFlags.Instance | BindingFlags.NonPublic);
-
-                Assert.That(createOptionsMethod, Is.Not.Null);
-                object options = createOptionsMethod.Invoke(pipeline, null);
-                PropertyInfo shouldUseLowerBodyProperty = options.GetType().GetProperty(
-                    "ShouldUseLowerBodySegmentDirectionReference",
-                    BindingFlags.Instance | BindingFlags.NonPublic);
-                PropertyInfo shouldApplyProperty = options.GetType().GetProperty(
-                    "ShouldApply",
-                    BindingFlags.Instance | BindingFlags.NonPublic);
-
-                Assert.That(shouldUseLowerBodyProperty, Is.Not.Null);
-                Assert.That(shouldApplyProperty, Is.Not.Null);
-                Assert.That(shouldUseLowerBodyProperty.GetValue(options), Is.True);
-                Assert.That(shouldApplyProperty.GetValue(options), Is.True);
-            }
-            finally
-            {
-                UnityEngine.Object.DestroyImmediate(pipelineObject);
-            }
         }
 
         [Test]
@@ -264,21 +101,21 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
-        public void Given_PreviewRetargeterIsActive_When_DecidingIdlePoseFrameGuard_Then_SkipsGuard()
+        public void Given_PreviewMotionIsActive_When_DecidingIdlePoseFrameGuard_Then_SkipsGuard()
         {
             bool shouldApply = ShouldApplyTargetIdlePoseGuardThisFrame(
                 isProcessing: false,
-                hasActiveRetargeter: true);
+                hasActiveMotion: true);
 
             Assert.That(shouldApply, Is.False);
         }
 
         [Test]
-        public void Given_NoProcessingAndNoRetargeter_When_DecidingIdlePoseFrameGuard_Then_AppliesGuard()
+        public void Given_NoProcessingAndNoMotion_When_DecidingIdlePoseFrameGuard_Then_AppliesGuard()
         {
             bool shouldApply = ShouldApplyTargetIdlePoseGuardThisFrame(
                 isProcessing: false,
-                hasActiveRetargeter: false);
+                hasActiveMotion: false);
 
             Assert.That(shouldApply, Is.True);
         }
@@ -288,7 +125,7 @@ namespace Tests.Editor.FBXImporter
         {
             bool shouldApply = ShouldApplyTargetIdlePoseGuardThisFrame(
                 isProcessing: true,
-                hasActiveRetargeter: false);
+                hasActiveMotion: false);
 
             Assert.That(shouldApply, Is.False);
         }
@@ -491,34 +328,6 @@ namespace Tests.Editor.FBXImporter
                 "The automatic path wraps the imported Ghost in a 0.01 scale container, so debug skeleton lines must be expanded for Scene/Game visibility without changing the retargeting transform.");
         }
 
-        private static string ResolveHumanoidReference(
-            string importedRelativePath,
-            string sourceRelativePath,
-            string sourceFileName,
-            params string[] humanoidClipPaths)
-        {
-            Type applierType = typeof(FbxEditorFeatureWiring).Assembly.GetType(
-                "FbxMotion.FBXImporter.EditorHumanoidReferenceApplier",
-                throwOnError: false);
-            Assert.That(applierType, Is.Not.Null,
-                "EditorHumanoidReferenceApplier should own reference path resolution.");
-
-            MethodInfo method = applierType.GetMethod(
-                "ResolveEditorHumanoidReferencePath",
-                BindingFlags.Static | BindingFlags.NonPublic,
-                binder: null,
-                types: HumanoidReferenceResolverParameterTypes,
-                modifiers: null);
-
-            Assert.That(method, Is.Not.Null,
-                "EditorHumanoidReferenceApplier must expose a fakeable reference path resolver.");
-
-            var clips = new HashSet<string>(humanoidClipPaths, StringComparer.OrdinalIgnoreCase);
-            Func<string, bool> hasHumanoidClip = clips.Contains;
-
-            return (string)method.Invoke(null, new object[] { importedRelativePath, sourceRelativePath, sourceFileName, hasHumanoidClip });
-        }
-
         private static bool ShouldConfigureImportSettings(string sourcePath, string targetPath, string dataPath)
         {
             MethodInfo method = typeof(EditorFbxImportSettingsDriver).GetMethod(
@@ -532,7 +341,7 @@ namespace Tests.Editor.FBXImporter
             return (bool)method.Invoke(null, new object[] { sourcePath, targetPath, dataPath });
         }
 
-        private static bool ShouldApplyTargetIdlePoseGuardThisFrame(bool isProcessing, bool hasActiveRetargeter)
+        private static bool ShouldApplyTargetIdlePoseGuardThisFrame(bool isProcessing, bool hasActiveMotion)
         {
             MethodInfo method = typeof(FBXMotionPipeline).GetMethod(
                 "ShouldApplyTargetIdlePoseGuardThisFrame",
@@ -541,9 +350,9 @@ namespace Tests.Editor.FBXImporter
                 types: new[] { typeof(bool), typeof(bool) },
                 modifiers: null);
 
-            Assert.That(method, Is.Not.Null, "FBXMotionPipeline must expose a testable frame guard decision so preview-only retarget playback is not reset to the idle pose.");
+            Assert.That(method, Is.Not.Null, "FBXMotionPipeline must expose a testable frame guard decision so preview-only playback is not reset to the idle pose.");
 
-            return (bool)method.Invoke(null, new object[] { isProcessing, hasActiveRetargeter });
+            return (bool)method.Invoke(null, new object[] { isProcessing, hasActiveMotion });
         }
 
         private static bool ShouldAttachGhostSkeletonDebugRenderer(bool visible, int rendererCount)
