@@ -126,30 +126,45 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_ElbowFlipWithUpperArmTwist_When_Resolving_Then_SpreadsUpperArmTwistToo()
         {
-            // juvenile f5338: 위팔 비틀림(약 1.93)·팔꿈치 굽힘·팔뚝 비틀림이 한 프레임에 함께 튐.
+            // juvenile f5338에서 위팔 비틀림(약 1.93)·팔꿈치 굽힘·팔뚝 비틀림이 한 프레임에 함께 튀었음.
             // 위팔을 남기면 팔꿈치·손목과 어긋나 손이 더 빨리 돌았음(손 월드 107→170도/프레임).
-            AnimationClip source = LoadClip("Assets/Resources/Import_FBX/juvenile try 02.fbx");
+            // 그 모션은 기준 자세를 고친 뒤 튀지 않으므로, 정상 모션의 사본에 같은 튐을 넣어 확인함.
+            const int flipFrame = 5000;
+            AnimationClip source = Object.Instantiate(LoadClip());
             var cleanup = new HumanoidSourceClipCleanup();
             try
             {
+                foreach (string property in new[] { "Right Arm Twist In-Out", "Right Forearm Stretch", "Right Forearm Twist In-Out" })
+                    AddJump(source, property, flipFrame, 1.9f);
                 AnimationClip cleaned = cleanup.Resolve(source);
                 EditorCurveBinding armTwist = FindBinding(source, "Right Arm Twist In-Out");
-                float before = MaximumStep(AnimationUtility.GetEditorCurve(source, armTwist), 5324, 5344, source.frameRate);
-                float after = MaximumStep(AnimationUtility.GetEditorCurve(cleaned, armTwist), 5324, 5344, source.frameRate);
+                float before = MaximumStep(AnimationUtility.GetEditorCurve(source, armTwist), flipFrame - 10, flipFrame + 10, source.frameRate);
+                float after = MaximumStep(AnimationUtility.GetEditorCurve(cleaned, armTwist), flipFrame - 10, flipFrame + 10, source.frameRate);
                 Assert.That(before, Is.GreaterThan(1.5f));
                 Assert.That(after, Is.LessThan(before * 0.5f));
             }
             finally
             {
                 cleanup.Release();
+                Object.DestroyImmediate(source);
             }
         }
 
-        private static AnimationClip LoadClip(string path = ClipAssetPath)
+        // 지정한 프레임부터 곡선을 통째로 옮겨 한 프레임에 튀게 만듦.
+        private static void AddJump(AnimationClip clip, string property, int frame, float size)
         {
-            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(path))
+            EditorCurveBinding binding = FindBinding(clip, property);
+            Keyframe[] keys = AnimationUtility.GetEditorCurve(clip, binding).keys;
+            for (int i = 0; i < keys.Length; i++)
+                if (keys[i].time > (frame - 0.5f) / clip.frameRate) keys[i].value += size;
+            AnimationUtility.SetEditorCurve(clip, binding, new AnimationCurve(keys));
+        }
+
+        private static AnimationClip LoadClip()
+        {
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(ClipAssetPath))
                 if (asset is AnimationClip clip && !clip.name.StartsWith("__") && clip.humanMotion) return clip;
-            Assert.Ignore($"테스트 모션 FBX가 없음: {path}");
+            Assert.Ignore($"테스트 모션 FBX가 없음: {ClipAssetPath}");
             return null;
         }
 

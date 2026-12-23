@@ -41,7 +41,9 @@ namespace FbxMotion.FBXImporter
 
             if (!importer.importAnimation)
             {
+                // 아래 확인은 첫 프레임 자세의 모델과 클립이 있어야 함. 기준 자세를 만들다 중단된 파일도 여기서 이어짐.
                 importer.importAnimation = true;
+                importer.SaveAndReimport();
                 shouldReimport = true;
             }
 
@@ -59,6 +61,7 @@ namespace FbxMotion.FBXImporter
 
             HumanDescription description = importer.humanDescription;
             GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);
+            bool hasFirstFrameReference = false;
             if (TryResolveHumanBoneNames(model, description.human, out HumanBone[] resolved) &&
                 !ReferenceEquals(description.human, resolved))
             {
@@ -75,6 +78,7 @@ namespace FbxMotion.FBXImporter
                     $"[FBXImport] Humanoid 자동 매핑이 비어 명명 규칙 매핑을 적용함. " +
                     $"매핑 {fallback.human.Length}개: {assetPath}");
                 importer.humanDescription = fallback;
+                hasFirstFrameReference = true;
                 shouldReimport = true;
             }
 
@@ -102,6 +106,13 @@ namespace FbxMotion.FBXImporter
             {
                 HumanoidClipImportPolicy.ApplyRootPoseContract(clips);
                 importer.clipAnimations = clips;
+                shouldReimport = true;
+            }
+
+            // 위의 명명 규칙 매핑과 이전 버전이 저장한 파일은 첫 프레임이 기준 자세로 들어 있음.
+            if (hasFirstFrameReference || EditorHumanoidReferencePose.NeedsRebuild(model, description))
+            {
+                EditorHumanoidReferencePose.Rebuild(importer);
                 shouldReimport = true;
             }
 

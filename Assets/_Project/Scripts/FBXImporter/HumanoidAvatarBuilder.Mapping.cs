@@ -240,7 +240,7 @@ namespace FbxMotion.FBXImporter
         }
 
         // 트랜스폼 계층구조를 그대로 가져오는 함수
-        private static SkeletonBone[] CreateSkeleton(Transform root)
+        internal static SkeletonBone[] CreateSkeleton(Transform root)
         {
             var bones = new List<SkeletonBone>();
             AddBonesRecursive(root, bones);
