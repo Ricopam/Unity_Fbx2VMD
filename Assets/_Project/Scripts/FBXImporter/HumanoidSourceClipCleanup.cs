@@ -11,6 +11,7 @@ namespace FbxMotion.FBXImporter
     /// 원본 에셋은 바꾸지 않음. 접지가 발을 고정하면 원본의 한 프레임 골반 튐이 무릎 흔들림으로 증폭되므로 보정 전에 제거함.
     /// 손·팔뚝 근육이 사람이 낼 수 없게 급전환하는 구간(팔뚝 비틀림 뒤집힘 등)은 그쪽 팔 곡선만 앞뒤 프레임에 나눠 회전시킴.
     /// 부위별 한 프레임 멈춤(중복 프레임) 뒤 따라잡기는 그 부위 곡선의 멈춘 프레임을 앞뒤 사이로 채움.
+    /// 팔뚝 비틀림이 180도를 넘으면 재생기가 아래팔을 뒤집으므로, 170도를 넘는 만큼을 위팔 비틀림으로 옮김.
     /// </summary>
     internal sealed class HumanoidSourceClipCleanup
     {
@@ -78,7 +79,10 @@ namespace FbxMotion.FBXImporter
             foreach (string side in Sides)
                 retimedCount += RetimeFastTransitions(source, bindings, curves, changed, side);
             frozenCount = RepairFrozenFrames(source, bindings, curves, changed);
-            if (windowCount + retimedCount + frozenCount == 0) return null;
+            foreach (string side in Sides)
+                MoveExcessForearmTwist(source, bindings, curves, changed, side);
+            bool hasChange = System.Array.IndexOf(changed, true) >= 0;
+            if (!hasChange) return null;
             AnimationClip cleaned = Object.Instantiate(source);
             cleaned.name = source.name;
             cleaned.hideFlags = HideFlags.DontSave;
@@ -123,6 +127,17 @@ namespace FbxMotion.FBXImporter
             bool repaired = RepairWindows(curves[b], windows, frameRate);
             changed[b] |= repaired;
             return repaired;
+        }
+
+        // 앞 단계가 고친 곡선에서 그쪽 팔뚝 비틀림이 한계를 넘은 프레임만 위팔 비틀림과 함께 바꿈.
+        private static void MoveExcessForearmTwist(AnimationClip source, EditorCurveBinding[] bindings, AnimationCurve[] curves,
+            bool[] changed, string side)
+        {
+            int forearm = System.Array.FindIndex(bindings, binding => binding.propertyName == side + " Forearm Twist In-Out");
+            int arm = System.Array.FindIndex(bindings, binding => binding.propertyName == side + " Arm Twist In-Out");
+            bool hasBothCurves = forearm >= 0 && arm >= 0 && curves[forearm] != null && curves[arm] != null;
+            if (hasBothCurves && MoveExcessTwist(curves[forearm], curves[arm], source.frameRate))
+                changed[forearm] = changed[arm] = true;
         }
 
         // 부위(좌우 다리·좌우 팔·몸통)별 근육 곡선 최대 변화로 한 프레임 멈춤을 찾아 그 부위 곡선만 앞뒤 사이로 채움.
@@ -237,6 +252,41 @@ namespace FbxMotion.FBXImporter
             return null;
         }
 #endif
+
+        // 재생기는 팔뚝 비틀림이 180도를 넘으면 반대쪽 각도로 읽어 그 절반을 받는 아래팔을 한 프레임에 뒤집음.
+        // 프레임 사이 보간도 닿지 않게 10도 앞을 한계로 둠(한계 앞 키의 기울기가 프레임당 67도일 때까지 안전함. 지금 모션은 27도 이하).
+        // 근육값 1은 90도임(지금 캐릭터는 모두 기본 범위를 씀).
+        private const float MaximumForearmTwist = 170f / 90f;
+
+        /// <summary>
+        /// 팔뚝 비틀림이 한계를 넘은 만큼을 위팔 비틀림으로 옮기고, 옮긴 키가 있는지 돌려줌. 두 비틀림의 합은 그대로임.
+        /// 이만큼 비틀리는 때는 팔꿈치가 거의 펴져 두 축이 겹치므로 손의 위치와 방향은 거의 바뀌지 않음.
+        /// </summary>
+        // ponytail: 굽은 팔에서 한계를 넘으면 손 위치도 옮겨짐(지금 모션 10개에는 없음). 그런 모션이 생기면 굽힘에 따라 옮길 몫을 줄임.
+        internal static bool MoveExcessTwist(AnimationCurve forearmTwist, AnimationCurve armTwist, float frameRate)
+        {
+            Keyframe[] forearmKeys = forearmTwist.keys, armKeys = armTwist.keys;
+            bool hasMoved = false;
+            for (int k = 0; k < forearmKeys.Length; k++)
+            {
+                float twist = forearmKeys[k].value, limited = Mathf.Clamp(twist, -MaximumForearmTwist, MaximumForearmTwist);
+                if (twist == limited) continue;
+                int armKey = FindKey(armKeys, forearmKeys[k].time, frameRate);
+                // 같은 프레임에 위팔 키가 없으면 합을 지킬 수 없음. 일부만 옮기면 더 자주 뒤집히므로 두 곡선 모두 그대로 둠.
+                if (armKey < 0) return false;
+                // 값과 기울기를 함께 옮겨 프레임 사이에서도 합을 지키고, 이어서 넘친 구간의 팔뚝은 한계에 머물게 함.
+                armKeys[armKey].value += twist - limited;
+                armKeys[armKey].inTangent += forearmKeys[k].inTangent;
+                armKeys[armKey].outTangent += forearmKeys[k].outTangent;
+                forearmKeys[k].value = limited;
+                forearmKeys[k].inTangent = forearmKeys[k].outTangent = 0f;
+                hasMoved = true;
+            }
+            if (!hasMoved) return false;
+            forearmTwist.keys = forearmKeys;
+            armTwist.keys = armKeys;
+            return true;
+        }
 
         // 창 경계 프레임 키 사이를 직선으로 잇고 접선도 같은 기울기로 맞춤. 경계 키가 없는 곡선은 건드리지 않음.
         private static bool RepairWindows(AnimationCurve curve, List<Vector2Int> windows, float frameRate)
