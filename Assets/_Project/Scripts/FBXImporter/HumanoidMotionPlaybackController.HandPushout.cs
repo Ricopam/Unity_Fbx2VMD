@@ -14,6 +14,9 @@ namespace FbxMotion.FBXImporter
         private HumanoidHandPushoutTrack _rightHandPushout;
         private Transform[] _leftArm;
         private Transform[] _rightArm;
+        // 위팔 로컬의 팔꿈치 기준 굽힘 방향.
+        private Vector3 _leftArmBend;
+        private Vector3 _rightArmBend;
         private bool _isPreparingHandPushout;
 
         /// <summary>손 밀어내기 사용 여부. 끄면 다음 준비부터 기록·적용하지 않음.</summary>
@@ -35,7 +38,7 @@ namespace FbxMotion.FBXImporter
         {
             Vector3 push = field.MeasurePush(isRight, out _);
             Transform[] arm = isRight ? _rightArm : _leftArm;
-            if (push != Vector3.zero && HumanoidArmPushoutSolver.TryApply(arm[0], arm[1], arm[2], push))
+            if (push != Vector3.zero && TryPushArm(arm, push))
             {
                 _armSupportPoseApplier.Apply();
                 push += field.MeasurePush(isRight, out _);
@@ -53,14 +56,23 @@ namespace FbxMotion.FBXImporter
 
         private void ApplyHandPushoutTracks(float frame)
         {
-            bool movedLeft = _leftHandPushout != null &&
-                HumanoidArmPushoutSolver.TryApply(_leftArm[0], _leftArm[1], _leftArm[2], _leftHandPushout.Sample(frame));
-            bool movedRight = _rightHandPushout != null &&
-                HumanoidArmPushoutSolver.TryApply(_rightArm[0], _rightArm[1], _rightArm[2], _rightHandPushout.Sample(frame));
+            bool movedLeft = _leftHandPushout != null && TryPushArm(_leftArm, _leftHandPushout.Sample(frame));
+            bool movedRight = _rightHandPushout != null && TryPushArm(_rightArm, _rightHandPushout.Sample(frame));
             // 위팔 보조 본은 위팔 회전을 복사해 두므로 팔을 다시 풀었으면 따라 맞춰 소매 피부가 옛 회전에 남지 않게 함.
             if (movedLeft || movedRight)
                 _armSupportPoseApplier.Apply();
         }
+
+        private void ResolveArms(Animator animator)
+        {
+            _leftArm = ArmBones(animator, false);
+            _rightArm = ArmBones(animator, true);
+            if (!HumanoidLegBendCalibration.TryCaptureArms(animator, out _leftArmBend, out _rightArmBend))
+                Debug.LogWarning("팔꿈치 기준 굽힘 방향을 구하지 못해 손 밀어내기가 자세에서 구한 방향만 씁니다(거의 편 팔의 팔꿈치가 튈 수 있음).");
+        }
+
+        private bool TryPushArm(Transform[] arm, Vector3 push) =>
+            HumanoidArmPushoutSolver.TryApply(arm[0], arm[1], arm[2], push, arm == _leftArm ? _leftArmBend : _rightArmBend);
 
         private static Transform[] ArmBones(Animator animator, bool isRight) => new[]
         {

@@ -87,9 +87,12 @@ namespace Tests.Editor.FBXImporter
             Assert.That(push.z, Is.GreaterThan(0.015f));
         }
 
-        [Test]
-        public void Given_ReachablePush_When_SolvingArm_Then_MovesWristAndKeepsHandRotation()
+        // 기준 방향이 없는 모델(0)도 지금 자세의 굽힘 방향으로 풀 수 있어야 함.
+        [TestCase(0f)]
+        [TestCase(-1f)]
+        public void Given_ReachablePush_When_SolvingArm_Then_MovesWristAndKeepsHandRotation(float referenceZ)
         {
+            var reference = new Vector3(0f, 0f, referenceZ);
             var root = new GameObject("arm");
             try
             {
@@ -99,12 +102,12 @@ namespace Tests.Editor.FBXImporter
                 hand.rotation = Quaternion.Euler(10f, 20f, 30f);
                 Quaternion handRotation = hand.rotation;
                 Vector3 target = hand.position + new Vector3(0f, 0f, 0.03f);
-                Assert.That(HumanoidArmPushoutSolver.TryApply(upper, lower, hand, new Vector3(0f, 0f, 0.03f)), Is.True);
+                Assert.That(HumanoidArmPushoutSolver.TryApply(upper, lower, hand, new Vector3(0f, 0f, 0.03f), reference), Is.True);
                 Assert.That(Vector3.Distance(hand.position, target), Is.LessThan(0.001f));
                 Assert.That(Quaternion.Angle(hand.rotation, handRotation), Is.LessThan(0.01f));
 
                 float armLength = Vector3.Distance(upper.position, lower.position) + Vector3.Distance(lower.position, hand.position);
-                Assert.That(HumanoidArmPushoutSolver.TryApply(upper, lower, hand, new Vector3(1f, 0f, 0f)), Is.True,
+                Assert.That(HumanoidArmPushoutSolver.TryApply(upper, lower, hand, new Vector3(1f, 0f, 0f), reference), Is.True,
                     "팔 길이 밖 목표는 닿는 거리까지만 옮김(적용·미적용 갈림 방지)");
                 Assert.That(Vector3.Distance(upper.position, hand.position), Is.LessThan(armLength));
                 Assert.That(Quaternion.Angle(hand.rotation, handRotation), Is.LessThan(0.01f));
@@ -112,6 +115,126 @@ namespace Tests.Editor.FBXImporter
             finally
             {
                 Object.DestroyImmediate(root);
+            }
+        }
+
+        // 회귀: 거의 편 팔은 작은 흔들림에도 자세에서 구한 굽힘 방향이 뒤집혀, 손을 밀 때 팔꿈치가 한 프레임에 158mm까지 튀었음(2026-12-24).
+        [Test]
+        public void Given_NearlyStraightArm_When_BendFlipsBetweenFrames_Then_PushedElbowStaysOnReferenceSide()
+        {
+            var push = new Vector3(-0.02f, 0f, 0f);
+            Vector3 bent = PushedElbow(1f, Vector3.forward, push, Vector3.forward);
+            Vector3 bentBackward = PushedElbow(-1f, Vector3.forward, push, Vector3.forward);
+            Assert.That(bent.y, Is.LessThan(-0.05f), "손을 당긴 만큼 팔꿈치가 기준 쪽으로 나와야 함");
+            Assert.That(Vector3.Distance(bent, bentBackward), Is.LessThan(0.005f),
+                "편 팔이 1도 흔들렸다고 팔꿈치가 반대쪽으로 넘어가면 안 됨");
+        }
+
+        [Test]
+        public void Given_NearlyStraightArm_When_PushBarelyStarts_Then_ElbowDoesNotPopOut()
+        {
+            Vector3 elbow = PushedElbow(1f, Vector3.forward, new Vector3(0f, 0f, 0.0001f), Vector3.forward);
+            Assert.That(Vector3.Distance(elbow, new Vector3(0.2f, 0f, 0f)), Is.LessThan(0.002f),
+                "0.1mm 밀기로 편 팔의 팔꿈치가 튀어나오면 안 됨");
+        }
+
+        // 반대로 굽어 있던 팔꿈치를 한 번에 기준 쪽으로 넘기면 밀기가 켜지고 꺼지는 순간 34mm 튐. 비스듬히 굽은 팔(40도)은 도는 방향까지 확인함.
+        [TestCase(0f)]
+        [TestCase(40f)]
+        public void Given_ArmBentPastStraight_When_PushRampsInAndOut_Then_ElbowTurnsOverSeveralFrames(float planeDegrees)
+        {
+            Vector3 bendNormal = Quaternion.AngleAxis(planeDegrees, Vector3.right) * Vector3.forward;
+            var raw = new Vector3[60];
+            for (int i = 25; i <= 35; i++)
+                raw[i] = new Vector3(-0.01f, 0f, 0f);
+            HumanoidHandPushoutTrack track = HumanoidHandPushoutTrack.Build(raw);
+            var unpushed = new Vector3(0.2f, 0f, 0f);
+            Vector3 previous = unpushed;
+            float largestStep = 0f, lowest = 0f;
+            for (int frame = 0; frame < raw.Length; frame++)
+            {
+                Vector3 push = track.Sample(frame);
+                Vector3 elbow = push.magnitude > 0.00001f ? PushedElbow(-10f, bendNormal, push, Vector3.forward) : unpushed;
+                largestStep = Mathf.Max(largestStep, Vector3.Distance(elbow, previous));
+                lowest = Mathf.Min(lowest, elbow.y);
+                previous = elbow;
+            }
+            Assert.That(largestStep, Is.LessThan(0.025f), "팔꿈치를 여러 프레임에 나눠 돌려야 함");
+            Assert.That(lowest, Is.LessThan(-0.04f), "다 민 뒤에는 팔꿈치가 기준 쪽에 있어야 함");
+        }
+
+        // Quaternion.FromToRotation은 0.08도보다 작은 차이를 돌리지 않아, 그대로 쓰면 0.35mm쯤 밀 때 팔꿈치가 반대로 돌아 7mm 튐.
+        [Test]
+        public void Given_NearlyStraightArm_When_SidewaysPushGrowsSlowly_Then_ElbowMovesGradually()
+        {
+            Vector3 bendNormal = Quaternion.AngleAxis(10f, Vector3.right) * Vector3.forward;
+            Vector3 direction = new Vector3(-0.5f, 0f, 1f).normalized;
+            Vector3 previous = PushedElbow(-0.5f, bendNormal, direction * 0.0001f, Vector3.forward);
+            float largestStep = 0f;
+            for (int step = 1; step <= 18; step++)
+            {
+                Vector3 elbow = PushedElbow(-0.5f, bendNormal, direction * (0.0001f + step * 0.00005f), Vector3.forward);
+                largestStep = Mathf.Max(largestStep, Vector3.Distance(elbow, previous));
+                previous = elbow;
+            }
+            Assert.That(largestStep, Is.LessThan(0.003f), "0.05mm씩 더 밀 때 팔꿈치가 튀면 안 됨");
+        }
+
+        // 위팔 비틀림 때문에 실제 굽힘 방향은 기준과 수십 도, 비틀림을 위팔에 나누지 않는 모델에서는 90도 넘게 다를 수 있음.
+        [TestCase(30f)]
+        [TestCase(120f)]
+        public void Given_WellBentArm_When_ReferenceDiffers_Then_KeepsOriginalElbowSide(float differenceDegrees)
+        {
+            Vector3 bendNormal = Quaternion.AngleAxis(differenceDegrees, Vector3.right) * Vector3.forward;
+            var push = new Vector3(-0.01f, 0f, 0f);
+            Vector3 withoutReference = PushedElbow(60f, bendNormal, push, Vector3.zero);
+            Vector3 withReference = PushedElbow(60f, bendNormal, push, Vector3.forward);
+            Assert.That(Vector3.Distance(withoutReference, withReference), Is.LessThan(0.005f), "잘 굽은 팔까지 기준으로 돌려 멀쩡한 자세를 바꾸면 안 됨");
+        }
+
+        // 회귀: satisfaction_2 2:00의 왼팔과 3:26의 오른팔. 원본 팔이 거의 펴져 팔꿈치가 한 프레임에 158mm, 102mm 튀고 반대로 42도, 38도 꺾였음(2026-12-24).
+        [TestCase(HumanBodyBones.LeftLowerArm, 7180, 7230)]
+        [TestCase(HumanBodyBones.RightLowerArm, 12385, 12435)]
+        public void Given_RealMotionWithStraightArm_When_PushingHandOutOfBody_Then_ElbowDoesNotJumpOrBendBackward(HumanBodyBones elbow, int firstFrame, int lastFrame)
+        {
+            const string motionPath = "Assets/Resources/Import_FBX/satisfaction_2.fbx";
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
+            var motion = AssetDatabase.LoadAssetAtPath<GameObject>(motionPath);
+            if (asset == null || motion == null) Assert.Ignore($"테스트 모델이나 모션이 없음: {ModelPath}, {motionPath}");
+            AnimationClip clip = CutHumanoidClip(motionPath, firstFrame, lastFrame);
+            GameObject model = Object.Instantiate(asset);
+            var controller = new HumanoidMotionPlaybackController();
+            try
+            {
+                model.SetActive(true);
+                Animator animator = model.GetComponentInChildren<Animator>(true);
+                controller.PrepareWithArmDirectionReference(animator, clip, motion);
+                Vector3[] original = RecordBone(controller, animator, elbow, lastFrame - firstFrame);
+                controller.PrepareContactPushout(animator);
+                Vector3[] pushed = RecordBone(controller, animator, elbow, lastFrame - firstFrame);
+
+                float largestShift = 0f, largestJump = 0f;
+                int jumpFrame = -1;
+                for (int i = 1; i < original.Length; i++)
+                {
+                    Vector3 shift = pushed[i] - original[i];
+                    largestShift = Mathf.Max(largestShift, shift.magnitude);
+                    float jump = Vector3.Distance(shift, pushed[i - 1] - original[i - 1]);
+                    if (jump <= largestJump) continue;
+                    largestJump = jump;
+                    jumpFrame = firstFrame + i;
+                }
+                Assert.That(largestShift, Is.GreaterThan(0.01f), "손 밀기가 실제로 일어나는 구간이어야 함");
+                Assert.That(largestJump, Is.LessThan(0.03f),
+                    $"f{jumpFrame}에서 보정이 팔꿈치를 한 프레임에 {largestJump * 1000f:F0}mm 옮김");
+                Assert.That(LargestBackwardBend(controller, animator, elbow == HumanBodyBones.LeftLowerArm, lastFrame - firstFrame), Is.LessThan(10f),
+                    "손을 민 팔이 사람 관절과 반대로 꺾이면 안 됨");
+            }
+            finally
+            {
+                controller.Dispose();
+                Object.DestroyImmediate(model);
+                Object.DestroyImmediate(clip);
             }
         }
 
@@ -343,6 +466,75 @@ namespace Tests.Editor.FBXImporter
         {
             Assert.That(HumanoidContactSurface.TryResolveLayeredDepth(point, true, Hit(skin, point), true, Hit(cloth, point),
                 out depth, out normal), Is.True);
+        }
+
+        // 팔꿈치가 모델의 굽힘 방향과 반대로 꺾인 가장 큰 각도.
+        private static float LargestBackwardBend(HumanoidMotionPlaybackController controller, Animator animator, bool isLeft, int lastFrame)
+        {
+            Assert.That(HumanoidLegBendCalibration.TryCaptureArms(animator, out Vector3 leftBend, out Vector3 rightBend), Is.True);
+            Transform upper = animator.GetBoneTransform(isLeft ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm);
+            Transform lower = animator.GetBoneTransform(isLeft ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+            Transform hand = animator.GetBoneTransform(isLeft ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+            float largest = 0f;
+            for (int frame = 0; frame <= lastFrame; frame++)
+            {
+                Assert.That(controller.SeekFrame(frame), Is.True, $"프레임 {frame}");
+                Vector3 upperArm = lower.position - upper.position, forearm = hand.position - lower.position;
+                bool isBackward = Vector3.Dot(Vector3.Cross(upperArm, forearm), upper.rotation * (isLeft ? leftBend : rightBend)) < 0f;
+                if (isBackward)
+                    largest = Mathf.Max(largest, Vector3.Angle(upperArm, forearm));
+            }
+            return largest;
+        }
+
+        // 어깨가 원점이고 +X로 뻗은 팔(200mm + 190mm)을 bendNormal 둘레로 굽힌 뒤 손을 밀어 팔꿈치 위치를 돌려줌. 각도가 음수면 반대로 꺾인 팔임.
+        private static Vector3 PushedElbow(float bendDegrees, Vector3 bendNormal, Vector3 push, Vector3 reference)
+        {
+            var root = new GameObject("arm");
+            try
+            {
+                Transform upper = CreateChild(root.transform, Vector3.zero);
+                Transform lower = CreateChild(upper, new Vector3(0.2f, 0f, 0f));
+                Transform hand = CreateChild(lower, Quaternion.AngleAxis(bendDegrees, bendNormal) * new Vector3(0.19f, 0f, 0f));
+                Assert.That(HumanoidArmPushoutSolver.TryApply(upper, lower, hand, push, reference), Is.True);
+                return lower.position;
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        // 전체 클립을 준비하면 오래 걸려, 확인할 구간의 곡선만 옮긴 짧은 클립을 만듦.
+        private static AnimationClip CutHumanoidClip(string motionPath, int firstFrame, int lastFrame)
+        {
+            AnimationClip source = null;
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(motionPath))
+                if (asset is AnimationClip candidate && candidate.humanMotion && !candidate.name.StartsWith("__preview__"))
+                    source = candidate;
+            Assert.That(source, Is.Not.Null, $"사람형 클립이 없음: {motionPath}");
+            var cut = new AnimationClip { frameRate = source.frameRate };
+            foreach (EditorCurveBinding binding in AnimationUtility.GetCurveBindings(source))
+            {
+                AnimationCurve curve = AnimationUtility.GetEditorCurve(source, binding);
+                var keys = new Keyframe[lastFrame - firstFrame + 1];
+                for (int i = 0; i < keys.Length; i++)
+                    keys[i] = new Keyframe(i / source.frameRate, curve.Evaluate((firstFrame + i) / source.frameRate));
+                AnimationUtility.SetEditorCurve(cut, binding, new AnimationCurve(keys));
+            }
+            return cut;
+        }
+
+        private static Vector3[] RecordBone(HumanoidMotionPlaybackController controller, Animator animator, HumanBodyBones humanBone, int lastFrame)
+        {
+            Transform bone = animator.GetBoneTransform(humanBone);
+            var positions = new Vector3[lastFrame + 1];
+            for (int frame = 0; frame <= lastFrame; frame++)
+            {
+                Assert.That(controller.SeekFrame(frame), Is.True, $"프레임 {frame}");
+                positions[frame] = bone.position;
+            }
+            return positions;
         }
 
         private static Transform CreateChild(Transform parent, Vector3 offset)

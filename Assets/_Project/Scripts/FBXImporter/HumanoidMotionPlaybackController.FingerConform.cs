@@ -123,7 +123,7 @@ namespace FbxMotion.FBXImporter
             for (int attempt = 0; attempt < MaximumPalmPushAttempts; attempt++)
             {
                 Vector3 step = LimitPalmPushStep(handPush, palmPush, fingers.MeasurePalmPush());
-                if (step == Vector3.zero || !HumanoidArmPushoutSolver.TryApply(arm[0], arm[1], arm[2], step))
+                if (step == Vector3.zero || !TryPushArm(arm, step))
                     break;
                 _armSupportPoseApplier.Apply();
                 palmPush += step;

@@ -53,8 +53,7 @@ namespace FbxMotion.FBXImporter
             var recording = new ContactRecording { Hands = hands, Sleeves = sleeves };
             if (hands != null)
             {
-                _leftArm = ArmBones(animator, false);
-                _rightArm = ArmBones(animator, true);
+                ResolveArms(animator);
                 recording.Left = new Vector3[frames];
                 recording.Right = new Vector3[frames];
                 recording.IsLeftRejected = new bool[frames];

@@ -76,6 +76,52 @@ namespace Tests.Editor.FBXImporter
             }
         }
 
+        // 회귀: 팔에는 기준 방향이 없어 거의 편 팔의 팔꿈치가 손을 밀 때 반대쪽으로 튀었음(2026-12-24).
+        [TestCase("Assets/_Project/Model/YYB Hatsune Miku_default/YYB Hatsune Miku_default_1.0ver.fbx")]
+        [TestCase("Assets/_Project/FBX/Snake Hip Hop Dance.fbx")]
+        public void Given_PosedArms_When_CalibratingArms_Then_MatchesNearlyStraightBendDirection(string path)
+        {
+            GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (model == null)
+                Assert.Ignore("로컬 FBX 입력이 없는 환경에서는 실제 모델 교정 검증을 생략함");
+            GameObject instance = UnityEngine.Object.Instantiate(model);
+            try
+            {
+                Animator animator = instance.GetComponentInChildren<Animator>(true);
+                object[] rest = { animator, Vector3.zero, Vector3.zero };
+                Assert.That(Capture(rest, "TryCaptureArms"), Is.True);
+
+                // 팔뚝 근육 0.8은 편 팔(1)에 가까운 16도쯤 굽은 자세임.
+                using (var handler = new HumanPoseHandler(animator.avatar, animator.transform))
+                {
+                    var pose = new HumanPose();
+                    handler.GetHumanPose(ref pose);
+                    pose.muscles[Array.IndexOf(HumanTrait.MuscleName, "Left Forearm Stretch")] = 0.8f;
+                    pose.muscles[Array.IndexOf(HumanTrait.MuscleName, "Right Forearm Stretch")] = 0.8f;
+                    handler.SetHumanPose(ref pose);
+                }
+                AssertBendsAlong(animator, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, (Vector3)rest[1]);
+                AssertBendsAlong(animator, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, (Vector3)rest[2]);
+
+                object[] posed = { animator, Vector3.zero, Vector3.zero };
+                Assert.That(Capture(posed, "TryCaptureArms"), Is.True);
+                for (int side = 1; side <= 2; side++)
+                    Assert.That(Vector3.Angle((Vector3)rest[side], (Vector3)posed[side]), Is.LessThan(0.1f),
+                        "팔꿈치 기준 굽힘 방향은 모델의 값이라 재는 순간의 자세와 무관해야 함");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(instance);
+            }
+        }
+
+        private static void AssertBendsAlong(Animator animator, HumanBodyBones upperBone, HumanBodyBones lowerBone, HumanBodyBones endBone, Vector3 reference)
+        {
+            Transform upper = animator.GetBoneTransform(upperBone), lower = animator.GetBoneTransform(lowerBone), end = animator.GetBoneTransform(endBone);
+            Vector3 bend = Vector3.Cross(lower.position - upper.position, end.position - lower.position);
+            Assert.That(Vector3.Angle(bend, upper.rotation * reference), Is.LessThan(30f), $"{upperBone}: 거의 편 자세에서도 기준과 같은 쪽으로 굽어야 함");
+        }
+
         private static void RotateInWorld(Transform bone, Vector3 worldAxis, float degrees) =>
             bone.rotation = Quaternion.AngleAxis(degrees, worldAxis) * bone.rotation;
 
@@ -96,11 +142,11 @@ namespace Tests.Editor.FBXImporter
             }
         }
 
-        private static bool Capture(object[] args)
+        private static bool Capture(object[] args, string method = "TryCapture")
         {
             Type type = typeof(FBXMotionPipeline).Assembly.GetType("FbxMotion.FBXImporter.HumanoidLegBendCalibration");
             Assert.That(type, Is.Not.Null, "원본 상태를 보존하는 Avatar 굽힘 교정 필요");
-            return (bool)type.GetMethod("TryCapture", BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, args);
+            return (bool)type.GetMethod(method, BindingFlags.Static | BindingFlags.NonPublic).Invoke(null, args);
         }
     }
 }
