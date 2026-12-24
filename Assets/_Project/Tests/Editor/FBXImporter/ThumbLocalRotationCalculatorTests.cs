@@ -17,7 +17,6 @@ namespace Tests.Editor.FBXImporter
             bool corrected = TryCalculateCorrection(
                 initialRotation,
                 rawRotation,
-                rawRotation,
                 Quaternion.identity,
                 0f,
                 out Quaternion correctedRotation);
@@ -33,7 +32,6 @@ namespace Tests.Editor.FBXImporter
                 Quaternion.identity,
                 Quaternion.identity,
                 Quaternion.identity,
-                Quaternion.identity,
                 0f,
                 out Quaternion correctedRotation);
 
@@ -42,30 +40,12 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
-        public void Given_RawRotationWithinLimitButDisplayDiffers_When_CalculatingCorrection_Then_RestoresRawRotation()
+        public void Given_RawRotationWithinLimit_When_CalculatingCorrection_Then_ReturnsFalse()
         {
             Quaternion rawRotation = Quaternion.Euler(5f, 0f, 0f);
 
             bool corrected = TryCalculateCorrection(
                 Quaternion.identity,
-                rawRotation,
-                Quaternion.identity,
-                Quaternion.identity,
-                10f,
-                out Quaternion correctedRotation);
-
-            Assert.That(corrected, Is.True);
-            Assert.That(Quaternion.Angle(correctedRotation, rawRotation), Is.LessThan(0.001f));
-        }
-
-        [Test]
-        public void Given_RawAndDisplayRotationsMatchWithinLimit_When_CalculatingCorrection_Then_ReturnsFalse()
-        {
-            Quaternion rawRotation = Quaternion.Euler(5f, 0f, 0f);
-
-            bool corrected = TryCalculateCorrection(
-                Quaternion.identity,
-                rawRotation,
                 rawRotation,
                 Quaternion.identity,
                 10f,
@@ -81,7 +61,6 @@ namespace Tests.Editor.FBXImporter
             bool corrected = TryCalculateCorrection(
                 Quaternion.identity,
                 Quaternion.Euler(30f, 0f, 0f),
-                Quaternion.Euler(30f, 0f, 0f),
                 Quaternion.identity,
                 10f,
                 out Quaternion correctedRotation);
@@ -93,7 +72,6 @@ namespace Tests.Editor.FBXImporter
         private static bool TryCalculateCorrection(
             Quaternion initialRotation,
             Quaternion rawRotation,
-            Quaternion currentDisplayedRotation,
             Quaternion limitSpaceOffset,
             float softLimit,
             out Quaternion correctedRotation)
@@ -112,13 +90,12 @@ namespace Tests.Editor.FBXImporter
             {
                 initialRotation,
                 rawRotation,
-                currentDisplayedRotation,
                 limitSpaceOffset,
                 softLimit,
                 Quaternion.identity
             };
             bool corrected = (bool)method.Invoke(null, args);
-            correctedRotation = (Quaternion)args[5];
+            correctedRotation = (Quaternion)args[4];
             return corrected;
         }
     }

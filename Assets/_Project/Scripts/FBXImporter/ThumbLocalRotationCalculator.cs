@@ -13,7 +13,6 @@ namespace FbxMotion.FBXImporter
         internal static bool TryCalculateCorrection(
             Quaternion initialRotation,
             Quaternion rawRotation,
-            Quaternion currentDisplayedRotation,
             Quaternion limitSpaceOffset,
             float softLimit,
             out Quaternion correctedRotation)
@@ -35,7 +34,7 @@ namespace FbxMotion.FBXImporter
             float angle = Quaternion.Angle(baselineRotation, currentRotation);
             if (angle <= softLimit)
             {
-                return Quaternion.Angle(currentDisplayedRotation, rawRotation) > 0.001f;
+                return false;
             }
 
             Quaternion limitedRotation = LimitLocalRotation(

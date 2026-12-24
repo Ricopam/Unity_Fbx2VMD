@@ -59,24 +59,13 @@ namespace FbxMotion.FBXImporter
             }
         }
 
-        private Quaternion GetCurrentRawLocalRotation(Transform targetTransform)
+        // Quaternion.Angle과 ==는 약 0.16도까지 같다고 판정해 천천히 바뀐 새 자세를 놓치므로 성분을 비교함.
+        // 같은 회전을 되써도 성분이 0.0000002쯤 달라질 수 있어, 여유를 두고 0.000001까지 같다고 봄.
+        private static bool IsSameRotation(Quaternion a, Quaternion b)
         {
-            Quaternion currentRotation = targetTransform.localRotation;
-            if (_lastCorrectedLocalRotations.TryGetValue(targetTransform, out Quaternion lastCorrectedRotation) &&
-                _lastRawLocalRotations.TryGetValue(targetTransform, out Quaternion lastRawRotation) &&
-                Quaternion.Angle(currentRotation, lastCorrectedRotation) <= 0.001f)
-            {
-                return lastRawRotation;
-            }
-
-            return currentRotation;
-        }
-
-        private void SetCorrectedLocalRotation(Transform targetTransform, Quaternion rawRotation, Quaternion correctedRotation)
-        {
-            _lastRawLocalRotations[targetTransform] = rawRotation;
-            _lastCorrectedLocalRotations[targetTransform] = correctedRotation;
-            targetTransform.localRotation = correctedRotation;
+            const float allowedError = 0.000001f;
+            return Mathf.Abs(a.x - b.x) <= allowedError && Mathf.Abs(a.y - b.y) <= allowedError &&
+                Mathf.Abs(a.z - b.z) <= allowedError && Mathf.Abs(a.w - b.w) <= allowedError;
         }
 
         private static bool TryNormalize(Vector3 value, out Vector3 normalized)

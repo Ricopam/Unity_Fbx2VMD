@@ -21,14 +21,7 @@ namespace FbxMotion.FBXImporter
             }
 
             // 방향 차이만 proximal 월드 회전에 얹고, 본 길이나 위치는 직접 바꾸지 않습니다.
-            return ApplyProjectionCorrection(proximal, direction, targetDirection);
-        }
-
-        private int ApplyProjectionCorrection(
-            Transform proximal, Vector3 direction, Vector3 targetDirection)
-        {
-            Quaternion correctedWorldRotation = Quaternion.FromToRotation(direction, targetDirection) * proximal.rotation;
-            ApplyWorldRotationCorrection(proximal, correctedWorldRotation);
+            proximal.rotation = Quaternion.FromToRotation(direction, targetDirection) * proximal.rotation;
             return 1;
         }
 
@@ -117,8 +110,7 @@ namespace FbxMotion.FBXImporter
                 return 0;
             }
 
-            Quaternion correctedWorldRotation = Quaternion.FromToRotation(intermediateDirection, targetDirection) * intermediate.rotation;
-            ApplyWorldRotationCorrection(intermediate, correctedWorldRotation);
+            intermediate.rotation = Quaternion.FromToRotation(intermediateDirection, targetDirection) * intermediate.rotation;
             return 1;
         }
 
@@ -223,17 +215,6 @@ namespace FbxMotion.FBXImporter
                 return false;
             }
             return true;
-        }
-
-        private void ApplyWorldRotationCorrection(Transform targetTransform, Quaternion correctedWorldRotation)
-        {
-            Quaternion rawLocalRotation = _lastRawLocalRotations.TryGetValue(targetTransform, out Quaternion lastRawRotation)
-                ? lastRawRotation
-                : targetTransform.localRotation;
-
-            targetTransform.rotation = correctedWorldRotation;
-            _lastRawLocalRotations[targetTransform] = rawLocalRotation;
-            _lastCorrectedLocalRotations[targetTransform] = targetTransform.localRotation;
         }
     }
 }

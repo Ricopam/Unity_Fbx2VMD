@@ -24,6 +24,7 @@ namespace FbxMotion.FBXImporter
             {
                 return;
             }
+            RestoreRawPose();
             int changed = 0;
             if (clampHumanoidThumbRotations)
             {
@@ -34,6 +35,7 @@ namespace FbxMotion.FBXImporter
                 changed += PreserveThumbVisualLength();
             }
             changed += SyncDetachedThumbBaseHelperTransforms();
+            RememberCorrectedRotations();
             _lastFrameCorrectionCount = changed;
             _correctionsAppliedTotal += changed;
             if (changed > 0)
@@ -78,15 +80,8 @@ namespace FbxMotion.FBXImporter
             {
                 return false;
             }
-            Quaternion rawRotation = GetCurrentRawLocalRotation(thumbTransform);
-            if (!IsFinite(rawRotation))
-            {
-                SetCorrectedLocalRotation(thumbTransform, initialRotation, initialRotation);
-                return true;
-            }
             if (!ThumbLocalRotationCalculator.TryCalculateCorrection(
                     initialRotation,
-                    rawRotation,
                     thumbTransform.localRotation,
                     offsetRotation,
                     limit,
@@ -94,7 +89,7 @@ namespace FbxMotion.FBXImporter
             {
                 return false;
             }
-            SetCorrectedLocalRotation(thumbTransform, rawRotation, correctedRotation);
+            thumbTransform.localRotation = correctedRotation;
             return true;
         }
 
