@@ -14,6 +14,8 @@ namespace FbxMotion.FBXImporter
         private const float AirborneSoleHeightMeters = 10f;
         private const string UncorrectedLegsCacheIdentity = "\nclip-foot-plan:none";
         private const string FrameEditsCacheIdentityPrefix = "\nframe-edits:";
+        // 발 IK의 무릎 상한이나 다리 길이·골반 처리를 바꾸면 번호를 올려 이전 다리로 구운 표면 보정을 버림.
+        private const string FootIkCacheIdentity = "\nfoot-ik:1";
 
         private sealed class PlanLeg
         {
@@ -37,7 +39,8 @@ namespace FbxMotion.FBXImporter
         private bool _isClipFootPlanPreparationFailed;
 
         // 하체 보정을 끄면(접지 반응 끔) 계획을 적용하지 않아 끔/켬 비교 장면이 보정 전 다리로 나옴.
-        // 계획을 만들지 못한 경우(본 누락·지면 없음)도 하체 접지를 보정하지 않고 원본 자세로 재생함.
+        // 계획을 만들지 못한 경우(본 누락·지면 없음)도 하체 접지를 보정하지 않고 보정 전 자세로 재생함.
+        // 보정 전 자세는 발 IK까지 적용된 자세임. 발 IK는 접지가 아니라 리타게팅의 일부라 하체 보정과 따로 켜고 끔.
         // 프레임 편집이 생겨도 계획을 유지함: 편집 한 번에 클립 전체의 접지 방식이 바뀌면 고치지 않은 프레임의 다리까지 달라지기 때문.
         // 계획은 편집 전 자세로 만든 값이라, 다리·골반을 직접 고친 프레임은 고친 발목 위치에 계획 이동량만 더해지고 바닥에 다시 맞춰지지 않음.
         internal bool IsClipFootPlanActive => _clipFootPlan != null && _isGroundResponseEnabled;
@@ -260,7 +263,7 @@ namespace FbxMotion.FBXImporter
                 (leg.Foot.position - leg.Upper.position).magnitude);
             if (toTarget.magnitude > reach)
                 target = leg.Upper.position + toTarget.normalized * reach;
-            // 보정 전 자세의 무릎이 뒤로 꺾여 있으면(YYB/satisfaction_2 f870~894 오른쪽) 그 방향 그대로 풀 때 발을 올릴수록
+            // 보정 전 자세의 무릎이 뒤로 꺾여 있으면(발 IK를 끈 YYB/satisfaction_2 f870~894 오른쪽) 그 방향 그대로 풀 때 발을 올릴수록
             // 더 뒤로 꺾이므로, 해부학 기준 정합으로 굽힘면을 무릎 앞쪽에 맞춤.
             Vector3 alignedBendNormal = Vector3.zero;
             bool isAligned = leg.BendReference != Vector3.zero && HumanoidLegPoseSolver.TryCalculateBendNormal(
@@ -283,6 +286,8 @@ namespace FbxMotion.FBXImporter
         internal string GetNativePoseCacheIdentity()
         {
             string identity = GetHandPushoutCacheIdentity() + GetSleeveFlapCacheIdentity() + GetClipFootPlanCacheIdentity();
+            // 발 계획을 쓰지 않거나 이동량이 같아도 발 IK를 켜면 다리 자세가 다르므로, 끄고 구운 결과와 섞이지 않게 함.
+            if (_player.IsFootIkEnabled) identity += FootIkCacheIdentity;
             // 발 계획은 프레임 편집 중에도 같은 식별자를 내므로, 편집 전이나 다른 편집으로 구운 결과와 섞이지 않게 편집 내용을 키에 넣음.
             bool hasFrameEdits = _poseCorrectionDocument != null && _poseCorrectionDocument.FrameCount > 0;
             return hasFrameEdits ? identity + FrameEditsCacheIdentityPrefix + JsonUtility.ToJson(_poseCorrectionDocument) : identity;

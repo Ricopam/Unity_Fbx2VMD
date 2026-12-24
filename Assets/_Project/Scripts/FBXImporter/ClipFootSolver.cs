@@ -54,6 +54,9 @@ namespace FbxMotion.FBXImporter
         internal const double PelvisSmoothWeight = 2d;
         // 다리를 완전히 펴면 무릎이 튀므로 원본이 더 펴져 있지 않은 한 이 비율까지만 폄.
         internal const float MaximumLegExtension = 0.995f;
+        // 골반은 다리를 이 비율까지만 펴도 발이 닿게 내림. 골반 곡선을 부드럽게 만드느라 덜 내려간 프레임은
+        // 위 상한까지 남은 길이로 닿으므로, 무릎이 끝까지 펴지며 튀거나 발이 바닥에 못 미치지 않음.
+        internal const float PelvisLegExtension = 0.99f;
         // 원본이 접지인 프레임에서 대상 밑창을 바닥까지 내려 맞추는 높이 상한. 발 길이 비율 차이로 생기는 틈은 덮고,
         // 지면을 찾지 못한 프레임이나 원본 바닥 추정이 어긋나 한참 떠 있는 발은 끌어내리지 않음.
         // ponytail: YYB/satisfaction_2에서 원본 접지 프레임의 대상 밑창 높이 최대 81mm(배율 0.981)를 덮는 초기값.
@@ -168,11 +171,11 @@ namespace FbxMotion.FBXImporter
             return Array.ConvertAll(solved, drop => (float)Math.Max(0d, drop));
         }
 
-        // 옮긴 발목에 다리가 닿도록 골반을 내려야 하는 최소 거리. 닿으면 0.
+        // 다리를 PelvisLegExtension까지만 펴고 옮긴 발목에 닿도록 골반을 내려야 하는 최소 거리. 그 안에서 닿으면 0.
         internal static double RequiredPelvisDrop(Vector3 upperLeg, Vector3 ankle, Vector3 footOffset, float legLength)
         {
             Vector3 original = ankle - upperLeg, moved = original + footOffset;
-            double reach = Math.Max(MaximumLegExtension * (double)legLength, original.magnitude);
+            double reach = Math.Max(PelvisLegExtension * (double)legLength, original.magnitude);
             double horizontalSquared = (double)moved.x * moved.x + (double)moved.z * moved.z;
             double verticalReach = Math.Sqrt(Math.Max(0d, reach * reach - horizontalSquared));
             return Math.Max(0d, -moved.y - verticalReach);

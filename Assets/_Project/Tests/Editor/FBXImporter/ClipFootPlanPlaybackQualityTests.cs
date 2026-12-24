@@ -24,7 +24,7 @@ namespace Tests.Editor.FBXImporter
             "Assets/_Project/Model/YYB Hatsune Miku_default/YYB Hatsune Miku_default_1.0ver.fbx";
         // 계획이 다리 길이를 바꾸지 않는지 보는 허용 오차(m). 다리 풀이는 회전만 바꿈.
         private const float MaximumLegLengthChangeMeters = 0.0001f;
-        // 보정 전보다 발목이 한 프레임에 이만큼(m) 더 움직이면 계획이 만든 급변으로 셈. 실측 최대 6.4mm(f5707)의 약 2배.
+        // 보정 전보다 발목이 한 프레임에 이만큼(m) 더 움직이면 계획이 만든 급변으로 셈. 실측 최대 8.1mm(f1)의 약 2배.
         private const float AddedAnkleStepMeters = 0.015f;
         // 보정 전에는 앞으로 굽던 무릎이 이 각도(도)보다 더 뒤로 꺾이면 계획이 만든 반전으로 셈.
         private const float BackwardKneeDegrees = -5f;

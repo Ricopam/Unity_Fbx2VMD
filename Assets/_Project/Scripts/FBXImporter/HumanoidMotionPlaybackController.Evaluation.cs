@@ -129,7 +129,7 @@ namespace FbxMotion.FBXImporter
                 ApplyClipFootPlan(leftBendNormal, rightBendNormal);
                 return true;
             }
-            // 계획을 적용할 수 없으면(하체 보정 끔·준비 실패·준비 전) 다리를 고치지 않고 원본 자세 그대로 둠.
+            // 계획을 적용할 수 없으면(하체 보정 끔·준비 실패·준비 전) 다리를 고치지 않고 보정 전 자세(발 IK 포함) 그대로 둠.
             // 실패가 아니라 보정 없는 정상 평가이므로 true를 돌려 손·소매 보정과 재생이 이어지게 함.
             if (_isGroundResponseEnabled && _isClipFootPlanGroundMissing)
                 LastGroundingStatus = HumanoidFootGroundingStatus.NoGround;

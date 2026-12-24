@@ -6,7 +6,7 @@ using UnityEngine.Playables;
 namespace FbxMotion.FBXImporter
 {
     /// <summary>
-    /// Unity Humanoid 클립을 별도 보정 경로 없이 Animator에 직접 재생함.
+    /// Unity Humanoid 클립을 Animator에 직접 재생함. 발 IK를 켜면 발을 원본 모션의 위치에 맞추고, 그 밖의 보정은 하지 않음.
     /// </summary>
     internal sealed class NativeHumanoidAnimationPlayer : IDisposable
     {
@@ -23,10 +23,18 @@ namespace FbxMotion.FBXImporter
         private Vector3 _rootPositionAnchor;
         private Quaternion _rootRotationAnchor;
         private bool _hasRootTranslationAnchor;
+        private readonly HumanoidFootIk _footIk = new HumanoidFootIk();
+        // 발 IK를 켜려면 모델을 한 번 움직여야 하므로 첫 평가까지 미룸. 재생 준비가 대기 자세에서 재는 값(밑창 표본)을 바꾸지 않기 위함.
+        private bool _isFootIkPending;
         // 재생 동안 루트에 더한 클립 단위 몸 높이 보정값(m). Dispose에서 되돌림.
         private float _verticalOffset;
 
         internal bool IsInitialized => _graph.IsValid();
+
+        /// <summary>
+        /// 모델의 다리 비율이 원본과 달라도 발이 원본 모션의 위치에 놓이게 다리를 맞출지 여부. 다음 Initialize부터 적용됨.
+        /// </summary>
+        internal bool UseFootIk { get; set; }
 
         internal float VerticalOffset => _verticalOffset;
 
@@ -75,10 +83,15 @@ namespace FbxMotion.FBXImporter
                 _clipPlayable.SetApplyPlayableIK(false);
                 AnimationPlayableOutput output = AnimationPlayableOutput.Create( _graph, PlayableOutputName, targetAnimator);
                 output.SetSourcePlayable(_clipPlayable);
-                _graph.Play(); } catch
+                _graph.Play();
+                _isFootIkPending = UseFootIk;
+            }
+            catch
             {
                 Dispose();
-                throw; } }
+                throw;
+            }
+        }
 
         internal void EvaluateAt(float timeSeconds)
         {
@@ -96,7 +109,13 @@ namespace FbxMotion.FBXImporter
             AnimationClip clip = _clipPlayable.GetAnimationClip();
             double evaluationTime = Mathf.Clamp(timeSeconds, 0f, clip.length);
             _clipPlayable.SetTime(evaluationTime);
+            if (_isFootIkPending)
+            {
+                _isFootIkPending = false;
+                _footIk.Enable(_graph, _clipPlayable, _targetAnimator);
+            }
             _graph.Evaluate(0f);
+            _footIk.RestoreLegLengths();
             ApplyEditorRootTranslation((float)evaluationTime);
         }
 
@@ -117,6 +136,8 @@ namespace FbxMotion.FBXImporter
             }
 
             _clipPlayable = default;
+            _footIk.Clear();
+            _isFootIkPending = false;
             _targetAnimator = null;
             _originalAnimatorController = null;
             _rootTranslationSampler?.Clear();

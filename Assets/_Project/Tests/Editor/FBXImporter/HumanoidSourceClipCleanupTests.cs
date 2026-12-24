@@ -126,6 +126,39 @@ namespace Tests.Editor.FBXImporter
             }
         }
 
+        // 발 IK는 다리 근육이 아니라 발 목표 곡선으로 발을 놓으므로, 목표가 멈춘 채 남으면 발이 멈췄다가 한 번에 따라잡음.
+        [Test]
+        public void Given_LegFrozenFrame_When_Resolving_Then_FillsFootGoalOfThatLegToo()
+        {
+            const int frozenFrame = 10990;
+            AnimationClip source = LoadClip();
+            var cleanup = new HumanoidSourceClipCleanup();
+            try
+            {
+                AnimationClip cleaned = cleanup.Resolve(source);
+                float frozenStep = Vector3.Distance(FootGoalAt(source, "Left", frozenFrame), FootGoalAt(source, "Left", frozenFrame - 1));
+                float catchUpStep = Vector3.Distance(FootGoalAt(source, "Left", frozenFrame + 1), FootGoalAt(source, "Left", frozenFrame));
+                Assert.That(frozenStep, Is.LessThan(catchUpStep * 0.1f), "시험 입력의 왼발 목표가 멈췄다가 따라잡아야 함");
+                foreach (string channel in new[] { "T.x", "T.y", "T.z", "Q.x", "Q.y", "Q.z", "Q.w" })
+                {
+                    AnimationCurve after = AnimationUtility.GetEditorCurve(cleaned, FindBinding(source, "LeftFoot" + channel));
+                    float a = after.Evaluate((frozenFrame - 1) / source.frameRate), b = after.Evaluate((frozenFrame + 1) / source.frameRate);
+                    Assert.That(after.Evaluate(frozenFrame / source.frameRate), Is.EqualTo((a + b) * 0.5f).Within(0.0001f), $"LeftFoot{channel}: 앞뒤 프레임의 가운데로 채워야 함");
+                }
+                Assert.That(FootGoalAt(cleaned, "Right", frozenFrame), Is.EqualTo(FootGoalAt(source, "Right", frozenFrame)), "멈추지 않은 오른발은 그대로 두어야 함");
+            }
+            finally
+            {
+                cleanup.Release();
+            }
+        }
+
+        private static Vector3 FootGoalAt(AnimationClip clip, string side, int frame)
+        {
+            float Read(string axis) => AnimationUtility.GetEditorCurve(clip, FindBinding(clip, side + "FootT." + axis)).Evaluate(frame / clip.frameRate);
+            return new Vector3(Read("x"), Read("y"), Read("z"));
+        }
+
         [Test]
         public void Given_ElbowFlipWithUpperArmTwist_When_Resolving_Then_SpreadsUpperArmTwistToo()
         {

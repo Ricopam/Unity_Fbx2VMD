@@ -87,8 +87,8 @@ namespace Tests.Editor.FBXImporter
         [Test]
         public void Given_ClipFootPlan_When_SeekingAcrossBendMarginSpan_Then_RightKneeKeepsForwardSide()
         {
-            // 보정 전 자세의 오른 무릎이 뒤로 꺾인 구간(f870~894) — 그 굽힘 방향 그대로 다리를 풀면
-            // 발을 올릴 때 무릎이 반대편에 놓임. 구간을 연속 Seek해 검증함.
+            // 발 IK를 끄면 보정 전 자세의 오른 무릎이 뒤로 꺾이는 구간(f870~894) — 그 굽힘 방향 그대로 다리를 풀면
+            // 발을 올릴 때 무릎이 반대편에 놓임. 발 IK가 켜져 있으면 무릎이 앞으로 굽어 정합이 고장 나도 드러나지 않으므로 끄고 검증함.
             GameObject clipModelAsset =
                 AssetDatabase.LoadAssetAtPath<GameObject>(ClipPath);
             GameObject modelAsset =
@@ -132,11 +132,13 @@ namespace Tests.Editor.FBXImporter
                 Animator animator = target.GetComponentInChildren<Animator>(true);
                 animator.enabled = true;
                 pipeline.targetCharacter = target;
+                var controller = new HumanoidMotionPlaybackController { UseFootIk = false };
+                typeof(FBXMotionPipeline).GetField("_humanoidMotionPlaybackController", Flags).SetValue(pipeline, controller);
 
                 Invoke(pipeline, "PrepareRuntimeHumanoidPlayback",
                     animator, clip, "runtime-motion", imported, ClipPath);
-                object controller = Field(pipeline,
-                    "_humanoidMotionPlaybackController");
+                Assert.That(Field(pipeline, "_humanoidMotionPlaybackController"), Is.SameAs(controller),
+                    "발 IK를 끈 재생기가 그대로 쓰여야 함");
                 Assert.That((bool)Property(controller, "IsClipFootPlanActive"), Is.True,
                     "클립 전체 발 계획이 실제로 적용되어야 함");
 
@@ -332,7 +334,7 @@ namespace Tests.Editor.FBXImporter
         [TestCase(false)]
         public void Given_ClipFootPlanRequested_When_PlanCannotApply_Then_LegsStayAtUncorrectedPose(bool hasGround)
         {
-            // 계획을 적용하지 못하는 동안에는 다리가 보정 전 자세 그대로여야 하체 보정 끔 화면이 원본과 같음.
+            // 계획을 적용하지 못하는 동안에는 다리가 보정 전 자세(발 IK 포함) 그대로여야 하체 보정 끔/켬을 비교할 수 있음.
             const string shortClipPath = "Assets/Resources/Import_FBX/Snake Hip Hop Dance.fbx";
             const string modelPath = "Assets/_ManualReference/Models/TestModel/testPrefab.prefab";
             const int checkedFrame = 200;

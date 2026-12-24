@@ -230,6 +230,26 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_HipRisesBrieflyWhileLegIsAlmostStraight_When_Solving_Then_PlantedFootStaysWithinReach()
+        {
+            // 다리를 거의 편 채(0.785m) 디딘 발을 2cm 내려야 하는데 골반이 세 프레임만 8mm 솟는 원본.
+            // 골반 곡선은 부드럽게 이어져 그 순간 필요한 만큼을 다 내려가지 못하므로, 다리에 남긴 여유로 닿아야 함.
+            ClipFootSolveInput input = Input(_ => Vector3.zero, _ => 0.02f, ankleDepth: 0.785f);
+            for (int frame = 119; frame <= 121; frame++)
+                for (int side = 0; side < 2; side++)
+                    input.UpperLegs[side][frame] += Vector3.up * 0.008f;
+
+            ClipFootPlan plan = ClipFootSolver.Solve(input);
+
+            Assert.That(plan.Contact[0][120], Is.True);
+            Assert.That(plan.FootOffsets[0][120].y, Is.LessThan(-0.018f));
+            float longest = Enumerable.Range(110, 21).Max(frame => Vector3.Distance(
+                input.UpperLegs[0][frame] + Vector3.down * plan.PelvisDrop[frame],
+                input.Ankles[0][frame] + plan.FootOffsets[0][frame]));
+            Assert.That(longest, Is.LessThanOrEqualTo(ClipFootSolver.MaximumLegExtension * LegLength + 0.0001f));
+        }
+
+        [Test]
         public void Given_OnlyPointGoals_When_SolvingOffsets_Then_ReturnsGoals()
         {
             double[] zero = new double[4], one = { 1d, 1d, 1d, 1d }, goals = { 3d, -1d, 2d, 5d };

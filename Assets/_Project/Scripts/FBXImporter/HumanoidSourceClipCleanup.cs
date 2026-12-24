@@ -141,6 +141,7 @@ namespace FbxMotion.FBXImporter
         }
 
         // 부위(좌우 다리·좌우 팔·몸통)별 근육 곡선 최대 변화로 한 프레임 멈춤을 찾아 그 부위 곡선만 앞뒤 사이로 채움.
+        // 발 IK는 다리 근육이 아니라 발 목표 곡선으로 발을 놓으므로, 다리가 멈춘 프레임은 그쪽 발 목표도 함께 채움.
         private static int RepairFrozenFrames(AnimationClip source, EditorCurveBinding[] bindings, AnimationCurve[] curves, bool[] changed)
         {
             var groups = new Dictionary<string, List<int>>();
@@ -152,9 +153,12 @@ namespace FbxMotion.FBXImporter
                 members.Add(b);
             }
             int repaired = 0;
-            foreach (List<int> members in groups.Values)
+            foreach (KeyValuePair<string, List<int>> group in groups)
             {
+                List<int> members = group.Value;
                 List<int> frozen = HumanoidFrozenFrameDetector.FindFrozenFrames(GroupSteps(members.ConvertAll(b => curves[b]), source));
+                for (int b = 0; b < bindings.Length; b++)
+                    if (curves[b] != null && HumanoidFootGoalCurves.LegOf(bindings[b].propertyName) == group.Key) members.Add(b);
                 foreach (int frame in frozen)
                 {
                     var window = new List<Vector2Int> { new Vector2Int(frame - 1, frame + 1) };

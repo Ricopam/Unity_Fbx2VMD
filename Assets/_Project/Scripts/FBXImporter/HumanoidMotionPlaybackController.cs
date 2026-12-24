@@ -39,6 +39,8 @@ namespace FbxMotion.FBXImporter
             get => _sourceClipCleanup.IsEnabled;
             set => _sourceClipCleanup.IsEnabled = value;
         }
+        // 발을 원본 모션의 위치에 맞추는 발 IK 적용 여부. 준비 전에 설정하며 A/B 비교 시 해제함.
+        internal bool UseFootIk { get; set; } = true;
         internal bool HasFootRotationReference => _leftFootRotation != null &&
             _rightFootRotation != null && _poseReferencePlayer.HasFootRotationReference;
         internal HumanoidFootGroundingStatus LastGroundingStatus { get; private set; } =
@@ -138,6 +140,7 @@ namespace FbxMotion.FBXImporter
             if (initializeCanonicalPoseReference != null)
                 InitializeFootRotationBindings(targetAnimator);
             _armSupportPoseApplier.Initialize(targetAnimator, clip);
+            _player.UseFootIk = UseFootIk;
             _player.Initialize(targetAnimator, clip, _sourceClipCleanup.AssetOf(clip));
             _groundResponse.Initialize(targetAnimator);
             ClipLengthSeconds = Mathf.Max(0f, clip.length);
