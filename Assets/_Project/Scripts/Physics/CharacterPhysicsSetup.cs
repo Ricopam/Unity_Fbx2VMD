@@ -192,7 +192,7 @@ namespace FbxMotion.ClothPhysics
             BuildSkirtCloth(animator, resolver, smrs, torso,
                 skirtBoneDepths, colResult, report);
             BuildHairAndAccessoryDynamics(detect, headHairChainCount,
-                torso, head, colResult, report);
+                resolver, torso, head, colResult, report);
             graceUntilFrame = Time.frameCount + RebuildGraceFrames;
             Finish(report);
         }
@@ -286,7 +286,7 @@ namespace FbxMotion.ClothPhysics
         }
 
         MagicaCloth CreateAccessoryCloth(
-            HairPart part, List<HairChain> chains, Dictionary<ColliderCategory, List<ColliderComponent>> collidersByCategory, float torso, Transform head, List<string> report)
+            HairPart part, List<HairChain> chains, Dictionary<ColliderCategory, List<ColliderComponent>> collidersByCategory, System.Func<HumanBodyBones, Transform> resolver, float torso, Transform head, List<string> report)
         {
             if (chains.Count == 0) return null;
             var go = new GameObject(ClothNamePrefix + part);
@@ -312,6 +312,7 @@ namespace FbxMotion.ClothPhysics
                 sdata.radius.value, fitted);
             if (fitted.Count > 0)
                 report.Add($"{part}: 기본 자세와 겹친 콜라이더 조정 — {string.Join(", ", fitted)}");
+            selected = GuardAccessorySurface(sdata, chains, selected, resolver, torso, report);
             sdata.colliderCollisionConstraint.colliderList.Clear();
             sdata.colliderCollisionConstraint.colliderList.AddRange(selected);
             ApplyCulling(cloth);
@@ -346,6 +347,7 @@ namespace FbxMotion.ClothPhysics
                 bool isLong = i < generatedIsLong.Count && generatedIsLong[i];
                 HairPhysicsParameters.Apply(part, cloth.SerializeData, torso, head, isLong, tuning,
                     usePresetBaseline, springProfile);
+                AccessorySurfaceGuard.ApplyBackstop(cloth.SerializeData, torso);
                 ApplyCulling(cloth);
                 NotifyParameterChange(cloth);
                 applied++;

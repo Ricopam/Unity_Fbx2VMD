@@ -345,7 +345,7 @@ namespace FbxMotion.ClothPhysics
                     list.Add(root.TransformPoint(verts[i])); } }
             return map; }
 
-        static int DominantBoneIndex(BoneWeight w)
+        internal static int DominantBoneIndex(BoneWeight w)
         {
             int best = w.boneIndex0;
             float bestW = w.weight0;

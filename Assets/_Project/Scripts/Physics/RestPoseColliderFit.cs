@@ -226,7 +226,7 @@ namespace FbxMotion.ClothPhysics
             return point - 2f * Vector3.Dot(point - mid, normal) * normal;
         }
 
-        static float MaxScale(Transform target)
+        internal static float MaxScale(Transform target)
         {
             var s = target.lossyScale;
             return Mathf.Max(Mathf.Abs(s.x), Mathf.Max(Mathf.Abs(s.y), Mathf.Abs(s.z)));

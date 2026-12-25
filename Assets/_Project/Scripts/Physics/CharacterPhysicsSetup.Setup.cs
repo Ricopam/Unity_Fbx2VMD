@@ -21,7 +21,7 @@ namespace FbxMotion.ClothPhysics
         }
 
         private void BuildHairAndAccessoryDynamics(HairChainDetector.Result detect,
-            int headHairChainCount, float torso, Transform head,
+            int headHairChainCount, System.Func<HumanBodyBones, Transform> resolver, float torso, Transform head,
             BodyColliderBuilder.BuildResult colResult, List<string> report)
         {
             var hair = FilterHairChains(detect.chains.Take(headHairChainCount), report);
@@ -32,7 +32,7 @@ namespace FbxMotion.ClothPhysics
                 report.Add("주의: 스프링 본으로 구동할 수 있는 머리카락 체인이 없습니다.");
 
             var accessories = detect.chains.Skip(headHairChainCount).GroupBy(c => c.part);
-            BuildAccessoryCloths(accessories, colResult, torso, head, report);
+            BuildAccessoryCloths(accessories, colResult, resolver, torso, head, report);
         }
 
         private List<HairChain> FilterHairChains(IEnumerable<HairChain> chains, List<string> report)
@@ -48,16 +48,35 @@ namespace FbxMotion.ClothPhysics
 
         private void BuildAccessoryCloths(
             IEnumerable<IGrouping<HairPart, HairChain>> groups,
-            BodyColliderBuilder.BuildResult colResult, float torso, Transform head,
-            List<string> report)
+            BodyColliderBuilder.BuildResult colResult, System.Func<HumanBodyBones, Transform> resolver,
+            float torso, Transform head, List<string> report)
         {
             foreach (var group in groups)
             {
                 var cloth = CreateAccessoryCloth(
-                    group.Key, group.ToList(), colResult.byCategory, torso, head, report);
+                    group.Key, group.ToList(), colResult.byCategory, resolver, torso, head, report);
                 if (cloth != null)
                     generatedCloths.Add(cloth);
             }
+        }
+
+        // 몸 앞에 늘어진 장식물이면 줄여 둔 몸통 콜라이더 대신 옷 앞면을 따라 놓은 구를 씀.
+        private List<ColliderComponent> GuardAccessorySurface(ClothSerializeData cloth, List<HairChain> chains,
+            List<ColliderComponent> colliders, System.Func<HumanBodyBones, Transform> resolver, float torso, List<string> report)
+        {
+            var kept = colliders.Where(c => !c.name.StartsWith(RestPoseColliderFit.AccessoryColliderPrefix)).ToList();
+            var surface = AccessorySurfaceGuard.TryApply(cloth, transform,
+                chains.Select(c => c.rootBone).ToList(), resolver, torso, MaxCollidersPerCloth - kept.Count);
+            if (surface.Count == 0)
+            {
+                report.Add("옷 앞면 구 없음 — 몸 앞에 늘어지지 않았거나 너무 짧은 장식물이 있음, 또는 메시에서 장식물의 부모 본이나 옷 앞면을 찾지 못함");
+                return colliders;
+            }
+            foreach (var shrunk in colliders.Except(kept))
+                DestroyImmediate(shrunk.gameObject);
+            kept.AddRange(surface);
+            report.Add($"옷 앞면 구 {surface.Count}개로 장식물 파묻힘 방지");
+            return kept;
         }
 
         private bool ResolveBoneContext(Animator animator, List<string> report,
