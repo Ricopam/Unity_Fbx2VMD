@@ -244,6 +244,12 @@ namespace FbxMotion.ClothPhysics
         [ContextMenu("자동 생성 물리 제거")]
         public void ClearGenerated()
         {
+            // 천은 바로 없앰. Destroy는 프레임 끝에 실행돼, 이어 만드는 새 천이
+            // 같은 렌더러에 남은 옛 천의 자세 정보를 물려받아 옷이 접히고 찢어짐.
+            foreach (var cloth in generatedCloths)
+                if (cloth != null)
+                    DestroyImmediate(cloth.gameObject);
+
             foreach (var spring in SpringHairBackend.FindProducts(transform))
                 spring.RestorePose();
 
