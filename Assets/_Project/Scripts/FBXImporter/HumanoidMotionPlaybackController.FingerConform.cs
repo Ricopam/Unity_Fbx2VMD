@@ -57,14 +57,40 @@ namespace FbxMotion.FBXImporter
                 if (!recording.IsRightRejected[frame])
                     RecordFingerFrame(recording.RightFingers, _rightArm, _rightHandPushout, frame, rightPalm, recording.RightCurls, recording.RightThumbLimits);
             }
-            _leftHandPushout = HumanoidHandPushoutTrack.Sum(_leftHandPushout, HumanoidHandPushoutTrack.Build(FillSkippedFrames(leftPalm, stride)), MaximumHandPushMeters);
-            _rightHandPushout = HumanoidHandPushoutTrack.Sum(_rightHandPushout, HumanoidHandPushoutTrack.Build(FillSkippedFrames(rightPalm, stride)), MaximumHandPushMeters);
-            _leftFingerCurls = BuildFingerCurlTracks(recording.LeftCurls, recording.LeftThumbLimits);
-            _rightFingerCurls = BuildFingerCurlTracks(recording.RightCurls, recording.RightThumbLimits);
+            FillSkippedFrames(leftPalm, stride);
+            FillSkippedFrames(rightPalm, stride);
+            // 손 밀기와 같은 접촉 유지 구간에서 손바닥 추가 밀기도 고르게 해, 가만히 짚은 손이 프레임마다 들썩이지 않게 함.
+            recording.LeftHold?.SmoothHeld(leftPalm);
+            recording.RightHold?.SmoothHeld(rightPalm);
+            _leftHandPushout = HumanoidHandPushoutTrack.Sum(_leftHandPushout, HumanoidHandPushoutTrack.Build(leftPalm), MaximumHandPushMeters);
+            _rightHandPushout = HumanoidHandPushoutTrack.Sum(_rightHandPushout, HumanoidHandPushoutTrack.Build(rightPalm), MaximumHandPushMeters);
+            _leftFingerCurls = BuildFingerCurlTracks(recording.LeftCurls, recording.LeftThumbLimits, FingerHold(recording, false));
+            _rightFingerCurls = BuildFingerCurlTracks(recording.RightCurls, recording.RightThumbLimits, FingerHold(recording, true));
             VerifyThumbTracks(recording, stride);
             _leftFingerConform = _leftFingerCurls != null ? recording.LeftFingers : null;
             _rightFingerConform = _rightFingerCurls != null ? recording.RightFingers : null;
         }
+
+        // 손가락 한 개의 굽힘 각을 접촉 유지 구간마다 값 하나로 고정함. 구간 정보와 버린 프레임 표시를 함께 들고 다님.
+        private readonly struct FingerCurlHold
+        {
+            internal FingerCurlHold(HumanoidHandContactHold hold, bool[] isRejected)
+            {
+                _hold = hold;
+                _isRejected = isRejected;
+            }
+
+            private readonly HumanoidHandContactHold _hold;
+            private readonly bool[] _isRejected;
+
+            internal float[] Apply(float[] curls, float[] extendLimits) => _hold == null
+                ? curls
+                : _hold.HoldCurls(curls, _isRejected, HumanoidFingerCurlTrack.MeasureFrameStride, extendLimits);
+        }
+
+        private static FingerCurlHold FingerHold(ContactRecording recording, bool isRight) => isRight
+            ? new FingerCurlHold(recording.RightHold, recording.IsRightRejected)
+            : new FingerCurlHold(recording.LeftHold, recording.IsLeftRejected);
 
         // 평활된 엄지 궤적을 재생과 같은 손 위치에 적용해 보고, 펴지 않았을 때보다 깊어지는 프레임은 펴기를 막은 뒤 궤적을 다시 만듦.
         // 모델·모션마다 깊이가 각도에 따라 들쭉날쭉한 자세가 달라, 탐색 규칙이 아니라 만든 결과로 확인함.
@@ -86,8 +112,8 @@ namespace FbxMotion.FBXImporter
                 }
                 if (!hasBlocked)
                     return;
-                RebuildThumbTrack(_leftFingerCurls, recording.LeftCurls, recording.LeftThumbLimits);
-                RebuildThumbTrack(_rightFingerCurls, recording.RightCurls, recording.RightThumbLimits);
+                RebuildThumbTrack(_leftFingerCurls, recording.LeftCurls, recording.LeftThumbLimits, FingerHold(recording, false));
+                RebuildThumbTrack(_rightFingerCurls, recording.RightCurls, recording.RightThumbLimits, FingerHold(recording, true));
             }
             // 마지막에 다시 만든 궤적은 확인하지 못했으므로 남겨 둠.
             Debug.LogWarning($"[FingerConform] 엄지 궤적 검증이 {MaximumThumbVerifyPasses}회 안에 끝나지 않아 마지막 궤적은 확인하지 못했습니다.");
@@ -106,10 +132,11 @@ namespace FbxMotion.FBXImporter
             return true;
         }
 
-        private static void RebuildThumbTrack(HumanoidFingerCurlTrack[] tracks, float[][] curls, float[] thumbLimits)
+        // 막힌 프레임이 생기면 그 구간의 엄지 고정값도 새 한계로 다시 정해져, 구간 중간에 엄지가 켜졌다 꺼지지 않음.
+        private static void RebuildThumbTrack(HumanoidFingerCurlTrack[] tracks, float[][] curls, float[] thumbLimits, FingerCurlHold hold)
         {
             if (tracks != null)
-                tracks[HumanoidFingerConform.ThumbIndex] = HumanoidFingerCurlTrack.Build(curls[HumanoidFingerConform.ThumbIndex], thumbLimits);
+                tracks[HumanoidFingerConform.ThumbIndex] = HumanoidFingerCurlTrack.Build(hold.Apply(curls[HumanoidFingerConform.ThumbIndex], thumbLimits), thumbLimits);
         }
 
         private void RecordFingerFrame(
@@ -156,7 +183,7 @@ namespace FbxMotion.FBXImporter
             return measured;
         }
 
-        private static HumanoidFingerCurlTrack[] BuildFingerCurlTracks(float[][] curls, float[] thumbLimits)
+        private static HumanoidFingerCurlTrack[] BuildFingerCurlTracks(float[][] curls, float[] thumbLimits, FingerCurlHold hold)
         {
             if (curls == null)
                 return null;
@@ -164,7 +191,8 @@ namespace FbxMotion.FBXImporter
             bool hasTrack = false;
             for (int finger = 0; finger < curls.Length; finger++)
             {
-                tracks[finger] = HumanoidFingerCurlTrack.Build(curls[finger], finger == HumanoidFingerConform.ThumbIndex ? thumbLimits : null);
+                float[] limits = finger == HumanoidFingerConform.ThumbIndex ? thumbLimits : null;
+                tracks[finger] = HumanoidFingerCurlTrack.Build(hold.Apply(curls[finger], limits), limits);
                 hasTrack |= tracks[finger] != null;
             }
             return hasTrack ? tracks : null;

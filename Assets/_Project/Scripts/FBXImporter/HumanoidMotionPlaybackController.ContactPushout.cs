@@ -23,6 +23,8 @@ namespace FbxMotion.FBXImporter
             internal Vector3[] Right;
             internal bool[] IsLeftRejected;
             internal bool[] IsRightRejected;
+            internal HumanoidHandContactHold LeftHold;
+            internal HumanoidHandContactHold RightHold;
             internal HumanoidFingerConform LeftFingers;
             internal HumanoidFingerConform RightFingers;
             internal float[][] LeftCurls;
@@ -58,6 +60,8 @@ namespace FbxMotion.FBXImporter
                 recording.Right = new Vector3[frames];
                 recording.IsLeftRejected = new bool[frames];
                 recording.IsRightRejected = new bool[frames];
+                recording.LeftHold = HumanoidHandContactHold.TryCreate(animator, frames, ClipFrameRate);
+                recording.RightHold = HumanoidHandContactHold.TryCreate(animator, frames, ClipFrameRate);
                 if (UseFingerContactConform)
                 {
                     recording.LeftFingers = HumanoidFingerConform.TryCreate(animator, false, hands);
@@ -96,6 +100,8 @@ namespace FbxMotion.FBXImporter
                     if (SeekFrame(frame)) RecordContactFrame(recording, frame);
                 if (recording.Hands != null)
                 {
+                    recording.LeftHold?.Stabilize(recording.Left, recording.IsLeftRejected);
+                    recording.RightHold?.Stabilize(recording.Right, recording.IsRightRejected);
                     _leftHandPushout = HumanoidHandPushoutTrack.Build(recording.Left);
                     _rightHandPushout = HumanoidHandPushoutTrack.Build(recording.Right);
                     RecordFingerPass(recording);

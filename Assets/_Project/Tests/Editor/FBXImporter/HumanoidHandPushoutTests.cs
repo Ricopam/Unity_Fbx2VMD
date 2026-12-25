@@ -238,6 +238,49 @@ namespace Tests.Editor.FBXImporter
             }
         }
 
+        // 회귀: satisfaction_2 1:16의 머리에 댄 오른손. 프레임마다 다시 잰 깊이와 굽힘을 그대로 따라가 손과 손가락이 떨렸음(2026-12-18).
+        [Test]
+        public void Given_RealMotionWithHandRestingOnHead_When_PushingHandOutOfBody_Then_HandAndFingersDoNotTremble()
+        {
+            const string motionPath = "Assets/Resources/Import_FBX/satisfaction_2.fbx";
+            const int firstFrame = 4540, lastFrame = 4700, restStart = 36, restEnd = 120;
+            // 지금 손 0.40mm, 손가락 최대 0.52mm. 손바닥 추가 밀기를 고르게 하지 않으면 손 0.82mm, 굽힘을 고정하지 않으면 손가락 0.77~2.43mm.
+            const float maximumHandTremble = 0.0006f, maximumFingerTremble = 0.0007f;
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath);
+            var motion = AssetDatabase.LoadAssetAtPath<GameObject>(motionPath);
+            if (asset == null || motion == null) Assert.Ignore($"테스트 모델이나 모션이 없음: {ModelPath}, {motionPath}");
+            AnimationClip clip = CutHumanoidClip(motionPath, firstFrame, lastFrame);
+            GameObject model = Object.Instantiate(asset);
+            var controller = new HumanoidMotionPlaybackController();
+            try
+            {
+                model.SetActive(true);
+                Animator animator = model.GetComponentInChildren<Animator>(true);
+                controller.PrepareWithArmDirectionReference(animator, clip, motion);
+                Vector3[] original = RecordRelative(controller, animator, HumanBodyBones.RightHand, HumanBodyBones.Head, restEnd);
+                controller.PrepareContactPushout(animator);
+                Vector3[] hand = RecordRelative(controller, animator, HumanBodyBones.RightHand, HumanBodyBones.Head, restEnd);
+
+                Assert.That(Vector3.Distance(original[80], hand[80]), Is.GreaterThan(0.05f), "손을 크게 밀어내는 구간이어야 떨림을 볼 수 있음");
+                Assert.That(LargestTremble(hand, restStart, restEnd), Is.LessThan(maximumHandTremble), "손");
+                foreach (HumanBodyBones finger in new[]
+                {
+                    HumanBodyBones.RightThumbDistal, HumanBodyBones.RightIndexDistal, HumanBodyBones.RightMiddleDistal,
+                    HumanBodyBones.RightRingDistal, HumanBodyBones.RightLittleDistal,
+                })
+                {
+                    Vector3[] positions = RecordRelative(controller, animator, finger, HumanBodyBones.RightHand, restEnd);
+                    Assert.That(LargestTremble(positions, restStart, restEnd), Is.LessThan(maximumFingerTremble), finger.ToString());
+                }
+            }
+            finally
+            {
+                controller.Dispose();
+                Object.DestroyImmediate(model);
+                Object.DestroyImmediate(clip);
+            }
+        }
+
         [Test]
         public void Given_HandInsideChest_When_Measuring_Then_PushesOutOnlyWhenPenetrating()
         {
@@ -535,6 +578,29 @@ namespace Tests.Editor.FBXImporter
                 positions[frame] = bone.position;
             }
             return positions;
+        }
+
+        // 기준 본에서 본 위치를 프레임마다 기록함. 본 스케일이 1이 아니어도 월드 길이로 잼.
+        private static Vector3[] RecordRelative(HumanoidMotionPlaybackController controller, Animator animator,
+            HumanBodyBones humanBone, HumanBodyBones humanAnchor, int lastFrame)
+        {
+            Transform bone = animator.GetBoneTransform(humanBone), anchor = animator.GetBoneTransform(humanAnchor);
+            var positions = new Vector3[lastFrame + 1];
+            for (int frame = 0; frame <= lastFrame; frame++)
+            {
+                Assert.That(controller.SeekFrame(frame), Is.True, $"프레임 {frame}");
+                positions[frame] = Quaternion.Inverse(anchor.rotation) * (bone.position - anchor.position);
+            }
+            return positions;
+        }
+
+        // 앞뒤 프레임의 가운데에서 벗어난 거리 중 가장 큰 값.
+        private static float LargestTremble(Vector3[] positions, int first, int last)
+        {
+            float largest = 0f;
+            for (int frame = first + 1; frame < last; frame++)
+                largest = Mathf.Max(largest, Vector3.Distance(positions[frame], (positions[frame - 1] + positions[frame + 1]) / 2f));
+            return largest;
         }
 
         private static Transform CreateChild(Transform parent, Vector3 offset)

@@ -28,6 +28,9 @@ namespace FbxMotion.FBXImporter
 
         private void RecordHandFrame(ContactRecording recording, int frame)
         {
+            // 밀기 전 손 위치여야 원본 손이 몸에 머무는지 볼 수 있음.
+            recording.LeftHold?.Record(frame, _leftArm[2].position);
+            recording.RightHold?.Record(frame, _rightArm[2].position);
             recording.Left[frame] = MeasureHandPush(recording.Hands, false, out recording.IsLeftRejected[frame]);
             recording.Right[frame] = MeasureHandPush(recording.Hands, true, out recording.IsRightRejected[frame]);
         }
