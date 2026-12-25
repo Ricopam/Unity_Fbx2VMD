@@ -12,8 +12,13 @@ namespace FbxMotion.FBXImporter
         // 사람 신발이 접히는 영역 폭(발 길이 대비). 이보다 넓게 섞인 모델만 다시 나눔.
         internal const float ReferenceBandWidth = 0.14f;
         // 밑창은 좁게 접고 발등은 넓게 둬 접히는 안쪽 면이 눌려 뒤집히지 않게 함(시뮬레이션 뒤집힘 0 확인값).
-        internal const float SoleBandWidth = 0.10f;
+        // 밑창을 0.10으로 더 좁히면 한 줄에서 날카롭게 꺾여 발이 부러진 것처럼 보임(30도 꺾을 때 밑창 늘어남 2.18배, 0.22는 1.52배).
+        internal const float SoleBandWidth = 0.22f;
         internal const float TopBandWidth = 0.40f;
+        // 발볼은 바깥쪽이 안쪽보다 뒤에 있어 신발도 비스듬한 선으로 접힘. 모델이 섞던 중심에서 뒤로 옮기는 거리(발 길이 대비).
+        // YYB에서 접히는 선이 발 길이의 66~72%가 돼, 사람 신발이 접히는 자리(62~76%, 가운데 69%)와 맞음.
+        internal const float InnerCenterShift = 0.024f;
+        internal const float OuterCenterShift = 0.084f;
         private const int BandBinCount = 20;
         private const int CenterBinCount = 40;
         private const int MinimumSampleCount = 50;
@@ -75,6 +80,13 @@ namespace FbxMotion.FBXImporter
         }
 
         internal static bool NeedsRewrite(Band band) => band.IsValid && band.Width > ReferenceBandWidth;
+
+        // 발 안쪽(0)에서 바깥쪽(1)으로 갈수록 뒤에서 접히는 중심. 회전축인 발가락 뼈보다 뒤에서 접으면 밑창이 아래로 튀어나오므로 뼈 앞에 둠.
+        internal static float ResolveCenter(float measuredCenter, float outward, float toeBoneProgress)
+        {
+            float shifted = measuredCenter - Mathf.Lerp(InnerCenterShift, OuterCenterShift, outward);
+            return Mathf.Max(shifted, Mathf.Min(toeBoneProgress, measuredCenter));
+        }
 
         // 밑창(높이 0)은 좁은 띠, 발등(높이 1)은 넓은 띠로 발가락 비율을 부드럽게 올림.
         internal static float ResolveToeShare(float progress, float height, float center)

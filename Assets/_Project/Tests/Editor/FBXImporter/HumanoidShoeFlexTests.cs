@@ -47,11 +47,24 @@ namespace Tests.Editor.FBXImporter
         public void Given_SoleAndTop_When_ResolvingShare_Then_SoleFoldsInNarrowerBand()
         {
             const float center = 0.76f;
-            // 중심에서 띠 폭 절반 거리: 밑창(0.05)은 이미 발가락 100%, 발등(0.20)은 아직 섞임.
-            Assert.That(HumanoidShoeFlexProfile.ResolveToeShare(center + 0.06f, 0f, center), Is.EqualTo(1f));
-            Assert.That(HumanoidShoeFlexProfile.ResolveToeShare(center + 0.06f, 1f, center), Is.InRange(0.6f, 0.99f));
+            // 중심에서 띠 폭 절반 거리: 밑창(0.11)은 이미 발가락 100%, 발등(0.20)은 아직 섞임.
+            Assert.That(HumanoidShoeFlexProfile.ResolveToeShare(center + 0.12f, 0f, center), Is.EqualTo(1f));
+            Assert.That(HumanoidShoeFlexProfile.ResolveToeShare(center + 0.12f, 1f, center), Is.InRange(0.6f, 0.99f));
+            // 밑창도 한 줄에서 날카롭게 꺾이지 않고 둥글게 접혀야 함(띠 폭 0.10에서는 여기서 이미 100%였음).
+            Assert.That(HumanoidShoeFlexProfile.ResolveToeShare(center + 0.06f, 0f, center), Is.InRange(0.6f, 0.99f));
             Assert.That(HumanoidShoeFlexProfile.ResolveToeShare(center, 0.5f, center), Is.EqualTo(0.5f).Within(0.001f));
             Assert.That(HumanoidShoeFlexProfile.ResolveToeShare(center - 0.30f, 1f, center), Is.EqualTo(0f));
+        }
+
+        // 섞이던 중심, 발가락 뼈 자리, 안쪽과 바깥쪽에서 접히는 중심.
+        [TestCase(0.744f, 0.621f, 0.72f, 0.66f)]
+        [TestCase(0.744f, 0.70f, 0.72f, 0.70f)]
+        [TestCase(0.60f, 0.65f, 0.60f, 0.60f)]
+        public void Given_InnerAndOuterSide_When_ResolvingCenter_Then_OuterFoldsBehindButNeverBehindToeBone(
+            float measured, float toeBone, float inner, float outer)
+        {
+            Assert.That(HumanoidShoeFlexProfile.ResolveCenter(measured, 0f, toeBone), Is.EqualTo(inner).Within(0.0001f));
+            Assert.That(HumanoidShoeFlexProfile.ResolveCenter(measured, 1f, toeBone), Is.EqualTo(outer).Within(0.0001f));
         }
 
         [Test]
@@ -91,6 +104,47 @@ namespace Tests.Editor.FBXImporter
                 Assert.That(copy != null, Is.True);
                 weights.Apply(animator);
                 Assert.That(renderer.sharedMesh, Is.SameAs(copy));
+            }
+            finally
+            {
+                weights.Restore();
+                Object.DestroyImmediate(instance);
+            }
+        }
+
+        [TestCase(HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes, HumanBodyBones.RightFoot)]
+        [TestCase(HumanBodyBones.RightFoot, HumanBodyBones.RightToes, HumanBodyBones.LeftFoot)]
+        public void Given_YybModel_When_Applying_Then_OuterSideOfEachShoeFoldsBehindInnerSide(
+            HumanBodyBones footBone, HumanBodyBones toesBone, HumanBodyBones otherFootBone)
+        {
+            GameObject instance = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ModelPath));
+            instance.hideFlags = HideFlags.HideAndDontSave;
+            var weights = new HumanoidShoeFlexWeights();
+            try
+            {
+                Animator animator = instance.GetComponentInChildren<Animator>(true);
+                weights.Apply(animator);
+                HumanoidShoeVertices shoe = HumanoidShoeVertices.Collect(animator,
+                    instance.GetComponentsInChildren<SkinnedMeshRenderer>(true), footBone, toesBone);
+                // 바깥쪽은 반대쪽 발에서 먼 쪽.
+                Vector3 center = shoe.FootBind.GetPosition();
+                Vector3 outward = Vector3.ProjectOnPlane(center - animator.GetBoneTransform(otherFootBone).position, shoe.Forward);
+                outward = Vector3.ProjectOnPlane(outward, shoe.Up).normalized;
+                List<float> along = shoe.Worlds.ConvertAll(world => Vector3.Dot(world, shoe.Forward));
+                float back = Mathf.Min(along.ToArray()), front = Mathf.Max(along.ToArray());
+                float inner = 0f, outer = 0f;
+                int innerCount = 0, outerCount = 0;
+                for (int i = 0; i < along.Count; i++)
+                {
+                    float progress = Mathf.InverseLerp(back, front, along[i]), side = Vector3.Dot(shoe.Worlds[i] - center, outward);
+                    bool isOnFoldLine = progress > 0.64f && progress < 0.74f;
+                    if (isOnFoldLine && side > 0.02f) { outer += shoe.ToeShares[i]; outerCount++; }
+                    if (isOnFoldLine && side < -0.02f) { inner += shoe.ToeShares[i]; innerCount++; }
+                }
+
+                Assert.That(innerCount, Is.GreaterThan(0));
+                Assert.That(outerCount, Is.GreaterThan(0));
+                Assert.That(outer / outerCount, Is.GreaterThan(inner / innerCount + 0.1f), "바깥쪽이 먼저 발가락을 따라 접혀야 함");
             }
             finally
             {

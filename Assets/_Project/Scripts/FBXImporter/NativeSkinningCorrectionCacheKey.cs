@@ -41,7 +41,8 @@ namespace FbxMotion.FBXImporter
         // 18: 부위별 한 프레임 멈춤(중복 프레임)을 원본 정리에서 채워 정리 클립이 바뀌어 이전 캐시와 분리함.
         // 19: 손을 밀 때 거의 편 팔의 팔꿈치를 모델 기준 쪽으로 굽혀 팔 자세가 바뀌어 이전 캐시와 분리함.
         // 20: 170도를 넘는 팔뚝 비틀림을 위팔로 옮겨 원본 정리 클립이 바뀌어 이전 캐시와 분리함.
-        private const int GroundingReleaseVersion = 20;
+        // 21: 신발이 접히는 띠를 넓히고 접히는 선을 비스듬히 바꿔 밑창 모양이 달라져 이전 캐시와 분리함.
+        private const int GroundingReleaseVersion = 21;
         // 기존 키에는 사람 표식 적용 여부가 없어 이전 캐시와 분리함.
         private const string PoseIdentityPrefix = "pose-v2:";
 

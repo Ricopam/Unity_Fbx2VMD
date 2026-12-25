@@ -210,6 +210,26 @@ namespace Tests.Editor.FBXImporter
         }
 
         [Test]
+        public void Given_FootSettlesFlatAfterToeLands_When_Solving_Then_SoleStaysNearFloorFromFirstContactFrame()
+        {
+            // 원본 발끝은 120번 프레임에 닿고, 대상 밑창은 그때 23mm 위에서 여섯 프레임에 걸쳐 내려앉는 착지(춤에서 가장 흔한 모양).
+            // 이동량이 늦게 따라가면 닿은 뒤 1~2프레임 동안 신발이 바닥에서 떠 보임.
+            ClipFootSolveInput input = WithSource(
+                Input(_ => Vector3.zero, frame => frame < 120
+                    ? 0.023f + (120 - frame) * 0.007f
+                    : Mathf.Max(0f, 0.023f - (frame - 120) * 0.004f)),
+                frame => Vector3.forward * (Mathf.Min(frame, 120) * 0.02f), frame => frame < 120 ? 0.2f : 0f);
+
+            ClipFootPlan plan = ClipFootSolver.Solve(input);
+
+            int landing = System.Array.IndexOf(plan.Contact[0], true);
+            Assert.That(landing, Is.EqualTo(120).Within(1));
+            float highest = Enumerable.Range(landing, 20)
+                .Max(frame => input.SoleHeights[0][frame] + plan.FootOffsets[0][frame].y);
+            Assert.That(highest, Is.LessThan(0.005f));
+        }
+
+        [Test]
         public void Given_CoupledFrames_When_SolvingOffsets_Then_MatchesHandSolvedMinimum()
         {
             // d0² + (d1−3)² + (d1−d0)² 의 최소: 2d0−d1=0, 2d1−d0=3 → d0=1, d1=2.
@@ -257,6 +277,36 @@ namespace Tests.Editor.FBXImporter
             double[] solved = ClipFootSolver.SolveOffsets(zero, zero, one, goals);
 
             Assert.That(solved, Is.EqualTo(goals).Within(1e-12));
+        }
+
+        [Test]
+        public void Given_GoalsChangeAtSteadySpeed_When_SolvingSmoothCurve_Then_ReturnsGoals()
+        {
+            double[] weights = Enumerable.Repeat(0.5d, 12).ToArray();
+            double[] goals = Enumerable.Range(0, 12).Select(frame => 4d - frame * 3d).ToArray();
+
+            Assert.That(ClipFootSolver.SolveSmoothCurve(8d, weights, goals), Is.EqualTo(goals).Within(1e-9));
+        }
+
+        [Test]
+        public void Given_UnevenGoals_When_SolvingSmoothCurve_Then_NoSingleFrameChangeLowersCost()
+        {
+            double[] weights = { 1d, 0.5d, 2d, 1d, 0.02d, 0.02d, 1d, 1d }, goals = { 0d, 3d, -1d, 4d, 0d, 0d, -2d, 5d };
+            const double curveWeight = 8d;
+            double Cost(double[] curve) =>
+                Enumerable.Range(0, curve.Length).Sum(f => weights[f] * System.Math.Pow(curve[f] - goals[f], 2)) +
+                Enumerable.Range(1, curve.Length - 2)
+                    .Sum(f => curveWeight * System.Math.Pow(curve[f - 1] - 2d * curve[f] + curve[f + 1], 2));
+
+            double[] solved = ClipFootSolver.SolveSmoothCurve(curveWeight, weights, goals);
+
+            foreach (double change in new[] { -0.0001d, 0.0001d })
+                for (int frame = 0; frame < solved.Length; frame++)
+                {
+                    double[] changed = (double[])solved.Clone();
+                    changed[frame] += change;
+                    Assert.That(Cost(changed), Is.GreaterThan(Cost(solved)), $"{frame}번 프레임");
+                }
         }
     }
 }

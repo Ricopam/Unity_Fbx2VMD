@@ -25,6 +25,8 @@ namespace FbxMotion.FBXImporter
             internal Vector3 BendReference;
             // 계획이 다리를 풀기 전의 로컬 회전(허벅지·정강이·발). 푼 적이 없으면 null.
             internal Quaternion[] LocalRotationsBeforeSolve;
+            // 앞꿈치로 디딘 신발에 더할 각. 원본 발끝이나 신발 모양을 읽지 못하면 null이며 신발 각을 바꾸지 않음.
+            internal ClipFootRollPose Roll;
         }
 
         private ClipFootPlan _clipFootPlan;
@@ -145,26 +147,28 @@ namespace FbxMotion.FBXImporter
                 BodyScale = animator.humanScale,
             };
             SkinnedMeshRenderer[] renderers = animator.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            // 원본 모델 없이 준비한 재생은 원본 발끝이 없어 대상 자세로 접지를 판정하고 신발 각도 바꾸지 않음.
+            if (_poseReferencePlayer.IsInitialized && !TryPrepareSourceContact(animator, renderers, input))
+                return null;
             // 지면 탐색이 캐릭터 본 이동을 따라가도록 물리 변환을 한 번 맞춤(지면은 정지해 있음).
             Physics.SyncTransforms();
             bool hasAnyGround = false;
-            // 원본 모델 없이 준비한 재생은 원본 발끝이 없어 대상 자세로 접지를 판정함.
-            bool hasSourceToes = _poseReferencePlayer.IsInitialized && _poseReferencePlayer.SourceHumanScale > 0f;
-            Vector3[][] sourceToes = { new Vector3[count], new Vector3[count] };
-            float[][] sourceToeHeights = { new float[count], new float[count] };
             for (int frame = 0; frame < count; frame++)
             {
-                CurrentTimeSeconds = HumanoidMotionFrameCalculator.CalculateTimeSeconds(
-                    frame, ClipLengthSeconds, ClipFrameRate);
-                if (!EvaluateCurrentPoseWithCorrection(applyFootStabilization: false))
+                if (!TryEvaluatePlanFrame(frame))
                     return null;
-                hasSourceToes = hasSourceToes && RecordSourceToes(frame, sourceToes, sourceToeHeights);
                 for (int side = 0; side < 2; side++)
                 {
                     PlanLeg leg = _planLegs[side];
-                    // 밑창 점은 첫 프레임의 보정 전 자세에서 골라 클립 내내 같은 정점을 씀.
-                    if (frame == 0 && !HumanoidFootSoleSampler.TryCreate(leg.Foot, leg.Toes, renderers, Vector3.up, out soles[side]))
-                        return null;
+                    if (frame == 0)
+                    {
+                        // 고른 밑창 정점은 클립 내내 씀. 신발 모양을 읽지 못한 발은 첫 프레임 자세에서 고름.
+                        bool hasSole = leg.Roll != null ? leg.Roll.TryCreateSole(renderers, out soles[side])
+                            : HumanoidFootSoleSampler.TryCreate(leg.Foot, leg.Toes, renderers, Vector3.up, out soles[side]);
+                        if (!hasSole) return null;
+                    }
+                    leg.Roll?.Apply(frame, frame, 0f);
+                    leg.Roll?.RecordTip(frame);
                     if (!TryMeasureSoleHeight(soles[side], out input.SoleHeights[side][frame], out bool hasGround))
                         return null;
                     hasAnyGround |= hasGround;
@@ -174,13 +178,52 @@ namespace FbxMotion.FBXImporter
                     input.LegLengths[side] = leg.Length;
                 }
             }
-            if (hasSourceToes)
-                AttachSourceContact(input, sourceToes, sourceToeHeights);
-            else if (_poseReferencePlayer.IsInitialized)
-                Debug.LogWarning("원본 뼈대의 발끝을 읽지 못해 대상 자세로 접지를 판정합니다(원본 모델의 발가락 본 누락 또는 유한하지 않은 발끝 위치). 발 길이 비율이 다른 모델은 디딘 발이 뜰 수 있습니다.");
+            for (int side = 0; side < 2; side++)
+                if (_planLegs[side].Roll != null)
+                    input.Toes[side] = _planLegs[side].Roll.BuildGripPath(input.Toes[side]);
             // 지면이 한 번도 잡히지 않은 씬에서는 계획이 할 일이 없으므로 만들지 않음.
             isGroundMissing = !hasAnyGround;
             return hasAnyGround ? input : null;
+        }
+
+        private bool TryEvaluatePlanFrame(int frame)
+        {
+            CurrentTimeSeconds = HumanoidMotionFrameCalculator.CalculateTimeSeconds(frame, ClipLengthSeconds, ClipFrameRate);
+            return EvaluateCurrentPoseWithCorrection(applyFootStabilization: false);
+        }
+
+        // 클립을 먼저 한 번 훑어 원본 발끝으로 접지 판정 입력을 만들고, 앞꿈치로 디딘 신발에 더할 각을 정함. 자세 평가에 실패하면 false.
+        // 밑창 높이는 그 각을 더한 자세에서 재야 하므로 기록과 한 번에 훑을 수 없음.
+        private bool TryPrepareSourceContact(Animator animator, SkinnedMeshRenderer[] renderers, ClipFootSolveInput input)
+        {
+            int count = input.FrameCount;
+            Vector3[][] toes = { new Vector3[count], new Vector3[count] };
+            float[][] heights = { new float[count], new float[count] };
+            ClipFootRollPose[] rolls =
+            {
+                ClipFootRollPose.TryCreate(HumanoidShoeVertices.Collect(animator, renderers, HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes), count),
+                ClipFootRollPose.TryCreate(HumanoidShoeVertices.Collect(animator, renderers, HumanBodyBones.RightFoot, HumanBodyBones.RightToes), count),
+            };
+            for (int frame = 0; frame < count; frame++)
+            {
+                if (!TryEvaluatePlanFrame(frame))
+                    return false;
+                if (_poseReferencePlayer.SourceHumanScale <= 0f || !RecordSourceToes(frame, toes, heights))
+                {
+                    Debug.LogWarning("원본 뼈대의 발끝을 읽지 못해 대상 자세로 접지를 판정합니다(원본 모델의 발가락 본 누락 또는 유한하지 않은 발끝 위치). 발 길이 비율이 다른 모델은 디딘 발이 뜰 수 있습니다.");
+                    return true;
+                }
+                foreach (ClipFootRollPose roll in rolls) roll?.RecordPitch(frame);
+            }
+            AttachSourceContact(input, toes, heights);
+            for (int side = 0; side < 2; side++)
+            {
+                if (rolls[side] == null)
+                    Debug.LogWarning($"{(side == 0 ? "왼발" : "오른발")}의 신발 정점이나 앞코를 찾지 못해 신발 각을 바꾸지 않고 재생합니다. 뒤꿈치를 들고 버틸 때 발볼이 크게 꺾여 보일 수 있습니다.");
+                rolls[side]?.Solve(input, side);
+                _planLegs[side].Roll = rolls[side];
+            }
+            return true;
         }
 
         private bool RecordSourceToes(int frame, Vector3[][] toes, float[][] heights)
@@ -221,13 +264,14 @@ namespace FbxMotion.FBXImporter
             return true;
         }
 
-        // 보정 전 자세의 발목에 계획된 이동량을 더한 곳으로 다리를 풀고, 발 회전은 원본 그대로 둠.
+        // 신발 각을 더한 뒤, 보정 전 자세의 발목에 계획된 이동량을 더한 곳으로 다리를 풂. 다리를 푸는 동안 발 회전은 그대로 둠.
         private void ApplyClipFootPlan(Vector3 leftBendNormal, Vector3 rightBendNormal)
         {
             float frame = CurrentTimeSeconds * ClipFrameRate;
             int last = _clipFootPlan.PelvisDrop.Length - 1;
             int before = Mathf.Clamp(Mathf.FloorToInt(frame), 0, last), after = Mathf.Min(before + 1, last);
             float blend = Mathf.Clamp01(frame - before);
+            foreach (PlanLeg leg in _planLegs) leg.Roll?.Apply(before, after, blend);
             // 골반을 내리기 전의 발목 위치가 목표의 기준임.
             Vector3 leftTarget = _planLegs[0].Foot.position + Vector3.Lerp(
                 _clipFootPlan.FootOffsets[0][before], _clipFootPlan.FootOffsets[0][after], blend);
@@ -293,7 +337,7 @@ namespace FbxMotion.FBXImporter
             return hasFrameEdits ? identity + FrameEditsCacheIdentityPrefix + JsonUtility.ToJson(_poseCorrectionDocument) : identity;
         }
 
-        private static string HashClipFootPlan(ClipFootPlan plan)
+        private string HashClipFootPlan(ClipFootPlan plan)
         {
             using var stream = new MemoryStream();
             using var writer = new BinaryWriter(stream);
@@ -305,15 +349,17 @@ namespace FbxMotion.FBXImporter
                     writer.Write(offset.y);
                     writer.Write(offset.z);
                 }
+            foreach (PlanLeg leg in _planLegs) leg.Roll?.WriteCacheIdentity(writer);
             writer.Flush();
             stream.Position = 0;
             using var hash = SHA256.Create();
             // 계획 값이 같아도 다리 풀이 방식이 바뀌면 하체 자세가 달라지므로 적용 방식 판 번호를 함께 넣음
-            // (2: 해부학 기준 굽힘 정합, 3: 골반 하강 누적 방지, 4: 굽힘 기준을 근육 중립 자세에서 취득 — 이전 무릎 방향으로 구운 캐시를 버림).
-            return "\nclip-foot-plan:4:" + BitConverter.ToString(hash.ComputeHash(stream));
+            // (2: 해부학 기준 굽힘 정합, 3: 골반 하강 누적 방지, 4: 굽힘 기준을 근육 중립 자세에서 취득,
+            // 5: 앞꿈치로 디딘 신발 각을 더함 — 이전 발 자세로 구운 캐시를 버림).
+            return "\nclip-foot-plan:5:" + BitConverter.ToString(hash.ComputeHash(stream));
         }
 
-        // 재생기가 값이 바뀌지 않은 본을 다시 쓰지 않는 모델(testPrefab)에서는 계획이 옮긴 골반·다리가 남아
+        // 재생기가 값이 바뀌지 않은 본을 다시 쓰지 않는 모델(testPrefab)에서는 계획이 옮긴 골반·다리·신발이 남아
         // 평가마다 누적되므로, 다음 평가 전에 계획 적용 전 자세로 되돌림.
         private void RestoreClipFootPlanPose()
         {
@@ -331,8 +377,11 @@ namespace FbxMotion.FBXImporter
                     leg.Lower.localRotation = leg.LocalRotationsBeforeSolve[1];
                     leg.Foot.localRotation = leg.LocalRotationsBeforeSolve[2];
                 }
-                if (leg != null)
-                    leg.LocalRotationsBeforeSolve = null;
+                if (leg == null)
+                    continue;
+                leg.LocalRotationsBeforeSolve = null;
+                // 신발 각은 다리를 풀기 전에 더했으므로 다리를 되돌린 다음에 되돌림.
+                leg.Roll?.Restore();
             }
         }
 

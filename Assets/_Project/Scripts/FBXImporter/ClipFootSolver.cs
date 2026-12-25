@@ -44,9 +44,10 @@ namespace FbxMotion.FBXImporter
         internal const double ContactHoldWeight = 1000d;
         internal const double MotionKeepWeight = 1d;
         internal const double ReturnWeight = 0.001d;
-        // 수직: 접지 중 밑창을 바닥에 맞춤 / 프레임 간 변화 억제 / 공중에서는 원본 높이로 복귀.
+        // 수직: 접지 중 밑창을 바닥에 맞춤 / 오르내리는 속도가 갑자기 바뀌는 것을 억제 / 공중에서는 원본 높이로 복귀.
+        // 프레임 간 이동 자체를 누르면 닿는 순간 발이 1~2프레임 늦게 따라와 떠 보여, 속도의 변화만 누름.
         internal const double FloorMatchWeight = 1d;
-        internal const double HeightSmoothWeight = 4d;
+        internal const double HeightCurveWeight = 8d;
         internal const double HeightReturnWeight = 0.02d;
         // 골반: 원본 자세 우선이라 하강은 이 범위까지만 허용하고 나머지는 다리가 닿는 데까지만 감.
         // 0.03에서는 뻗어 놓은 발끝이 2~9mm 떠서(YYB/satisfaction_2 f4550~4700) 기존 접지 경로의 최대 하강(59mm) 수준으로 올림.
@@ -138,15 +139,13 @@ namespace FbxMotion.FBXImporter
         private static double[] SolveVertical(float[] soleHeights, bool[] isOnFloor)
         {
             int count = soleHeights.Length;
-            double[] stepWeights = new double[count], stepGoals = new double[count];
             double[] pointWeights = new double[count], pointGoals = new double[count];
             for (int frame = 0; frame < count; frame++)
             {
-                stepWeights[frame] = HeightSmoothWeight;
                 pointWeights[frame] = isOnFloor[frame] ? FloorMatchWeight : HeightReturnWeight;
                 pointGoals[frame] = isOnFloor[frame] ? -soleHeights[frame] : 0d;
             }
-            return SolveOffsets(stepWeights, stepGoals, pointWeights, pointGoals);
+            return SolveSmoothCurve(HeightCurveWeight, pointWeights, pointGoals);
         }
 
         private static float[] SolvePelvisDrop(ClipFootSolveInput input, Vector3[][] footOffsets, out int cappedFrames)
@@ -214,6 +213,57 @@ namespace FbxMotion.FBXImporter
             {
                 double next = frame < count - 1 ? stepWeights[frame + 1] * solution[frame + 1] : 0d;
                 solution[frame] = (right[frame] + next) / diagonal[frame];
+            }
+            return solution;
+        }
+
+        /// <summary>
+        /// curveWeight·Σ (d[f−1]−2·d[f]+d[f+1])² + Σ pointWeights[f]·(d[f]−pointGoals[f])² 를 최소로 하는 d를 구함.
+        /// 일정한 속도로 바뀌는 곡선은 누르지 않음. 대칭 5중 대각 연립방정식이라 프레임 수에 비례하는 시간에 정확히 풀림.
+        /// </summary>
+        internal static double[] SolveSmoothCurve(double curveWeight, double[] pointWeights, double[] pointGoals)
+        {
+            int count = pointWeights.Length;
+            if (pointGoals.Length != count) throw new ArgumentException("가중치와 목표의 프레임 수가 다릅니다.");
+            // previous[f]와 second[f]는 각각 한 프레임 전, 두 프레임 전과의 결합 계수임.
+            double[] diagonal = new double[count], previous = new double[count], second = new double[count];
+            var solution = new double[count];
+            for (int frame = 0; frame < count; frame++)
+            {
+                if (pointWeights[frame] <= 0d) throw new ArgumentException("모든 프레임에 양수 가중치가 필요합니다.");
+                diagonal[frame] = pointWeights[frame];
+                solution[frame] = pointWeights[frame] * pointGoals[frame];
+            }
+            for (int center = 1; center < count - 1; center++)
+            {
+                diagonal[center - 1] += curveWeight;
+                diagonal[center] += 4d * curveWeight;
+                diagonal[center + 1] += curveWeight;
+                previous[center] -= 2d * curveWeight;
+                previous[center + 1] -= 2d * curveWeight;
+                second[center + 1] += curveWeight;
+            }
+            // 전진 소거로 계수를 소거 비율로 바꾼 뒤 후진 대입함.
+            for (int frame = 1; frame < count; frame++)
+            {
+                if (frame > 1)
+                {
+                    double secondCoupling = second[frame];
+                    second[frame] /= diagonal[frame - 2];
+                    previous[frame] -= secondCoupling * previous[frame - 1];
+                    diagonal[frame] -= second[frame] * secondCoupling;
+                    solution[frame] -= second[frame] * solution[frame - 2];
+                }
+                double previousCoupling = previous[frame];
+                previous[frame] /= diagonal[frame - 1];
+                diagonal[frame] -= previous[frame] * previousCoupling;
+                solution[frame] -= previous[frame] * solution[frame - 1];
+            }
+            for (int frame = count - 1; frame >= 0; frame--)
+            {
+                solution[frame] /= diagonal[frame];
+                if (frame < count - 1) solution[frame] -= previous[frame + 1] * solution[frame + 1];
+                if (frame < count - 2) solution[frame] -= second[frame + 2] * solution[frame + 2];
             }
             return solution;
         }
